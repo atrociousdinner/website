@@ -153,7 +153,7 @@ abb = build(('cat', ('cat', ('cat', ('cat', ('star', ('alt', ('sym', 'a'), ('sym
                                        ('sym', 'a')), ('sym', 'b')), ('sym', 'b')), ('sym', '#')))
 exam = build(('cat', ('cat', ('cat', ('cat', ('cat', ('star', ('alt', ('sym', 'a'), ('sym', 'b'))),
                                            ('alt', ('cat', ('sym', 'a'), ('sym', 'a')),
-                                            ('cat', ('sym', 'b'), ('sym', 'b')))),
+                                            ('sym', 'b'))),
                                      ('sym', 'a')), ('sym', 'b')), ('sym', 'b')), ('sym', '#')))
 
 OUT = pathlib.Path(__file__).resolve().parent / 'figures'
@@ -176,7 +176,7 @@ open(OUT / 'tree-abb.svg', 'w').write(
 c[0] = 0
 num(exam)
 open(OUT / 'tree-exam.svg', 'w').write(
-    svg_tree(exam, gapx=72, dy=44, label='Syntax tree of (a+b)*(aa+bb)abb#: ten numbered leaves'))
+    svg_tree(exam, gapx=72, dy=44, label='Syntax tree of (a+b)*(aa+b)abb#: nine numbered leaves'))
 open(OUT / 'dfa-min.svg', 'w').write(svg_dfa_min())
 
 # ---------------------------------------------------------------------------

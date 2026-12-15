@@ -113,36 +113,35 @@ P3 = P2  ->  stop.   Four states.</code></pre>
     </tbody>
   </table>
 
-  <p><strong>Worked, from the paper:</strong> <code>(a+b)*(aa+bb)abb#</code></p>
+  <p><strong>Worked, from the paper:</strong> <code>(a+b)*(aa+b)abb#</code></p>
 
-  <pre><code>(a1 b2)* (a3 a4 + b5 b6) a7 b8 b9 #10
+  <pre><code>(a1 b2)* (a3 a4 + b5) a6 b7 b8 #9
 
-followpos:  1,2 -> {1,2,3,5}   3 -> {4}   4 -> {7}   5 -> {6}
-            6 -> {7}   7 -> {8}   8 -> {9}   9 -> {10}   10 -> { }
+followpos:  1,2 -> {1,2,3,5}   3 -> {4}   4 -> {6}   5 -> {6}
+            6 -> {7}   7 -> {8}   8 -> {9}   9 -> { }
 
-where from: a3·a4 -> 3 gets {4}        b5·b6 -> 5 gets {6}
-            star  -> 1,2 get {1,2}     dot -> 1,2 get {3,5}
-            …·a7  -> 4,6 get {7}       …·b8 -> 7 gets {8}
-            …·b9  -> 8 gets {9}        …·#10 -> 9 gets {10}
-            (4 and 6 both end the union, so both point to 7)</code></pre>
+where from: a3·a4 -> 3 gets {4}        star  -> 1,2 get {1,2}
+            dot   -> 1,2 get {3,5}     …·a6  -> 4,5 get {6}
+            …·b7  -> 6 gets {7}        …·b8  -> 7 gets {8}
+            …·#9  -> 8 gets {9}
+            (4 and 5 both end the union, so both point to 6)</code></pre>
 
   <table class="compact">
     <thead><tr><th>State</th><th>Positions</th><th class="num">a</th><th class="num">b</th></tr></thead>
     <tbody>
       <tr><td class="mono">→ S0</td><td class="mono">{1,2,3,5}</td><td class="num">S1</td><td class="num">S2</td></tr>
       <tr><td class="mono">S1</td><td class="mono">{1,2,3,4,5}</td><td class="num">S3</td><td class="num">S2</td></tr>
-      <tr><td class="mono">S2</td><td class="mono">{1,2,3,5,6}</td><td class="num">S1</td><td class="num">S4</td></tr>
-      <tr><td class="mono">S3</td><td class="mono">{1,2,3,4,5,7}</td><td class="num">S5</td><td class="num">S2</td></tr>
-      <tr><td class="mono">S4</td><td class="mono">{1,2,3,5,6,7}</td><td class="num">S6</td><td class="num">S4</td></tr>
-      <tr><td class="mono">S5</td><td class="mono">{1,2,3,4,5,7,8}</td><td class="num">S5</td><td class="num">S7</td></tr>
-      <tr><td class="mono">S6</td><td class="mono">{1,2,3,4,5,8}</td><td class="num">S3</td><td class="num">S7</td></tr>
-      <tr><td class="mono">S7</td><td class="mono">{1,2,3,5,6,9}</td><td class="num">S1</td><td class="num">S8</td></tr>
-      <tr><td class="mono">* S8</td><td class="mono">{1,2,3,5,6,7,10}</td><td class="num">S6</td><td class="num">S4</td></tr>
+      <tr><td class="mono">S2</td><td class="mono">{1,2,3,5,6}</td><td class="num">S4</td><td class="num">S2</td></tr>
+      <tr><td class="mono">S3</td><td class="mono">{1,2,3,4,5,6}</td><td class="num">S5</td><td class="num">S2</td></tr>
+      <tr><td class="mono">S4</td><td class="mono">{1,2,3,4,5,7}</td><td class="num">S3</td><td class="num">S6</td></tr>
+      <tr><td class="mono">S5</td><td class="mono">{1,2,3,4,5,6,7}</td><td class="num">S5</td><td class="num">S6</td></tr>
+      <tr><td class="mono">S6</td><td class="mono">{1,2,3,5,6,8}</td><td class="num">S4</td><td class="num">S7</td></tr>
+      <tr><td class="mono">* S7</td><td class="mono">{1,2,3,5,6,9}</td><td class="num">S4</td><td class="num">S2</td></tr>
     </tbody>
   </table>
 
-  <p><strong>Check:</strong> the language is <code>(a+b)*aaabb + (a+b)*bbabb</code>, so every
-    accepted string ends in <code>aaabb</code> or <code>bbabb</code>. Nine states, all
+  <p><strong>Check:</strong> the language is <code>(a+b)*aaabb + (a+b)*babb</code>, so every
+    accepted string ends in <code>aaabb</code> or <code>babb</code>. Eight states, all
     reachable, already minimal.</p>
 
   <h2>4 · Input buffering <span class="chip">Q4 · 3 marks</span></h2>
