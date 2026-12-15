@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 06 — Two repairs before parsing</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 06 · Syntax Analysis · 4 marks · about 15 minutes</p>
+    <h1>Two repairs before parsing</h1>
+    <p class="standfirst">A grammar is written for humans. A top-down parser needs a stricter
+      shape. Two rewrites close the gap: remove left recursion, then left-factor. Both are
+      short procedures, and both appear as exam questions on their own.</p>
+  </header>
+
+  <h2>The problem with a left-recursive rule</h2>
+
+  <p>A top-down parser starts at <code>S</code> and rewrites non-terminals, working towards
+    the input. It expects every rewrite to make progress through the input.</p>
+
+  <p>Now give it <code>E → E + T</code>. To expand <code>E</code>, it must first expand
+    <code>E</code>. That is the same symbol, with nothing consumed. The parser calls itself
+    and never advances. A recursive-descent parser loops forever. A table-driven parser needs
+    a cell that says “expand <code>E</code> using <code>E + T</code>”, which never resolves
+    to a decision.</p>
+
+  <div class="answer">
+    <span class="answer__label">Definition — left recursion (2 marks)</span>
+    <p>A grammar is <strong>left recursive</strong> if some non-terminal <code>A</code> has a
+      derivation <code>A ⇒+ Aα</code> for some string <code>α</code>. The recursion is
+      <strong>immediate</strong> when the grammar contains a production
+      <code>A → Aα</code> directly. It is <strong>indirect</strong> when the recursion needs
+      two or more steps, as in <code>S → Aa</code>, <code>A → Sc</code>.</p>
+    <p>Top-down parsers cannot handle left-recursive grammars. Every such grammar can be
+      rewritten into an equivalent grammar without left recursion.</p>
+  </div>
+
+  <h2>Repair one: remove immediate left recursion</h2>
+
+  <p>The rule is a pattern match. Learn the shape and substitute.</p>
+
+  <div class="answer">
+    <span class="answer__label">The rule</span>
+    <p>Replace</p>
+    <pre><code>A → A α | β</code></pre>
+    <p>with</p>
+    <pre><code>A  → β A'
+A' → α A' | ε</code></pre>
+    <p>With several recursive and several non-recursive alternatives, replace</p>
+    <pre><code>A → A α1 | A α2 | β1 | β2</code></pre>
+    <p>with</p>
+    <pre><code>A  → β1 A' | β2 A'
+A' → α1 A' | α2 A' | ε</code></pre>
+  </div>
+
+  <p>Why it works, in one sentence: the <code>β</code> part is what you can see first, so it
+    goes first. The <code>α</code> part is the repetition, so it moves into a new
+    non-terminal that loops on itself and can stop with <code>ε</code>.</p>
+
+  <h3>Worked: the expression grammar</h3>
+
+  <p>Start with the usual grammar:</p>
+
+  <pre><code>E → E + T | T
+T → T * F | F
+F → ( E ) | id</code></pre>
+
+  <p>Take each recursive non-terminal in turn.</p>
+
+  <ul>
+    <li><code>E → E + T | T</code> matches <code>A → Aα | β</code> with
+      <code>α = + T</code> and <code>β = T</code>. So
+      <code>E → T E'</code> and <code>E' → + T E' | ε</code>.</li>
+    <li><code>T → T * F | F</code> gives <code>T → F T'</code> and
+      <code>T' → * F T' | ε</code>.</li>
+    <li><code>F</code> has no left recursion. Leave it alone.</li>
+  </ul>
+
+  <pre><code>E  → T E'
+E' → + T E' | ε
+T  → F T'
+T' → * F T' | ε
+F  → ( E ) | id</code></pre>
+
+  <p>This is the grammar that the LL(1) question uses. Every top-down example in your slides
+    is this one, or a smaller cousin.</p>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Two details that cost marks</span>
+    <p><strong>The prime is a new non-terminal.</strong> <code>E'</code> is not
+      <code>E</code>. It means “the rest of the expression”. Write it out in the
+      <code>V</code> set if the question asks for the tuple.</p>
+    <p><strong>The language does not change.</strong> Say so. The rewrite produces an
+      equivalent grammar, so <code>L(G)</code> is the same. That one line answers “why are we
+      allowed to do this”.</p>
+  </div>
+
+  <h2>Repair one, harder: indirect left recursion</h2>
+
+  <p>Here the recursion hides behind another non-terminal:</p>
+
+  <pre><code>S → A a | b
+A → A c | S d | ε</code></pre>
+
+  <p><code>A ⇒ S d ⇒ A a d</code>, so <code>A</code> is left recursive through
+    <code>S</code>. The algorithm removes it in a fixed order.</p>
+
+  <div class="answer">
+    <span class="answer__label">Algorithm (for the 4-mark version)</span>
+    <ol>
+      <li>Number the non-terminals <code>A1, A2, …, An</code>.</li>
+      <li>For <code>i = 1</code> to <code>n</code>:
+        <ul>
+          <li>For <code>j = 1</code> to <code>i − 1</code>: replace every production
+            <code>Ai → Aj γ</code> by <code>Ai → α1γ | … | αkγ</code>, taking all current
+            productions <code>Aj → α1 | … | αk</code>.</li>
+          <li>Remove the immediate left recursion among the <code>Ai</code> productions.</li>
+        </ul>
+      </li>
+    </ol>
+    <p>Order the non-terminals so that no <code>Ai</code> can reach an earlier one in one
+      step. In the example, <code>S, A</code> works.</p>
+  </div>
+
+  <h3>Worked, step by step</h3>
+
+  <table class="compact wide">
+    <colgroup><col style="width:11%"><col style="width:57%"><col style="width:32%"></colgroup>
+    <thead><tr><th class="num">Step</th><th>What happens</th><th>Grammar so far</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="num">i = 1</td>
+        <td><code>S</code> has no production starting with <code>S</code>.</td>
+        <td class="mono">S → Aa | b</td>
+      </tr>
+      <tr>
+        <td class="num">i = 2</td>
+        <td>Substitute <code>S</code> in <code>A → Sd</code>, using
+          <code>S → Aa | b</code>. That gives <code>A → Aad | bd</code>.</td>
+        <td class="mono">A → Ac | Aad | bd | ε</td>
+      </tr>
+      <tr>
+        <td class="num">remove</td>
+        <td>Immediate recursion on <code>A</code>, with <code>α1 = c</code>,
+          <code>α2 = ad</code>, <code>β1 = bd</code>, <code>β2 = ε</code>.</td>
+        <td class="mono">A → bdA' | A'<br>A' → cA' | adA' | ε</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>Final answer:</p>
+
+  <pre><code>S  → A a | b
+A  → b d A' | A'
+A' → c A' | a d A' | ε</code></pre>
+
+  <p><code>ε A'</code> is written as plain <code>A'</code>. Both mean the same thing, and the
+    short form is what your slides show.</p>
+
+  <h2>Repair two: left factoring</h2>
+
+  <p>Left recursion is gone, but a predictive parser still has a problem when two alternatives
+    for the same non-terminal <em>start with the same symbols</em>. On seeing that prefix, it
+    cannot tell which alternative to pick.</p>
+
+  <p>The classic case is the dangling else:</p>
+
+  <pre><code>S → if E then S else S
+  | if E then S
+  | a
+E → b</code></pre>
+
+  <p>On the token <code>if</code>, both the first and second productions apply. A predictive
+    parser looks one token ahead and must choose now.</p>
+
+  <div class="answer">
+    <span class="answer__label">The rule</span>
+    <p>For the longest common prefix <code>α</code> of two or more alternatives, replace</p>
+    <pre><code>A → α β1 | α β2 | γ</code></pre>
+    <p>with</p>
+    <pre><code>A  → α A' | γ
+A' → β1 | β2</code></pre>
+    <p><code>γ</code> stands for all alternatives that do not start with <code>α</code>.
+      Repeat until no two alternatives share a prefix.</p>
+  </div>
+
+  <p>Applied to the dangling else, the common prefix is
+    <code>if E then S</code>:</p>
+
+  <pre><code>S  → if E then S S' | a
+S' → else S | ε
+E  → b</code></pre>
+
+  <p>Now on <code>if</code> there is exactly one choice. The parser expands
+    <code>S</code>, reads <code>if E then S</code>, and only then asks
+    <code>S'</code>: is the next token <code>else</code>? It has enough information by
+    then.</p>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Why this exact order</span>
+    <p>Remove left recursion first, then left-factor. Left factoring can create new
+      non-terminals such as <code>S'</code>, and those may themselves need checking. Doing the
+      steps in the other order means doing work twice.</p>
+  </div>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">What a 4-mark answer looks like</span>
+    <p>One line naming the transformation. The rule, written symbolically. The rewritten
+      grammar. One sentence saying the language is unchanged. That is four marks. A worked
+      example earns the last of them if the question gives a grammar rather than asking for
+      the rule.</p>
+  </div>
+
+  <h2>Practice</h2>
+
+  <div class="quiz" data-answer="1" data-why="Yes. Expanding E requires expanding E again before any input is read, so the parser recurses without progress.">
+    <p class="quiz__q">Why does <code>E → E + T</code> break a top-down parser?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">It adds too many states</button>
+      <button class="quiz__opt">It never consumes input</button>
+      <button class="quiz__opt">It has two alternatives</button>
+      <button class="quiz__opt">It uses the plus token</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="2" data-why="Yes. A → Aa | b becomes A → bA' and A' → aA' | ε. The visible part goes first and the repetition moves into the prime.">
+    <p class="quiz__q">What is <code>A → A a | b</code> after removing left recursion?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">A → bA' and A' → a | ε</button>
+      <button class="quiz__opt">A → A' and A' → aA | b</button>
+      <button class="quiz__opt">A → bA' and A' → aA' | ε</button>
+      <button class="quiz__opt">A → aA' and A' → bA' | ε</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. Left factoring applies when alternatives begin with the same string, so the parser cannot choose between them on one token.">
+    <p class="quiz__q">When is left factoring needed?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Alternatives share a prefix</button>
+      <button class="quiz__opt">Alternatives end with ε</button>
+      <button class="quiz__opt">Alternatives loop on itself</button>
+      <button class="quiz__opt">Alternatives use one token</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. E → E + T | T becomes E → TE' with E' → +TE' | ε. The plus and T move into the prime, and T leads the first production.">
+    <p class="quiz__q">Which pair is correct for <code>E → E + T | T</code>?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">E → E E' and E' → +T | ε</button>
+      <button class="quiz__opt">E → TE' and E' → T E' | ε</button>
+      <button class="quiz__opt">E → +TE' and E' → TE' | ε</button>
+      <button class="quiz__opt">E → TE' and E' → +TE' | ε</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <details>
+    <summary>Recall from memory: do the whole 4-mark question</summary>
+    <p>Take <code>S → A a | b</code>, <code>A → A c | S d | ε</code>. Remove the left
+      recursion, showing each step. Then compare.</p>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <p>A grammar is left recursive if <code>A ⇒+ Aα</code>. Top-down parsers cannot handle
+        it, because expanding <code>A</code> requires expanding <code>A</code> before any
+        input is consumed.</p>
+      <p>Order the non-terminals <code>S, A</code>. For <code>i = 1</code>, <code>S</code>
+        has no immediate left recursion. For <code>i = 2</code>, substitute <code>S</code>
+        into <code>A → Sd</code> using <code>S → Aa | b</code>:</p>
+      <pre><code>A → A c | A a d | b d | ε</code></pre>
+      <p>Remove the immediate recursion with <code>α1 = c</code>,
+        <code>α2 = ad</code>, <code>β1 = bd</code>, <code>β2 = ε</code>:</p>
+      <pre><code>S  → A a | b
+A  → b d A' | A'
+A' → c A' | a d A' | ε</code></pre>
+      <p>The new grammar is equivalent to the original, so it generates the same language,
+        and it has no left recursion.</p>
+      <p>For left factoring, when alternatives share a prefix <code>α</code>, replace
+        <code>A → αβ1 | αβ2</code> by <code>A → αA'</code>, <code>A' → β1 | β2</code>.
+        Example: <code>S → if E then S else S | if E then S | a</code> becomes
+        <code>S → if E then S S' | a</code>, <code>S' → else S | ε</code>.</p>
+    </div>
+  </details>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Read this next</span>
+    <p>Primary source: the dragon book, section 4.3, “Writing a Grammar” — 4.3.3 for left
+      recursion and 4.3.4 for left factoring. Your deck's slides 29 to 42 follow the same
+      text. Background:
+      <a href="https://en.wikipedia.org/wiki/Left_recursion">Left recursion</a>.</p>
+  </div>
+
+  <div class="nav">
+    <a href="0005-grammars-and-parse-trees.html">← Previous: grammars and trees</a>
+    <a href="0007-first-and-follow.html">Next: FIRST and FOLLOW →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">The indirect case is the one people get wrong. Ask me to redo it with
+    the non-terminals numbered in a different order, and watch what changes.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

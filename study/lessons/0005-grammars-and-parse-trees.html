@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 05 — Grammars, derivations and parse trees</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 05 · Syntax Analysis · definitions · about 15 minutes</p>
+    <h1>Grammars, derivations and parse trees</h1>
+    <p class="standfirst">Syntax Analysis starts with vocabulary: grammar, derivation, sentence,
+      parse tree, ambiguity. Two or three marks usually sit in exactly these definitions. They
+      are also the words you need before the LL(1) question makes any sense.</p>
+  </header>
+
+  <h2>Why a parser needs a grammar</h2>
+
+  <p>The lexer hands the parser a row of tokens. That row is legal only if it fits the
+    language. “Fits the language” is not a feeling. It is a set of rules written in a
+    <strong>context-free grammar</strong> (CFG).</p>
+
+  <p>A grammar is a machine for generating sentences. A parser is a machine for checking that
+    a given sentence could have been generated. They are two directions of the same thing.</p>
+
+  <div class="answer">
+    <span class="answer__label">Definition — context-free grammar (2 marks)</span>
+    <p>A context-free grammar is a four-tuple <code>G = (V, T, P, S)</code>, where:</p>
+    <ul>
+      <li><code>V</code> is a finite set of <strong>variables</strong>, also called
+        non-terminals. Each one names a phrase, such as <code>E</code> for expression.</li>
+      <li><code>T</code> is a finite set of <strong>terminals</strong>. These are the actual
+        symbols of the language, such as <code>id</code>, <code>+</code>,
+        <code>(</code>.</li>
+      <li><code>P</code> is a finite set of <strong>productions</strong>. Each has the form
+        <code>A → α</code>, where <code>A</code> is a non-terminal and <code>α</code> is a
+        string of terminals and non-terminals.</li>
+      <li><code>S</code> is the <strong>start symbol</strong>, one chosen non-terminal. It
+        names the whole program.</li>
+    </ul>
+    <p><code>V</code> and <code>T</code> are disjoint. Nothing is both a name and a
+      symbol.</p>
+  </div>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">The one sentence people forget</span>
+    <p>“Context-free” means the left side of every production is a <em>single</em>
+      non-terminal. <code>A → α</code>, never <code>aAb → α</code>. That single fact is what
+      makes the grammar context-free.</p>
+  </div>
+
+  <h2>Notation, because the paper uses it without warning</h2>
+
+  <ul>
+    <li><strong>Terminals</strong>: lowercase letters, operators, digits, or bold strings —
+      <code>a</code>, <code>b</code>, <code>+</code>, <code>id</code>.</li>
+    <li><strong>Non-terminals</strong>: uppercase letters — <code>E</code>, <code>T</code>,
+      <code>S</code>, <code>A</code>.</li>
+    <li><strong>Strings of grammar symbols</strong>: lowercase Greek letters —
+      <code>α</code>, <code>β</code>, <code>γ</code>. Each stands for any mix of terminals
+      and non-terminals, possibly empty.</li>
+    <li><code>A → a | b</code> is read “<code>A</code> produces <code>a</code> or
+      <code>b</code>”. The bar is a choice, not a union of languages.</li>
+  </ul>
+
+  <p>The running example in this course is the expression grammar:</p>
+
+  <pre><code>E → E + E | E * E | ( E ) | - E | id</code></pre>
+
+  <p>One non-terminal, five productions. <code>E</code> is the start symbol. The alphabet is
+    <code>{ +, *, (, ), -, id }</code>.</p>
+
+  <h2>Derivation: the sentence as a history of replacements</h2>
+
+  <p>Start from <code>S</code>. Pick a production for a non-terminal and replace it. Repeat
+    until only terminals remain. The list of replacements is a <strong>derivation</strong>.</p>
+
+  <pre><code>E ⇒ E + E ⇒ id + E ⇒ id + id</code></pre>
+
+  <p>Read <code>⇒</code> as “rewrites in one step”. Four symbols you must know:</p>
+
+  <table>
+    <thead><tr><th>Symbol</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">α ⇒ β</td><td><code>β</code> follows from <code>α</code> in one production step</td></tr>
+      <tr><td class="mono">α ⇒* β</td><td><code>β</code> follows in zero or more steps</td></tr>
+      <tr><td class="mono">α ⇒+ β</td><td><code>β</code> follows in one or more steps</td></tr>
+      <tr><td class="mono">L(G)</td><td>the language of <code>G</code>: every string of terminals derivable from <code>S</code></td></tr>
+    </tbody>
+  </table>
+
+  <div class="answer">
+    <span class="answer__label">Three definitions the paper likes (2 marks)</span>
+    <p><strong>Sentential form.</strong> Any string <code>α</code> with
+      <code>S ⇒* α</code>. It may still contain non-terminals. Every intermediate line of a
+      derivation is a sentential form.</p>
+    <p><strong>Sentence.</strong> A sentential form that contains only terminals. That is a
+      string of <code>L(G)</code>.</p>
+    <p><strong>Leftmost derivation.</strong> At every step, replace the <em>leftmost</em>
+      non-terminal. A <strong>rightmost derivation</strong> replaces the rightmost one. Both
+      can produce the same sentence.</p>
+  </div>
+
+  <p>The derivation above is leftmost: the first <code>E</code> on the right was always the
+    one replaced. Write “leftmost” when you show the steps. It is what a top-down parser
+    does, so it is the one that matters here.</p>
+
+  <h2>Parse tree: the same history, drawn</h2>
+
+  <p>A parse tree shows the derivation without the order of replacement. The root is
+    <code>S</code>. An internal node is a non-terminal, and its children are the right side
+    of the production used there. The leaves, read left to right, are the sentence.</p>
+
+  <ul>
+    <li>Internal nodes = non-terminals.</li>
+    <li>Leaves = terminals.</li>
+    <li>One tree can stand for several derivations, because the tree does not record
+      <em>which</em> non-terminal you replaced first.</li>
+  </ul>
+
+  <h2>Ambiguity: the same sentence, two trees</h2>
+
+  <figure>
+    <svg class="fig" viewBox="0 0 640 208" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two parse trees for id plus id times id: one groups the multiplication first, the other groups the addition first">
+<g stroke="currentColor" stroke-width="1.1" fill="none" opacity=".55">
+<line x1="137.0" y1="45.0" x2="35.0" y2="63.0"/>
+<line x1="35.0" y1="85.0" x2="35.0" y2="103.0"/>
+<line x1="137.0" y1="45.0" x2="86.0" y2="63.0"/>
+<line x1="137.0" y1="45.0" x2="188.0" y2="63.0"/>
+<line x1="188.0" y1="85.0" x2="137.0" y2="103.0"/>
+<line x1="137.0" y1="125.0" x2="137.0" y2="143.0"/>
+<line x1="188.0" y1="85.0" x2="188.0" y2="103.0"/>
+<line x1="188.0" y1="85.0" x2="239.0" y2="103.0"/>
+<line x1="239.0" y1="125.0" x2="239.0" y2="143.0"/>
+</g>
+<rect x="124.0" y="23.0" width="26" height="22" rx="4" fill="var(--paper)" stroke="currentColor" stroke-width="1"/>
+<text x="137.0" y="38.5" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="12.5" font-style="italic">E</text>
+<rect x="22.0" y="63.0" width="26" height="22" rx="4" fill="var(--paper)" stroke="currentColor" stroke-width="1"/>
+<text x="35.0" y="78.5" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="12.5" font-style="italic">E</text>
+<rect x="20.0" y="103.0" width="30" height="22" rx="4" fill="var(--paper)" stroke="currentColor" stroke-width="1"/>
+<text x="35.0" y="118.5" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="12.5" font-style="normal">id</text>
+<rect x="76.0" y="63.0" width="20" height="22" rx="4" fill="var(--paper)" stroke="currentColor" stroke-width="1"/>
+<text x="86.0" y="78.5" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="12.5" font-style="italic">+</text>
+<rect x="175.0" y="63.0" width="26" height="22" rx="4" fill="var(--paper)" stroke="currentColor" stroke-width="1"/>
+<text x="188.0" y="78.5" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="12.5" font-style="italic">E</text>
+<rect x="124.0" y="103.0" width="26" height="22" rx="4" fill="var(--paper)" stroke="currentColor" stroke-width="1"/>
+<text x="137.0" y="118.5" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="12.5" font-style="italic">E</text>
+<rect x="122.0" y="143.0" width="30" height="22" rx="4" fill="var(--paper)" stroke="currentColor" stroke-width="1"/>
+<text x="137.0" y="158.5" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="12.5" font-style="normal">id</text>
+<rect x="178.0" y="103.0" width="20" height="22" rx="4" fill="var(--paper)" stroke="currentColor" stroke-width="1"/>
+<text x="188.0" y="118.5" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="12.5" font-style="italic">*</text>
+<rect x="226.0" y="103.0" width="26" height="22" rx="4" fill="var(--paper)" stroke="currentColor" stroke-width="1"/>
+<text x="239.0" y="118.5" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="12.5" font-style="italic">E</text>
+<rect x="224.0" y="143.0" width="30" height="22" rx="4" fill="var(--paper)" stroke="currentColor" stroke-width="1"/>
+<text x="239.0" y="158.5" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="12.5" font-style="normal">id</text>
+<text x="137.0" y="192" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="11.5" font-style="italic">id + (id * id)</text>
+<g stroke="currentColor" stroke-width="1.1" fill="none" opacity=".55">
+<line x1="457.0" y1="45.0" x2="406.0" y2="63.0"/>
+<line x1="406.0" y1="85.0" x2="355.0" y2="103.0"/>
+<line x1="355.0" y1="125.0" x2="355.0" y2="143.0"/>
+<line x1="406.0" y1="85.0" x2="406.0" y2="103.0"/>
+<line x1="406.0" y1="85.0" x2="457.0" y2="103.0"/>
+<line x1="457.0" y1="125.0" x2="457.0" y2="143.0"/>
+<line x1="457.0" y1="45.0" x2="508.0" y2="63.0"/>
+<line x1="457.0" y1="45.0" x2="559.0" y2="63.0"/>
+<line x1="559.0" y1="85.0" x2="559.0" y2="103.0"/>
+</g>
+<rect x="444.0" y="23.0" width="26" height="22" rx="4" fill="var(--paper)" stroke="currentColor" stroke-width="1"/>
+<text x="457.0" y="38.5" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="12.5" font-style="italic">E</text>
+<rect x="393.0" y="63.0" width="26" height="22" rx="4" fill="var(--paper)" stroke="currentColor" stroke-width="1"/>
+<text x="406.0" y="78.5" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="12.5" font-style="italic">E</text>
+<rect x="342.0" y="103.0" width="26" height="22" rx="4" fill="var(--paper)" stroke="currentColor" stroke-width="1"/>
+<text x="355.0" y="118.5" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="12.5" font-style="italic">E</text>
+<rect x="340.0" y="143.0" width="30" height="22" rx="4" fill="var(--paper)" stroke="currentColor" stroke-width="1"/>
+<text x="355.0" y="158.5" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="12.5" font-style="normal">id</text>
+<rect x="396.0" y="103.0" width="20" height="22" rx="4" fill="var(--paper)" stroke="currentColor" stroke-width="1"/>
+<text x="406.0" y="118.5" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="12.5" font-style="italic">+</text>
+<rect x="444.0" y="103.0" width="26" height="22" rx="4" fill="var(--paper)" stroke="currentColor" stroke-width="1"/>
+<text x="457.0" y="118.5" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="12.5" font-style="italic">E</text>
+<rect x="442.0" y="143.0" width="30" height="22" rx="4" fill="var(--paper)" stroke="currentColor" stroke-width="1"/>
+<text x="457.0" y="158.5" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="12.5" font-style="normal">id</text>
+<rect x="498.0" y="63.0" width="20" height="22" rx="4" fill="var(--paper)" stroke="currentColor" stroke-width="1"/>
+<text x="508.0" y="78.5" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="12.5" font-style="italic">*</text>
+<rect x="546.0" y="63.0" width="26" height="22" rx="4" fill="var(--paper)" stroke="currentColor" stroke-width="1"/>
+<text x="559.0" y="78.5" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="12.5" font-style="italic">E</text>
+<rect x="544.0" y="103.0" width="30" height="22" rx="4" fill="var(--paper)" stroke="currentColor" stroke-width="1"/>
+<text x="559.0" y="118.5" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="12.5" font-style="normal">id</text>
+<text x="457.0" y="192" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="11.5" font-style="italic">(id + id) * id</text>
+</svg>
+    <figcaption>Two trees for <code>id + id * id</code>. The grammar never says which
+      grouping it means.</figcaption>
+  </figure>
+
+  <div class="answer">
+    <span class="answer__label">Definition — ambiguous grammar (2 marks)</span>
+    <p>A grammar is <strong>ambiguous</strong> if some sentence in <code>L(G)</code> has more
+      than one parse tree, or equivalently more than one leftmost derivation. The grammar
+      <code>E → E + E | E * E | (E) | -E | id</code> is ambiguous, because
+      <code>id + id * id</code> has two trees.</p>
+    <p>Ambiguity is a property of the <em>grammar</em>, not of the language. The same language
+      can be described by an unambiguous grammar.</p>
+  </div>
+
+  <p>Ambiguity matters for one practical reason. If the grammar allows two trees, the
+    compiler must pick one, and the pick decides whether <code>2 + 3 * 4</code> is 20 or 14.
+    Programming languages avoid the problem by writing precedence into the grammar, which is
+    why the next lesson replaces <code>E → E + E</code> with a layered version.</p>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">How these marks are written</span>
+    <p>Definitions are marked per correct element. For the 4-tuple, write all four names and
+      one clause each. For ambiguity, give the definition <em>and</em> the two derivations or
+      two trees. “Ambiguous means unclear” scores nothing.</p>
+  </div>
+
+  <h2>Practice</h2>
+
+  <div class="quiz" data-answer="2" data-why="Yes. P is the set of productions, and every production has one non-terminal on the left. That is what context-free means.">
+    <p class="quiz__q">In <code>G = (V, T, P, S)</code>, which part holds the rules?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">The set V</button>
+      <button class="quiz__opt">The set T</button>
+      <button class="quiz__opt">The set P</button>
+      <button class="quiz__opt">The symbol S</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. A sentential form may still contain non-terminals. Only a form made of terminals alone is a sentence.">
+    <p class="quiz__q"><code>E + id</code> after one step from <code>E</code> is what?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">A sentential form</button>
+      <button class="quiz__opt">A sentence</button>
+      <button class="quiz__opt">A terminal</button>
+      <button class="quiz__opt">A start symbol</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. Ambiguity means one sentence with two parse trees, or two leftmost derivations, under the same grammar.">
+    <p class="quiz__q">What proves that a grammar is ambiguous?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">One tree for two strings</button>
+      <button class="quiz__opt">Two grammars for one string</button>
+      <button class="quiz__opt">One string with no tree</button>
+      <button class="quiz__opt">Two trees for one string</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="1" data-why="Yes. A leftmost derivation always expands the leftmost non-terminal, which is exactly what a top-down parser does.">
+    <p class="quiz__q">Which derivation matches top-down parsing?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">The rightmost derivation</button>
+      <button class="quiz__opt">The leftmost derivation</button>
+      <button class="quiz__opt">The shortest derivation</button>
+      <button class="quiz__opt">The reverse derivation</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <details>
+    <summary>Recall from memory: define the four terms</summary>
+    <p>Write the four-tuple, then a definition of sentential form, sentence, and ambiguity.
+      Then compare.</p>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <p>A context-free grammar is <code>G = (V, T, P, S)</code>. <code>V</code> is a finite
+        set of non-terminals, <code>T</code> a finite set of terminals, <code>P</code> a
+        finite set of productions <code>A → α</code> with a single non-terminal on the left,
+        and <code>S ∈ V</code> the start symbol.</p>
+      <p>A <strong>sentential form</strong> is any string <code>α</code> with
+        <code>S ⇒* α</code>; it may contain non-terminals. A <strong>sentence</strong> is a
+        sentential form with terminals only. A <strong>leftmost derivation</strong> always
+        expands the leftmost non-terminal.</p>
+      <p>A grammar is <strong>ambiguous</strong> if some sentence has two distinct parse
+        trees, for example <code>id + id * id</code> in
+        <code>E → E + E | E * E | (E) | -E | id</code>.</p>
+    </div>
+  </details>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Read this next</span>
+    <p>Primary source: the dragon book, section 4.2, “Context-Free Grammars”, and section
+      4.2.3 on ambiguity. The same definitions, with more examples, are in
+      <a href="https://en.wikipedia.org/wiki/Context-free_grammar">Context-free grammar</a>
+      on Wikipedia.</p>
+  </div>
+
+  <div class="nav">
+    <a href="0004-input-buffering.html">← Previous: input buffering</a>
+    <a href="0006-left-recursion-and-factoring.html">Next: two repairs →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">If any definition here still feels like a sentence to memorise rather
+    than a thing you can see, ask me. I can draw the derivation for any string you name.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

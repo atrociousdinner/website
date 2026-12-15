@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 07 — FIRST and FOLLOW</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 07 · Syntax Analysis · 4 to 6 marks · about 20 minutes</p>
+    <h1>FIRST and FOLLOW</h1>
+    <p class="standfirst">Two sets per non-terminal. They answer one question: when the parser
+      sits on <code>A</code> and sees token <code>a</code>, which production should it use?
+      Every LL(1) table is these two sets written into a grid.</p>
+  </header>
+
+  <h2>Why two sets</h2>
+
+  <p>A predictive parser decides with two facts only: the non-terminal on top of its stack,
+    and the next input token. So for each pair <code>(A, a)</code> it needs one answer: which
+    <code>A</code>-production applies?</p>
+
+  <p><strong>FIRST</strong> answers “what can this production begin with?”.
+    <strong>FOLLOW</strong> answers “if this production disappears, what may come next?”.
+    The second question only matters for productions that can become empty.</p>
+
+  <div class="answer">
+    <span class="answer__label">Definitions (2 marks)</span>
+    <p><code>FIRST(α)</code> is the set of terminals that can begin a string derived from
+      <code>α</code>. If <code>α ⇒* ε</code>, then <code>ε</code> is also in
+      <code>FIRST(α)</code>.</p>
+    <p><code>FOLLOW(A)</code>, for a non-terminal <code>A</code>, is the set of terminals that
+      can appear immediately to the right of <code>A</code> in some sentential form. The end
+      marker <code>$</code> is in <code>FOLLOW(S)</code> for the start symbol
+      <code>S</code>.</p>
+  </div>
+
+  <p>A non-terminal is <strong>nullable</strong> if <code>A ⇒* ε</code>. You need this word,
+    because <code>ε ∈ FIRST(A)</code> exactly when <code>A</code> is nullable.</p>
+
+  <h2>Computing FIRST</h2>
+
+  <p>Work from the smallest pieces upwards. Four rules cover everything:</p>
+
+  <ol>
+    <li><strong>Terminal.</strong> <code>FIRST(a) = {a}</code> for a terminal
+      <code>a</code>.</li>
+    <li><strong>Empty production.</strong> If <code>A → ε</code>, add <code>ε</code> to
+      <code>FIRST(A)</code>.</li>
+    <li><strong>Production.</strong> For <code>A → X1 X2 … Xn</code>, walk left to right. Add
+      the non-ε members of each <code>FIRST(Xi)</code>. <em>Stop</em> at the first
+      <code>Xi</code> that cannot derive <code>ε</code>. If every <code>Xi</code> can derive
+      <code>ε</code>, add <code>ε</code> to <code>FIRST(A)</code>.</li>
+    <li><strong>Repeat</strong> until nothing changes. Sets grow; they never shrink.</li>
+  </ol>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">The rule people skip</span>
+    <p>“Stop at the first symbol that cannot be empty.” If
+      <code>A → B C</code> and <code>B</code> cannot derive <code>ε</code>, then
+      <code>FIRST(C)</code> contributes <em>nothing</em> to <code>FIRST(A)</code>. You only
+      look past <code>B</code> when <code>B</code> can vanish.</p>
+  </div>
+
+  <h3>Worked on the expression grammar</h3>
+
+  <pre><code>E  → T E'
+E' → + T E' | ε
+T  → F T'
+T' → * F T' | ε
+F  → ( E ) | id</code></pre>
+
+  <table class="compact">
+    <thead><tr><th>Non-terminal</th><th>Reason</th><th>FIRST</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">F</td><td>starts with <code>(</code> or <code>id</code></td><td class="mono">{ ( , id }</td></tr>
+      <tr><td class="mono">T'</td><td>starts with <code>*</code>, or vanishes</td><td class="mono">{ * , ε }</td></tr>
+      <tr><td class="mono">T</td><td><code>F</code> is not nullable, so <code>T'</code> adds nothing</td><td class="mono">{ ( , id }</td></tr>
+      <tr><td class="mono">E'</td><td>starts with <code>+</code>, or vanishes</td><td class="mono">{ + , ε }</td></tr>
+      <tr><td class="mono">E</td><td><code>T</code> is not nullable</td><td class="mono">{ ( , id }</td></tr>
+    </tbody>
+  </table>
+
+  <p>Read the <code>T</code> row again. <code>T → F T'</code> does not put
+    <code>FIRST(T')</code> into <code>FIRST(T)</code>, because <code>F</code> never vanishes.
+    That is rule 3's stop condition doing its job.</p>
+
+  <p><code>FIRST</code> also applies to a whole string. <code>FIRST(T E')</code> means: take
+    <code>FIRST(T)</code>, and if <code>T</code> is nullable keep going into
+    <code>E'</code>. Since <code>T</code> is not nullable,
+    <code>FIRST(T E') = FIRST(T) = { (, id }</code>.</p>
+
+  <h2>Computing FOLLOW</h2>
+
+  <p>Three rules, and one starting fact.</p>
+
+  <ol>
+    <li><strong>Start.</strong> Put <code>$</code> in <code>FOLLOW(S)</code>.</li>
+    <li><strong>Something follows A.</strong> For every production
+      <code>B → α A β</code>, add <code>FIRST(β) − {ε}</code> to
+      <code>FOLLOW(A)</code>.</li>
+    <li><strong>Nothing follows A.</strong> If <code>B → α A</code>, or if
+      <code>B → α A β</code> where <code>β ⇒* ε</code>, then add
+      <code>FOLLOW(B)</code> to <code>FOLLOW(A)</code>.</li>
+  </ol>
+
+  <p>Rule 3 is the one that needs care. It says: if <code>A</code> can be the last thing in
+    <code>B</code>, then whatever follows <code>B</code> also follows
+    <code>A</code>.</p>
+
+  <h3>Worked, same grammar</h3>
+
+  <table class="compact">
+    <thead><tr><th>Non-terminal</th><th>Evidence from the productions</th><th>FOLLOW</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="mono">E</td>
+        <td><code>$</code> at the start; <code>)</code> from <code>F → ( E )</code></td>
+        <td class="mono">{ $ , ) }</td>
+      </tr>
+      <tr>
+        <td class="mono">E'</td>
+        <td><code>E → T E'</code> puts <code>E'</code> last, so it inherits
+          <code>FOLLOW(E)</code></td>
+        <td class="mono">{ $ , ) }</td>
+      </tr>
+      <tr>
+        <td class="mono">T</td>
+        <td><code>E → T E'</code>: <code>+</code> from <code>FIRST(E')</code>; and since
+          <code>E'</code> is nullable, <code>FOLLOW(E)</code> also arrives</td>
+        <td class="mono">{ + , $ , ) }</td>
+      </tr>
+      <tr>
+        <td class="mono">T'</td>
+        <td><code>T → F T'</code> puts <code>T'</code> last, so it inherits
+          <code>FOLLOW(T)</code></td>
+        <td class="mono">{ + , $ , ) }</td>
+      </tr>
+      <tr>
+        <td class="mono">F</td>
+        <td><code>T → F T'</code>: <code>*</code> from <code>FIRST(T')</code>, then
+          <code>FOLLOW(T)</code> because <code>T'</code> is nullable</td>
+        <td class="mono">{ * , + , $ , ) }</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>Check the shape of the answer. <code>E</code> and <code>E'</code> agree, and
+    <code>T</code> and <code>T'</code> agree. That is not a coincidence: the prime
+    non-terminal always sits at the end of its parent, so it inherits the parent's
+    <code>FOLLOW</code>.</p>
+
+  <h2>A second example, to prove you can do it without the shape</h2>
+
+  <pre><code>S → a B a
+B → b B | ε</code></pre>
+
+  <ul>
+    <li><code>FIRST(S) = { a }</code>. Only one production, and it starts with a
+      terminal.</li>
+    <li><code>FIRST(B) = { b , ε }</code>. <code>B → b B</code> gives <code>b</code>, and
+      <code>B → ε</code> gives <code>ε</code>.</li>
+    <li><code>FOLLOW(S) = { $ }</code>. <code>S</code> is the start symbol.</li>
+    <li><code>FOLLOW(B) = { a }</code>. In <code>S → a B a</code>, <code>B</code> is followed
+      by the terminal <code>a</code>.</li>
+  </ul>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">How to show the working</span>
+    <p>Write the production you used beside each set. <code>FOLLOW(B) = {a}</code> alone is a
+      guess. “<code>FOLLOW(B) = {a}</code>, from <code>S → a B a</code>” is an answer. Markers
+      give partial credit for the reasoning and nothing for a bare set.</p>
+  </div>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Three traps</span>
+    <p><strong>Putting ε in FOLLOW.</strong> Never. FOLLOW holds terminals and
+      <code>$</code> only. ε belongs to FIRST.</p>
+    <p><strong>Forgetting <code>$</code>.</strong> Every <code>FOLLOW(S)</code> contains
+      <code>$</code>, and it propagates from there. If <code>$</code> is missing, rule 3 is
+      missing too.</p>
+    <p><strong>Forgetting to iterate.</strong> Adding to one set can enable an addition to
+      another. Run the rules again until nothing changes.</p>
+  </div>
+
+  <h2>Practice</h2>
+
+  <div class="quiz" data-answer="2" data-why="Yes. ε is in FIRST(A) exactly when A can derive the empty string. That is what nullable means.">
+    <p class="quiz__q">When does <code>FIRST(A)</code> contain <code>ε</code>?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">When A is the start symbol</button>
+      <button class="quiz__opt">When A ends a production</button>
+      <button class="quiz__opt">When A can derive ε</button>
+      <button class="quiz__opt">When A has two productions</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. Rule one of FOLLOW puts $ in FOLLOW(S) for the start symbol S, and that is the only sure member before you look at any production.">
+    <p class="quiz__q">Which symbol is always in <code>FOLLOW(S)</code>?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">The end marker $</button>
+      <button class="quiz__opt">The start symbol S</button>
+      <button class="quiz__opt">The empty string ε</button>
+      <button class="quiz__opt">The first terminal a</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. In B → αAβ, everything that can begin β may follow A, so FIRST(β) minus ε goes into FOLLOW(A).">
+    <p class="quiz__q">In <code>B → α A β</code>, what enters <code>FOLLOW(A)</code>?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">All of FIRST(B)</button>
+      <button class="quiz__opt">All of FOLLOW(B)</button>
+      <button class="quiz__opt">All of FIRST(A)</button>
+      <button class="quiz__opt">FIRST(β) without ε</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="1" data-why="Yes. T → FT', and F is not nullable, so nothing from T' enters FIRST(T). FIRST(F) is {(, id}.">
+    <p class="quiz__q">In <code>T → F T'</code>, what is <code>FIRST(T)</code>?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">{ * , ( , id }</button>
+      <button class="quiz__opt">{ ( , id }</button>
+      <button class="quiz__opt">{ ( , id , ε }</button>
+      <button class="quiz__opt">{ * , + , id }</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <details>
+    <summary>Recall from memory: compute all ten sets</summary>
+    <p>Cover the worked tables. Write FIRST and FOLLOW for the five non-terminals of the
+      expression grammar. Then compare.</p>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <p><code>FIRST(F) = {(, id}</code>; <code>FIRST(T') = {*, ε}</code>;
+        <code>FIRST(T) = {(, id}</code>; <code>FIRST(E') = {+, ε}</code>;
+        <code>FIRST(E) = {(, id}</code>.</p>
+      <p><code>FOLLOW(E) = {$, )}</code>, from the start symbol and from
+        <code>F → (E)</code>. <code>FOLLOW(E') = {$, )}</code>, because
+        <code>E → T E'</code> puts <code>E'</code> last. <code>FOLLOW(T) = {+, $, )}</code>,
+        from <code>FIRST(E')</code> and from <code>FOLLOW(E)</code> because <code>E'</code>
+        is nullable. <code>FOLLOW(T') = {+, $, )}</code>, inherited from
+        <code>FOLLOW(T)</code>. <code>FOLLOW(F) = {*, +, $, )}</code>, from
+        <code>FIRST(T')</code> and from <code>FOLLOW(T)</code>.</p>
+      <p>Nullable non-terminals: <code>E'</code> and <code>T'</code>.</p>
+    </div>
+  </details>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Read this next</span>
+    <p>Primary source: the dragon book, section 4.4.2, “FIRST and FOLLOW”. Your deck's slides
+      57 to 64 are the same material. For a second explanation with different examples, see
+      <a href="https://en.wikipedia.org/wiki/LL_parser">LL parser</a> on Wikipedia.</p>
+  </div>
+
+  <div class="nav">
+    <a href="0006-left-recursion-and-factoring.html">← Previous: two repairs</a>
+    <a href="0008-ll1-parsing.html">Next: the LL(1) table →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">If a set disagrees with mine, send me your reasoning and I will find
+    the exact rule that broke. That is faster than re-reading the whole page.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

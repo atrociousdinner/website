@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COMP 409 — tomorrow's paper, decoded</title>
+<link rel="stylesheet" href="assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">COMP 409 · Compiler Design · Kathmandu University</p>
+    <h1>Tomorrow's paper, decoded</h1>
+    <p class="standfirst">Four questions from the past paper, plus Syntax Analysis up to the
+      LL(1) parser, which your instructor has confirmed. Learn the moves, not the prose, and
+      the paper has little room to surprise you.</p>
+  </header>
+
+  <h2>Part A — the four questions you can see</h2>
+
+  <p>These come straight from the photographed paper. Two of them repeat the same numbers,
+    so the exact answers in these lessons are worth rehearsing word for word.</p>
+
+  <table>
+    <thead>
+      <tr><th>Q</th><th>What it asks</th><th class="num">Marks</th><th>Lesson</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="mono">1</td>
+        <td>The six phases of compilation, with an example</td>
+        <td class="num">5</td>
+        <td><a href="lessons/0001-phases-of-compilation.html">01</a></td>
+      </tr>
+      <tr>
+        <td class="mono">2</td>
+        <td>Equivalent and distinguishable states. Minimise a DFA</td>
+        <td class="num">2 + 4</td>
+        <td><a href="lessons/0002-dfa-minimization.html">02</a></td>
+      </tr>
+      <tr>
+        <td class="mono">3</td>
+        <td>Define DFA and regular expression. Build a DFA from a regex</td>
+        <td class="num">2 + 4</td>
+        <td><a href="lessons/0003-regex-to-dfa-direct.html">03</a></td>
+      </tr>
+      <tr>
+        <td class="mono">4</td>
+        <td>Purpose of buffering in lexical analysis</td>
+        <td class="num">3</td>
+        <td><a href="lessons/0004-input-buffering.html">04</a></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Why these four carry the most weight</span>
+    <p>They are 20 marks of known shape. Q2 and Q3 repeat last year's paper down to the
+      transition table and the regular expression. If you can do those two from memory, you
+      have 12 marks before you write a word about anything else. Do Part A first, always.</p>
+  </div>
+
+  <h2>Part B — Syntax Analysis, up to LL(1)</h2>
+
+  <p>Your instructor confirmed this is examinable, but the past paper does not contain it, so
+    nobody can show you the exact wording. The standard questions for this material are
+    narrow, and these four lessons cover all of them.</p>
+
+  <table>
+    <thead>
+      <tr><th>S</th><th>What it asks</th><th class="num">Typical marks</th><th>Lesson</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="mono">5</td>
+        <td>Define a CFG and its terms. Derivation, parse tree, ambiguity</td>
+        <td class="num">2 + 2</td>
+        <td><a href="lessons/0005-grammars-and-parse-trees.html">05</a></td>
+      </tr>
+      <tr>
+        <td class="mono">6</td>
+        <td>Remove left recursion. Left-factor a grammar</td>
+        <td class="num">4</td>
+        <td><a href="lessons/0006-left-recursion-and-factoring.html">06</a></td>
+      </tr>
+      <tr>
+        <td class="mono">7</td>
+        <td>Compute FIRST and FOLLOW for a grammar</td>
+        <td class="num">4 to 6</td>
+        <td><a href="lessons/0007-first-and-follow.html">07</a></td>
+      </tr>
+      <tr>
+        <td class="mono">8</td>
+        <td>Build the LL(1) table and run the parser on a string</td>
+        <td class="num">6 to 8</td>
+        <td><a href="lessons/0008-ll1-parsing.html">08</a></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>Part B is one chain, not four topics. A grammar is written, repaired, measured with
+    FIRST and FOLLOW, and then turned into a table. Lesson 07 cannot be understood without
+    lesson 06, and lesson 08 cannot be understood without lesson 07.</p>
+
+  <h2>Study plan for a full day</h2>
+
+  <p>Four passes, each about 90 minutes with a break between. Stop a pass when you can write
+    the procedure without the page, not when you reach the bottom.</p>
+
+  <ol class="plan">
+    <li>
+      <span class="plan__num">1</span>
+      <span class="plan__body">
+        <a href="lessons/0001-phases-of-compilation.html">Bank Part A: lessons 01 and 02</a>
+        <p>The six phases, then DFA minimisation. Both are pure procedure.</p>
+      </span>
+      <span class="plan__marks">11 marks</span>
+    </li>
+    <li>
+      <span class="plan__num">2</span>
+      <span class="plan__body">
+        <a href="lessons/0003-regex-to-dfa-direct.html">Finish Part A: lessons 03 and 04</a>
+        <p>Regex to DFA is the hardest half of Part A. Do not rush the followpos table.</p>
+      </span>
+      <span class="plan__marks">9 marks</span>
+    </li>
+    <li>
+      <span class="plan__num">3</span>
+      <span class="plan__body">
+        <a href="lessons/0005-grammars-and-parse-trees.html">Start Part B: lessons 05 and 06</a>
+        <p>Definitions, then the two grammar repairs. Short and mechanical.</p>
+      </span>
+      <span class="plan__marks">4 to 8 marks</span>
+    </li>
+    <li>
+      <span class="plan__num">4</span>
+      <span class="plan__body">
+        <a href="lessons/0007-first-and-follow.html">Finish Part B: lessons 07 and 08</a>
+        <p>FIRST, FOLLOW, the table, and one full run. This is the big syntax question.</p>
+      </span>
+      <span class="plan__marks">10 to 14 marks</span>
+    </li>
+  </ol>
+
+  <p>After the four passes, close everything and write the two automata answers and one LL(1)
+    table from memory. That rehearsal is the pass that actually sticks.</p>
+
+  <h2>How to use a lesson</h2>
+
+  <p>Each lesson has the same shape. Read the short knowledge section. Do the practice. The
+    practice marks itself, so you get feedback in one second, not tomorrow.</p>
+
+  <p>Do not read a model answer before you attempt the question. Reading an answer feels like
+    learning and is not. Attempting an answer, getting it wrong, and then reading the correct
+    version is what makes the method stick for the exam.</p>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">The night before</span>
+    <p>Print <a href="reference/cheatsheet.html">the cheat sheet</a>. Read it once tonight,
+      once in the morning. It holds every procedure and every worked answer, with no
+      explanation. Explanation lives in the lessons.</p>
+  </div>
+
+  <h2>After the exam</h2>
+
+  <p>Tell me how the paper actually went, and which question differed from this map. That is
+    the only way the next set of lessons matches the real paper rather than this one.</p>
+
+  <div class="nav">
+    <a href="lessons/0001-phases-of-compilation.html">Start with lesson 01 →</a>
+    <a href="reference/cheatsheet.html">Cheat sheet</a>
+    <a href="MISSION.md">Mission</a>
+    <a href="RESOURCES.md">Sources</a>
+  </div>
+
+  <p class="footer-note">Ask me follow-up questions at any point. I am your teacher for this
+    course, not a search box, and a wrong idea caught tonight costs nothing.</p>
+
+</main>
+</body>
+</html>

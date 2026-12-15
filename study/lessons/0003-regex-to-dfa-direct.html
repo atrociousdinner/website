@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 03 — Regex to DFA, the direct way</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 03 · Question 3 · 2 + 4 marks · about 20 minutes</p>
+    <h1>Regex to DFA, the direct way</h1>
+    <p class="standfirst">This is the hardest question on the paper, and the most mechanical.
+      Five steps. No creativity. Learn the five steps and last year's expression becomes a
+      table you fill in.</p>
+  </header>
+
+  <h2>The two definitions (2 marks)</h2>
+
+  <p>These are free marks. Learn them word for word.</p>
+
+  <div class="answer">
+    <span class="answer__label">Definition — deterministic finite automaton (DFA)</span>
+    <p>A DFA is a five-tuple <code>(Q, Σ, δ, q0, F)</code>, where:</p>
+    <ul>
+      <li><code>Q</code> is a finite non-empty set of states,</li>
+      <li><code>Σ</code> is a finite set of input symbols, the alphabet,</li>
+      <li><code>q0 ∈ Q</code> is the start state,</li>
+      <li><code>δ : Q × Σ → Q</code> is the transition function. It gives exactly one next
+        state for every state and symbol pair. That “exactly one” is what makes it
+        deterministic,</li>
+      <li><code>F ⊆ Q</code> is the set of final, or accepting, states.</li>
+    </ul>
+  </div>
+
+  <div class="answer">
+    <span class="answer__label">Definition — regular expression (RE)</span>
+    <p>Let <code>Σ</code> be an alphabet. A regular expression over <code>Σ</code> is defined
+      by these rules:</p>
+    <ul>
+      <li><code>∅</code> is a regular expression, and it denotes the empty language,</li>
+      <li><code>ε</code> is a regular expression, and it denotes the language
+        <code>{ε}</code>,</li>
+      <li>each <code>a ∈ Σ</code> is a regular expression, and it denotes
+        <code>{a}</code>,</li>
+      <li>if <code>r</code> and <code>s</code> are regular expressions, then
+        <code>r + s</code> (union), <code>rs</code> (concatenation) and <code>r*</code>
+        (Kleene closure) are regular expressions.</li>
+    </ul>
+  </div>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Write the tuple in the slide's order</span>
+    <p>Your slides write <code>(S, Σ, q0, δ, F)</code> in one place and
+      <code>(Q, Σ, δ, q0, F)</code> in another. Both are accepted. Pick one and be consistent
+      for the rest of the paper. Label every part. An unlabelled tuple scores nothing.</p>
+  </div>
+
+  <h2>What “direct” means</h2>
+
+  <p>You have met the long route already: regex → NFA by Thompson's construction, then
+    NFA → DFA by subset construction. Two conversions, two chances to make a mistake, and the
+    result can still contain states that do nothing.</p>
+
+  <p>The direct method skips the NFA. It reads the regular expression's structure, numbers
+    every symbol in it, and builds the DFA table straight from those numbers. The result is
+    already minimal in every question you will meet.</p>
+
+  <div class="callout callout--why">
+    <span class="callout__label">The idea in one line</span>
+    <p>A position number is a promise: “this symbol has been read”. A DFA state is the set of
+      promises that are currently live. That is the whole method.</p>
+  </div>
+
+  <h2>The five steps</h2>
+
+  <ol>
+    <li><strong>Augment.</strong> Add a new symbol <code>#</code> at the end:
+      <code>r</code> becomes <code>r#</code>. The <code>#</code> is a marker for “the string is
+      finished”.</li>
+    <li><strong>Build the syntax tree</strong> of <code>r#</code>. Symbols go on the leaves.
+      Operators go on the inner nodes. Then number every leaf from left to right, 1 to
+      <code>n</code>. The <code>#</code> gets the last number.</li>
+    <li><strong>Compute <code>nullable</code>, <code>firstpos</code> and
+      <code>lastpos</code></strong> for every node, working from the leaves up.</li>
+    <li><strong>Compute <code>followpos</code></strong> for every position.</li>
+    <li><strong>Build the DFA</strong> from <code>followpos</code>.</li>
+  </ol>
+
+  <h3>The three functions</h3>
+
+  <p>For a node <code>n</code> that stands for a sub-expression:</p>
+
+  <ul>
+    <li><code>nullable(n)</code> is true if the sub-expression can produce the empty
+      string.</li>
+    <li><code>firstpos(n)</code> is the set of positions that can be the <em>first</em> symbol
+      of a string from that sub-expression.</li>
+    <li><code>lastpos(n)</code> is the set of positions that can be the <em>last</em>
+      symbol.</li>
+  </ul>
+
+  <p>Here are the rules. They are the only arithmetic in the method.</p>
+
+  <table>
+    <thead>
+      <tr><th>Node</th><th class="num">nullable</th><th>firstpos</th><th>lastpos</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="mono">leaf a</td><td class="num">false</td><td class="mono">{pos}</td><td class="mono">{pos}</td></tr>
+      <tr><td class="mono">leaf ε</td><td class="num">true</td><td class="mono">{ }</td><td class="mono">{ }</td></tr>
+      <tr><td class="mono">star, c*</td><td class="num">true</td><td class="mono">first(c)</td><td class="mono">last(c)</td></tr>
+      <tr><td class="mono">union, c1 + c2</td><td class="num">n1 or n2</td><td class="mono">first1 ∪ first2</td><td class="mono">last1 ∪ last2</td></tr>
+      <tr><td class="mono">concat, c1 · c2</td><td class="num">n1 and n2</td><td class="mono">n1 ? first1 ∪ first2 : first1</td><td class="mono">n2 ? last1 ∪ last2 : last2</td></tr>
+    </tbody>
+  </table>
+
+  <p>Read the two conditional rows slowly. For a concatenation, the first symbol comes from the
+    left part — unless the left part can be empty, in which case it may also come from the
+    right part. The last symbol is the mirror image.</p>
+
+  <h3>The two followpos rules</h3>
+
+  <p><code>followpos(i)</code> is the set of positions that may come immediately after position
+    <code>i</code>. Only two kinds of node ever add anything to it.</p>
+
+  <div class="answer">
+    <span class="answer__label">followpos rules</span>
+    <p><strong>Rule 1, concatenation.</strong> If node <code>n</code> is
+      <code>c1 · c2</code>, then for every position <code>i</code> in
+      <code>lastpos(c1)</code>:</p>
+    <pre><code>followpos(i) := followpos(i) ∪ firstpos(c2)</code></pre>
+    <p><strong>Rule 2, star.</strong> If node <code>n</code> is a star node, then for every
+      position <code>i</code> in <code>lastpos(n)</code>:</p>
+    <pre><code>followpos(i) := followpos(i) ∪ firstpos(n)</code></pre>
+    <p>Union nodes add nothing. Leaves add nothing.</p>
+  </div>
+
+  <h3>Building the DFA</h3>
+
+  <ul>
+    <li>The start state is <code>firstpos(root)</code>.</li>
+    <li>A state is a <em>set</em> of positions.</li>
+    <li>For a state <code>S</code> and a symbol <code>a</code>, take every position
+      <code>p</code> in <code>S</code> whose symbol is <code>a</code>. Union their
+      <code>followpos</code> sets. That union is the next state.</li>
+    <li>Any state that contains the position of <code>#</code> is a final state.</li>
+  </ul>
+
+  <h2>Warm-up: (a+b)*abb</h2>
+
+  <p>Do this small one first. It is the same shape as the exam question, four times smaller.
+    Your slides write union as <code>|</code>, and they work the smaller expression
+    <code>(a|b)*a#</code>. The steps are identical.</p>
+
+  <p><strong>Step 1.</strong> Augment: <code>(a+b)*abb#</code>.</p>
+
+  <p><strong>Step 2.</strong> Number the symbols:</p>
+
+  <pre><code>(a1 + b2)* a3 b4 b5 #6</code></pre>
+
+  <figure>
+    <svg class="fig" viewBox="0 0 476 410" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Syntax tree of (a+b)*abb#: six numbered leaves, 1 a, 2 b, 3 a, 4 b, 5 b, 6 hash">
+<g stroke="currentColor" stroke-width="1.1" fill="none" opacity=".45">
+<line x1="308.1" y1="34.0" x2="242.2" y2="86.0"/>
+<line x1="242.2" y1="86.0" x2="178.5" y2="138.0"/>
+<line x1="178.5" y1="138.0" x2="119.0" y2="190.0"/>
+<line x1="119.0" y1="190.0" x2="68.0" y2="242.0"/>
+<line x1="68.0" y1="242.0" x2="68.0" y2="294.0"/>
+<line x1="68.0" y1="294.0" x2="34.0" y2="346.0"/>
+<line x1="68.0" y1="294.0" x2="102.0" y2="346.0"/>
+<line x1="119.0" y1="190.0" x2="170.0" y2="346.0"/>
+<line x1="178.5" y1="138.0" x2="238.0" y2="346.0"/>
+<line x1="242.2" y1="86.0" x2="306.0" y2="346.0"/>
+<line x1="308.1" y1="34.0" x2="374.0" y2="346.0"/>
+</g>
+<circle cx="308.1" cy="34.0" r="10.5" class="inv"/>
+<circle cx="308.1" cy="34.0" r="10.5" fill="none" stroke="currentColor" stroke-width="0.9" opacity=".5"/>
+<text x="308.1" y="39.6" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="16">&middot;</text>
+<circle cx="242.2" cy="86.0" r="10.5" class="inv"/>
+<circle cx="242.2" cy="86.0" r="10.5" fill="none" stroke="currentColor" stroke-width="0.9" opacity=".5"/>
+<text x="242.2" y="91.6" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="16">&middot;</text>
+<circle cx="178.5" cy="138.0" r="10.5" class="inv"/>
+<circle cx="178.5" cy="138.0" r="10.5" fill="none" stroke="currentColor" stroke-width="0.9" opacity=".5"/>
+<text x="178.5" y="143.6" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="16">&middot;</text>
+<circle cx="119.0" cy="190.0" r="10.5" class="inv"/>
+<circle cx="119.0" cy="190.0" r="10.5" fill="none" stroke="currentColor" stroke-width="0.9" opacity=".5"/>
+<text x="119.0" y="195.6" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="16">&middot;</text>
+<circle cx="68.0" cy="242.0" r="10.5" class="inv"/>
+<circle cx="68.0" cy="242.0" r="10.5" fill="none" stroke="currentColor" stroke-width="0.9" opacity=".5"/>
+<text x="68.0" y="247.6" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="16">*</text>
+<circle cx="68.0" cy="294.0" r="10.5" class="inv"/>
+<circle cx="68.0" cy="294.0" r="10.5" fill="none" stroke="currentColor" stroke-width="0.9" opacity=".5"/>
+<text x="68.0" y="299.6" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="16">|</text>
+<circle cx="34.0" cy="346.0" r="13" class="dot"/>
+<text x="34.0" y="350.4" text-anchor="middle" class="inv" font-family="ui-monospace,Menlo,monospace" font-size="11.5">1</text>
+<text x="34.0" y="376.0" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="14.5">a</text>
+<circle cx="102.0" cy="346.0" r="13" class="dot"/>
+<text x="102.0" y="350.4" text-anchor="middle" class="inv" font-family="ui-monospace,Menlo,monospace" font-size="11.5">2</text>
+<text x="102.0" y="376.0" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="14.5">b</text>
+<circle cx="170.0" cy="346.0" r="13" class="dot"/>
+<text x="170.0" y="350.4" text-anchor="middle" class="inv" font-family="ui-monospace,Menlo,monospace" font-size="11.5">3</text>
+<text x="170.0" y="376.0" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="14.5">a</text>
+<circle cx="238.0" cy="346.0" r="13" class="dot"/>
+<text x="238.0" y="350.4" text-anchor="middle" class="inv" font-family="ui-monospace,Menlo,monospace" font-size="11.5">4</text>
+<text x="238.0" y="376.0" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="14.5">b</text>
+<circle cx="306.0" cy="346.0" r="13" class="dot"/>
+<text x="306.0" y="350.4" text-anchor="middle" class="inv" font-family="ui-monospace,Menlo,monospace" font-size="11.5">5</text>
+<text x="306.0" y="376.0" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="14.5">b</text>
+<circle cx="374.0" cy="346.0" r="13" class="dot"/>
+<text x="374.0" y="350.4" text-anchor="middle" class="inv" font-family="ui-monospace,Menlo,monospace" font-size="11.5">6</text>
+<text x="374.0" y="376.0" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="14.5">#</text>
+</svg>
+    <figcaption>The syntax tree of the augmented expression. Numbers are positions, and
+      position 6 is <code>#</code>. The dot is concatenation, the bar is union, the star is
+      Kleene closure.</figcaption>
+  </figure>
+
+  <p><strong>Step 3.</strong> <code>firstpos</code> and <code>lastpos</code>, from the bottom up.
+    Only the interesting nodes are shown.</p>
+
+  <table>
+    <thead><tr><th>Node</th><th class="num">nullable</th><th>firstpos</th><th>lastpos</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">(1+2)</td><td class="num">F</td><td class="mono">{1,2}</td><td class="mono">{1,2}</td></tr>
+      <tr><td class="mono">(1+2)*</td><td class="num">T</td><td class="mono">{1,2}</td><td class="mono">{1,2}</td></tr>
+      <tr><td class="mono">(1+2)* · 3</td><td class="num">F</td><td class="mono">{1,2,3}</td><td class="mono">{3}</td></tr>
+      <tr><td class="mono">… · 4</td><td class="num">F</td><td class="mono">{1,2,3}</td><td class="mono">{4}</td></tr>
+      <tr><td class="mono">… · 5</td><td class="num">F</td><td class="mono">{1,2,3}</td><td class="mono">{5}</td></tr>
+      <tr><td class="mono">… · #6</td><td class="num">F</td><td class="mono">{1,2,3}</td><td class="mono">{6}</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Step 4.</strong> <code>followpos</code>. Apply rule 2 at the star node, then rule 1
+    at each concatenation.</p>
+
+  <ul>
+    <li>Star node: <code>lastpos</code> is <code>{1,2}</code>, <code>firstpos</code> is
+      <code>{1,2}</code>. So <code>followpos(1) ⊇ {1,2}</code> and
+      <code>followpos(2) ⊇ {1,2}</code>.</li>
+    <li>Concat with <code>a3</code>: the left part ends at <code>{1,2}</code>, so
+      <code>followpos(1) ⊇ {3}</code> and <code>followpos(2) ⊇ {3}</code>.</li>
+    <li>Concat with <code>b4</code>: left ends at <code>{3}</code>, so
+      <code>followpos(3) = {4}</code>.</li>
+    <li>Then <code>followpos(4) = {5}</code>, and <code>followpos(5) = {6}</code>.</li>
+  </ul>
+
+  <table class="compact">
+    <thead><tr><th>Position</th><th>Symbol</th><th>followpos</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td class="mono">a</td><td class="mono">{1, 2, 3}</td></tr>
+      <tr><td class="num">2</td><td class="mono">b</td><td class="mono">{1, 2, 3}</td></tr>
+      <tr><td class="num">3</td><td class="mono">a</td><td class="mono">{4}</td></tr>
+      <tr><td class="num">4</td><td class="mono">b</td><td class="mono">{5}</td></tr>
+      <tr><td class="num">5</td><td class="mono">b</td><td class="mono">{6}</td></tr>
+      <tr><td class="num">6</td><td class="mono">#</td><td class="mono">{ }</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Step 5.</strong> The start state is <code>firstpos(root) = {1,2,3}</code>.</p>
+
+  <ul>
+    <li><code>{1,2,3}</code> on <code>a</code>: the <code>a</code> positions are 1 and 3. Union
+      of their <code>followpos</code> is <code>{1,2,3} ∪ {4} = {1,2,3,4}</code>.</li>
+    <li><code>{1,2,3}</code> on <code>b</code>: the <code>b</code> position is 2. That gives
+      <code>{1,2,3}</code>, back to the start.</li>
+    <li>Continue the same way. Four states appear in total.</li>
+  </ul>
+
+  <table class="compact">
+    <thead><tr><th>State</th><th>Positions</th><th class="num">a</th><th class="num">b</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">→ S0</td><td class="mono">{1,2,3}</td><td class="num">S1</td><td class="num">S0</td></tr>
+      <tr><td class="mono">S1</td><td class="mono">{1,2,3,4}</td><td class="num">S1</td><td class="num">S2</td></tr>
+      <tr><td class="mono">S2</td><td class="mono">{1,2,3,5}</td><td class="num">S1</td><td class="num">S3</td></tr>
+      <tr><td class="mono">* S3</td><td class="mono">{1,2,3,6}</td><td class="num">S1</td><td class="num">S0</td></tr>
+    </tbody>
+  </table>
+
+  <p>That is the whole method. The exam question is the same five steps with a longer
+    expression.</p>
+
+  <h2>The exam question</h2>
+
+  <p>From your paper:</p>
+
+  <pre><code>RE = (a+b)*(aa+bb)abb</code></pre>
+
+  <p>Remember that <code>a+b</code> here means <em>a or b</em>, which is union. Concatenation
+    binds tighter than union, so the expression splits as
+    <code>[(a+b)*] · [(aa) + (bb)] · [a] · [b] · [b]</code>.</p>
+
+  <p><strong>Step 1.</strong> Augment with <code>#</code>:
+    <code>(a+b)*(aa+bb)abb#</code>.</p>
+
+  <p><strong>Step 2.</strong> Number every symbol. There are nine symbols and one
+    <code>#</code>:</p>
+
+  <pre><code>(a1 + b2)* (a3 a4 + b5 b6) a7 b8 b9 #10</code></pre>
+
+  <figure>
+    <svg class="fig" viewBox="0 0 788 406" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Syntax tree of (a+b)*(aa+bb)abb#: ten numbered leaves">
+<g stroke="currentColor" stroke-width="1.1" fill="none" opacity=".45">
+<line x1="601.0" y1="34.0" x2="520.0" y2="78.0"/>
+<line x1="520.0" y1="78.0" x2="430.0" y2="122.0"/>
+<line x1="430.0" y1="122.0" x2="322.0" y2="166.0"/>
+<line x1="322.0" y1="166.0" x2="178.0" y2="210.0"/>
+<line x1="178.0" y1="210.0" x2="70.0" y2="254.0"/>
+<line x1="70.0" y1="254.0" x2="70.0" y2="298.0"/>
+<line x1="70.0" y1="298.0" x2="34.0" y2="342.0"/>
+<line x1="70.0" y1="298.0" x2="106.0" y2="342.0"/>
+<line x1="178.0" y1="210.0" x2="286.0" y2="254.0"/>
+<line x1="286.0" y1="254.0" x2="214.0" y2="298.0"/>
+<line x1="214.0" y1="298.0" x2="178.0" y2="342.0"/>
+<line x1="214.0" y1="298.0" x2="250.0" y2="342.0"/>
+<line x1="286.0" y1="254.0" x2="358.0" y2="298.0"/>
+<line x1="358.0" y1="298.0" x2="322.0" y2="342.0"/>
+<line x1="358.0" y1="298.0" x2="394.0" y2="342.0"/>
+<line x1="322.0" y1="166.0" x2="466.0" y2="342.0"/>
+<line x1="430.0" y1="122.0" x2="538.0" y2="342.0"/>
+<line x1="520.0" y1="78.0" x2="610.0" y2="342.0"/>
+<line x1="601.0" y1="34.0" x2="682.0" y2="342.0"/>
+</g>
+<circle cx="601.0" cy="34.0" r="10.5" class="inv"/>
+<circle cx="601.0" cy="34.0" r="10.5" fill="none" stroke="currentColor" stroke-width="0.9" opacity=".5"/>
+<text x="601.0" y="39.6" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="16">&middot;</text>
+<circle cx="520.0" cy="78.0" r="10.5" class="inv"/>
+<circle cx="520.0" cy="78.0" r="10.5" fill="none" stroke="currentColor" stroke-width="0.9" opacity=".5"/>
+<text x="520.0" y="83.6" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="16">&middot;</text>
+<circle cx="430.0" cy="122.0" r="10.5" class="inv"/>
+<circle cx="430.0" cy="122.0" r="10.5" fill="none" stroke="currentColor" stroke-width="0.9" opacity=".5"/>
+<text x="430.0" y="127.6" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="16">&middot;</text>
+<circle cx="322.0" cy="166.0" r="10.5" class="inv"/>
+<circle cx="322.0" cy="166.0" r="10.5" fill="none" stroke="currentColor" stroke-width="0.9" opacity=".5"/>
+<text x="322.0" y="171.6" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="16">&middot;</text>
+<circle cx="178.0" cy="210.0" r="10.5" class="inv"/>
+<circle cx="178.0" cy="210.0" r="10.5" fill="none" stroke="currentColor" stroke-width="0.9" opacity=".5"/>
+<text x="178.0" y="215.6" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="16">&middot;</text>
+<circle cx="70.0" cy="254.0" r="10.5" class="inv"/>
+<circle cx="70.0" cy="254.0" r="10.5" fill="none" stroke="currentColor" stroke-width="0.9" opacity=".5"/>
+<text x="70.0" y="259.6" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="16">*</text>
+<circle cx="70.0" cy="298.0" r="10.5" class="inv"/>
+<circle cx="70.0" cy="298.0" r="10.5" fill="none" stroke="currentColor" stroke-width="0.9" opacity=".5"/>
+<text x="70.0" y="303.6" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="16">|</text>
+<circle cx="34.0" cy="342.0" r="13" class="dot"/>
+<text x="34.0" y="346.4" text-anchor="middle" class="inv" font-family="ui-monospace,Menlo,monospace" font-size="11.5">1</text>
+<text x="34.0" y="372.0" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="14.5">a</text>
+<circle cx="106.0" cy="342.0" r="13" class="dot"/>
+<text x="106.0" y="346.4" text-anchor="middle" class="inv" font-family="ui-monospace,Menlo,monospace" font-size="11.5">2</text>
+<text x="106.0" y="372.0" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="14.5">b</text>
+<circle cx="286.0" cy="254.0" r="10.5" class="inv"/>
+<circle cx="286.0" cy="254.0" r="10.5" fill="none" stroke="currentColor" stroke-width="0.9" opacity=".5"/>
+<text x="286.0" y="259.6" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="16">|</text>
+<circle cx="214.0" cy="298.0" r="10.5" class="inv"/>
+<circle cx="214.0" cy="298.0" r="10.5" fill="none" stroke="currentColor" stroke-width="0.9" opacity=".5"/>
+<text x="214.0" y="303.6" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="16">&middot;</text>
+<circle cx="178.0" cy="342.0" r="13" class="dot"/>
+<text x="178.0" y="346.4" text-anchor="middle" class="inv" font-family="ui-monospace,Menlo,monospace" font-size="11.5">3</text>
+<text x="178.0" y="372.0" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="14.5">a</text>
+<circle cx="250.0" cy="342.0" r="13" class="dot"/>
+<text x="250.0" y="346.4" text-anchor="middle" class="inv" font-family="ui-monospace,Menlo,monospace" font-size="11.5">4</text>
+<text x="250.0" y="372.0" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="14.5">a</text>
+<circle cx="358.0" cy="298.0" r="10.5" class="inv"/>
+<circle cx="358.0" cy="298.0" r="10.5" fill="none" stroke="currentColor" stroke-width="0.9" opacity=".5"/>
+<text x="358.0" y="303.6" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="16">&middot;</text>
+<circle cx="322.0" cy="342.0" r="13" class="dot"/>
+<text x="322.0" y="346.4" text-anchor="middle" class="inv" font-family="ui-monospace,Menlo,monospace" font-size="11.5">5</text>
+<text x="322.0" y="372.0" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="14.5">b</text>
+<circle cx="394.0" cy="342.0" r="13" class="dot"/>
+<text x="394.0" y="346.4" text-anchor="middle" class="inv" font-family="ui-monospace,Menlo,monospace" font-size="11.5">6</text>
+<text x="394.0" y="372.0" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="14.5">b</text>
+<circle cx="466.0" cy="342.0" r="13" class="dot"/>
+<text x="466.0" y="346.4" text-anchor="middle" class="inv" font-family="ui-monospace,Menlo,monospace" font-size="11.5">7</text>
+<text x="466.0" y="372.0" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="14.5">a</text>
+<circle cx="538.0" cy="342.0" r="13" class="dot"/>
+<text x="538.0" y="346.4" text-anchor="middle" class="inv" font-family="ui-monospace,Menlo,monospace" font-size="11.5">8</text>
+<text x="538.0" y="372.0" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="14.5">b</text>
+<circle cx="610.0" cy="342.0" r="13" class="dot"/>
+<text x="610.0" y="346.4" text-anchor="middle" class="inv" font-family="ui-monospace,Menlo,monospace" font-size="11.5">9</text>
+<text x="610.0" y="372.0" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="14.5">b</text>
+<circle cx="682.0" cy="342.0" r="13" class="dot"/>
+<text x="682.0" y="346.4" text-anchor="middle" class="inv" font-family="ui-monospace,Menlo,monospace" font-size="11.5">10</text>
+<text x="682.0" y="372.0" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="14.5">#</text>
+</svg>
+    <figcaption>The syntax tree of the augmented expression. Ten leaves, and the last one is
+      <code>#</code>. The tree leans left because concatenation is left-associative.</figcaption>
+  </figure>
+
+  <p><strong>Step 3.</strong> <code>nullable</code>, <code>firstpos</code>,
+    <code>lastpos</code>, bottom up. Check one row against the tree before you read on.</p>
+
+  <table>
+    <thead><tr><th>Node</th><th class="num">nullable</th><th>firstpos</th><th>lastpos</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">(1 + 2)</td><td class="num">F</td><td class="mono">{1,2}</td><td class="mono">{1,2}</td></tr>
+      <tr><td class="mono">(1 + 2)*</td><td class="num">T</td><td class="mono">{1,2}</td><td class="mono">{1,2}</td></tr>
+      <tr><td class="mono">(3 · 4)</td><td class="num">F</td><td class="mono">{3}</td><td class="mono">{4}</td></tr>
+      <tr><td class="mono">(5 · 6)</td><td class="num">F</td><td class="mono">{5}</td><td class="mono">{6}</td></tr>
+      <tr><td class="mono">(3·4 + 5·6)</td><td class="num">F</td><td class="mono">{3,5}</td><td class="mono">{4,6}</td></tr>
+      <tr><td class="mono">(1+2)* · (3·4+5·6)</td><td class="num">F</td><td class="mono">{1,2,3,5}</td><td class="mono">{4,6}</td></tr>
+      <tr><td class="mono">… · 7</td><td class="num">F</td><td class="mono">{1,2,3,5}</td><td class="mono">{7}</td></tr>
+      <tr><td class="mono">… · 8</td><td class="num">F</td><td class="mono">{1,2,3,5}</td><td class="mono">{8}</td></tr>
+      <tr><td class="mono">… · 9</td><td class="num">F</td><td class="mono">{1,2,3,5}</td><td class="mono">{9}</td></tr>
+      <tr><td class="mono">… · #10</td><td class="num">F</td><td class="mono">{1,2,3,5}</td><td class="mono">{10}</td></tr>
+    </tbody>
+  </table>
+
+  <p>The root's <code>firstpos</code> is <code>{1,2,3,5}</code>. That is the start state.</p>
+
+  <p><strong>Step 4.</strong> <code>followpos</code>. Use the two rules. Here is the table.</p>
+
+  <table class="compact">
+    <thead><tr><th>Position</th><th>Symbol</th><th>followpos</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td class="mono">a</td><td class="mono">{1, 2, 3, 5}</td></tr>
+      <tr><td class="num">2</td><td class="mono">b</td><td class="mono">{1, 2, 3, 5}</td></tr>
+      <tr><td class="num">3</td><td class="mono">a</td><td class="mono">{4}</td></tr>
+      <tr><td class="num">4</td><td class="mono">a</td><td class="mono">{7}</td></tr>
+      <tr><td class="num">5</td><td class="mono">b</td><td class="mono">{6}</td></tr>
+      <tr><td class="num">6</td><td class="mono">b</td><td class="mono">{7}</td></tr>
+      <tr><td class="num">7</td><td class="mono">a</td><td class="mono">{8}</td></tr>
+      <tr><td class="num">8</td><td class="mono">b</td><td class="mono">{9}</td></tr>
+      <tr><td class="num">9</td><td class="mono">b</td><td class="mono">{10}</td></tr>
+      <tr><td class="num">10</td><td class="mono">#</td><td class="mono">{ }</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Where every row comes from</h3>
+
+  <p>Do not memorise that table. Derive it. Walk the tree from the bottom up and ask one
+    question at each node: <em>can a symbol continue after this node?</em> Only two kinds of node
+    answer yes. A dot node says “after the left part, the right part starts”. A star node says
+    “after one round, the loop can start again”. Leaves and union nodes add nothing.</p>
+
+  <p>Here is every node that adds something, in the order you meet them going up the tree.
+    Read the third column as “for each of these positions” and the fourth as “add this set”.</p>
+
+  <table class="compact">
+    <thead>
+      <tr><th>Node in the tree</th><th>Rule</th><th>For these positions</th><th>Add</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="mono">a3 · a4</td><td>concat</td><td class="mono">lastpos(left) = {3}</td><td class="mono">{4}</td></tr>
+      <tr><td class="mono">b5 · b6</td><td>concat</td><td class="mono">lastpos(left) = {5}</td><td class="mono">{6}</td></tr>
+      <tr><td class="mono">(1+2)* · (3·4+5·6)</td><td>concat</td><td class="mono">lastpos(left) = {1,2}</td><td class="mono">{3,5}</td></tr>
+      <tr><td class="mono">(1+2)*</td><td>star</td><td class="mono">lastpos(star) = {1,2}</td><td class="mono">{1,2}</td></tr>
+      <tr><td class="mono">… · a7</td><td>concat</td><td class="mono">lastpos(left) = {4,6}</td><td class="mono">{7}</td></tr>
+      <tr><td class="mono">… · b8</td><td>concat</td><td class="mono">lastpos(left) = {7}</td><td class="mono">{8}</td></tr>
+      <tr><td class="mono">… · b9</td><td>concat</td><td class="mono">lastpos(left) = {8}</td><td class="mono">{9}</td></tr>
+      <tr><td class="mono">… · #10</td><td>concat</td><td class="mono">lastpos(left) = {9}</td><td class="mono">{10}</td></tr>
+    </tbody>
+  </table>
+
+  <p>Two rows need a second look. Row three: the left child is the star, and a star is nullable,
+    so <code>lastpos</code> of the left child is still <code>{1,2}</code> and the right child
+    begins at <code>{3,5}</code>. Row five: the left child is the whole
+    <code>(a+b)*(aa+bb)</code>, whose <code>lastpos</code> is <code>{4,6}</code> — both ends of
+    the union, because either branch can be the last thing before <code>a7</code>.</p>
+
+  <p>Now collect the additions position by position. Nothing else ever touches these sets.</p>
+
+  <table class="compact">
+    <thead><tr><th>Position</th><th>What was added, and from where</th><th>followpos</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td class="mono">{3,5} from the dot after the star, {1,2} from the star</td><td class="mono">{1,2,3,5}</td></tr>
+      <tr><td class="num">2</td><td class="mono">same two sources</td><td class="mono">{1,2,3,5}</td></tr>
+      <tr><td class="num">3</td><td class="mono">{4} from a3 · a4</td><td class="mono">{4}</td></tr>
+      <tr><td class="num">4</td><td class="mono">{7} from … · a7</td><td class="mono">{7}</td></tr>
+      <tr><td class="num">5</td><td class="mono">{6} from b5 · b6</td><td class="mono">{6}</td></tr>
+      <tr><td class="num">6</td><td class="mono">{7} from … · a7</td><td class="mono">{7}</td></tr>
+      <tr><td class="num">7</td><td class="mono">{8} from … · b8</td><td class="mono">{8}</td></tr>
+      <tr><td class="num">8</td><td class="mono">{9} from … · b9</td><td class="mono">{9}</td></tr>
+      <tr><td class="num">9</td><td class="mono">{10} from … · #10</td><td class="mono">{10}</td></tr>
+      <tr><td class="num">10</td><td class="mono">nothing, the string ends here</td><td class="mono">{ }</td></tr>
+    </tbody>
+  </table>
+
+  <p>Three rows trip people up, so here is the plain reason for each.</p>
+
+  <p><strong>Why <code>followpos(4) = {7}</code> and not <code>{6}</code>.</strong> Position 4 is
+    the last <code>a</code> of the <em>left</em> branch of the union
+    <code>(a3 a4 + b5 b6)</code>. Once that branch finishes, the union is over, and the next
+    thing in the whole expression is <code>a7</code>. Positions 5 and 6 belong to the other
+    branch. They are an alternative, never a continuation. A string that used 3 and 4 never
+    touches 5 or 6.</p>
+
+  <p><strong>Why <code>followpos(1)</code> holds both 1, 2 and 3, 5.</strong> Two exits, and both
+    are live. Stay in the star and the next symbol is the start of <code>(a+b)</code>, which is
+    <code>{1,2}</code>. Leave the star and the next symbol is the start of
+    <code>(aa+bb)</code>, which is <code>{3,5}</code>. A correct answer needs the union of
+    both.</p>
+
+  <p><strong>Why <code>followpos(4)</code> and <code>followpos(6)</code> both equal
+    <code>{7}</code>.</strong> This is the important one. 4 ends the left branch and 6 ends the
+    right branch, but after <em>either</em> of them the group <code>(aa+bb)</code> is done, and
+    the next symbol is <code>a7</code>. <code>followpos</code> follows the tree, not the printed
+    line. Two positions far apart on the page can have the same successor.</p>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Check a row by walking a string</span>
+    <p>Take <code>aaabb</code>. Read it as <code>(a+b)*</code> gives <code>a1</code>, then
+      <code>(aa+bb)</code> gives <code>a3 a4</code>, then the tail gives <code>a7 b8 b9</code>.
+      The walk is <code>1 → 3 → 4 → 7 → 8 → 9 → 10</code>. Each arrow must land inside the
+      previous position's <code>followpos</code>, and each one does: 3 ∈ f(1), 4 ∈ f(3),
+      7 ∈ f(4), 8 ∈ f(7), 9 ∈ f(8), 10 ∈ f(9). Now try <code>bbabb</code>: the walk is
+      <code>2 → 5 → 6 → 7 → 8 → 9 → 10</code>. Same tail, different entry. That is the whole
+      idea of the method.</p>
+  </div>
+
+  <p>In the exam, show the node table. A bare <code>followpos</code> table with no work looks
+    like a guess, and a guess earns no method marks.</p>
+
+  <p><strong>Step 5.</strong> Now build the DFA yourself. Start at
+    <code>{1,2,3,5}</code>, and for each new state and each letter take the union of
+    <code>followpos</code> over the positions carrying that letter.</p>
+
+  <details>
+    <summary>Show the DFA table (attempt it first)</summary>
+    <p>Nine states appear, and every one of them is reachable. The procedure is complete.</p>
+    <table>
+      <thead><tr><th>State</th><th>Positions</th><th class="num">a</th><th class="num">b</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">→ S0</td><td class="mono">{1,2,3,5}</td><td class="num">S1</td><td class="num">S2</td></tr>
+        <tr><td class="mono">S1</td><td class="mono">{1,2,3,4,5}</td><td class="num">S3</td><td class="num">S2</td></tr>
+        <tr><td class="mono">S2</td><td class="mono">{1,2,3,5,6}</td><td class="num">S1</td><td class="num">S4</td></tr>
+        <tr><td class="mono">S3</td><td class="mono">{1,2,3,4,5,7}</td><td class="num">S5</td><td class="num">S2</td></tr>
+        <tr><td class="mono">S4</td><td class="mono">{1,2,3,5,6,7}</td><td class="num">S6</td><td class="num">S4</td></tr>
+        <tr><td class="mono">S5</td><td class="mono">{1,2,3,4,5,7,8}</td><td class="num">S5</td><td class="num">S7</td></tr>
+        <tr><td class="mono">S6</td><td class="mono">{1,2,3,4,5,8}</td><td class="num">S3</td><td class="num">S7</td></tr>
+        <tr><td class="mono">S7</td><td class="mono">{1,2,3,5,6,9}</td><td class="num">S1</td><td class="num">S8</td></tr>
+        <tr><td class="mono">* S8</td><td class="mono">{1,2,3,5,6,7,10}</td><td class="num">S6</td><td class="num">S4</td></tr>
+      </tbody>
+    </table>
+    <p><code>S8</code> is the only state holding position 10, the position of <code>#</code>, so
+      it is the only final state. From <code>S0</code>, the string <code>aaabb</code> walks
+      S0 → S1 → S3 → S5 → S7 → S8 and is accepted. The string <code>aabb</code> walks
+      S0 → S1 → S3 → S2 → S4 and is rejected, which is correct.</p>
+    <p>Notice the shape: two self-loops, at <code>S5</code> on <code>a</code> and at
+      <code>S4</code> on <code>b</code>. Those are the places where you can keep reading
+      <code>a</code>s or <code>b</code>s without changing what you remember.</p>
+  </details>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Sanity check you can do in ten seconds</span>
+    <p>Multiply out: <code>(a+b)*(aa+bb)abb</code> is the same language as
+      <code>(a+b)*aaabb + (a+b)*bbabb</code>. In plain words, <strong>every accepted string ends
+      in <code>aaabb</code> or <code>bbabb</code></strong>. So any string of five or more
+      letters ending in <code>aaabb</code> or <code>bbabb</code> must reach your final state,
+      and nothing else may. Test <code>bbabb</code> and <code>aaabb</code> on your table before
+      you hand the paper in. This check finds most errors, because it catches a table that
+      accepts or rejects the wrong set.</p>
+  </div>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Where people lose the four marks</span>
+    <p><strong>Forgetting to number the leaves.</strong> Without positions, nothing else in the
+      answer means anything. Number first.</p>
+    <p><strong>Using the wrong precedence.</strong> <code>aa+bb</code> is
+      <code>(aa)+(bb)</code>, not <code>aa+(bb)</code> with some other grouping. Concatenation
+      always binds tighter than union.</p>
+    <p><strong>Treating a state as a string.</strong> A state is a <em>set of positions</em>.
+      Write the sets. The marker is looking for them.</p>
+    <p><strong>Stopping early.</strong> Keep going until every new set is one you already have.
+      Nine states is a normal size for a six-mark question.</p>
+  </div>
+
+  <h2>Practice</h2>
+
+  <div class="quiz" data-answer="1" data-why="Yes. The hash is a real leaf, so it gets a position. A DFA state is final exactly when it contains that position.">
+    <p class="quiz__q">Why do we append <code>#</code> before building the tree?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">To mark the alphabet's end</button>
+      <button class="quiz__opt">To flag where a match ends</button>
+      <button class="quiz__opt">To remove empty transitions</button>
+      <button class="quiz__opt">To shorten the expression</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. The start state of the DFA is firstpos(root), which here is {1,2,3,5}.">
+    <p class="quiz__q">What is the start state of the DFA for
+      <code>(a+b)*(aa+bb)abb</code>?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">{1, 2, 3, 4}</button>
+      <button class="quiz__opt">{1, 2, 3}</button>
+      <button class="quiz__opt">{3, 5, 7}</button>
+      <button class="quiz__opt">{1, 2, 3, 5}</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. Rule 2 says: at a star node, every position in lastpos also gets firstpos. That is what lets the loop repeat.">
+    <p class="quiz__q">Which rule puts <code>1</code> and <code>2</code> into
+      <code>followpos(1)</code>?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">The star rule</button>
+      <button class="quiz__opt">The union rule</button>
+      <button class="quiz__opt">The concat rule</button>
+      <button class="quiz__opt">The leaf rule</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="2" data-why="Yes. A state contains # exactly when the whole expression has just been matched. Position 10 is #, so S8 is the only final state.">
+    <p class="quiz__q">How do you spot the final state in the DFA table?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">It has the largest set</button>
+      <button class="quiz__opt">It has no outgoing moves</button>
+      <button class="quiz__opt">It contains the hash position</button>
+      <button class="quiz__opt">It holds position one</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <details>
+    <summary>Recall from memory: write the definitions and the five steps</summary>
+    <p>This is the part that must be instant. Write it out, then compare.</p>
+    <div class="answer">
+      <span class="answer__label">Model answer — the first 2 marks</span>
+      <p>A DFA is a five-tuple <code>(Q, Σ, δ, q0, F)</code>: <code>Q</code> a finite set of
+        states, <code>Σ</code> a finite alphabet, <code>q0</code> the start state,
+        <code>δ : Q × Σ → Q</code> the transition function with exactly one next state per
+        state-symbol pair, and <code>F ⊆ Q</code> the final states.</p>
+      <p>A regular expression over <code>Σ</code> is built from <code>∅</code>,
+        <code>ε</code> and every <code>a ∈ Σ</code> by the operations union
+        <code>r+s</code>, concatenation <code>rs</code> and Kleene closure <code>r*</code>. It
+        denotes a regular language.</p>
+      <span class="answer__label">Model answer — the construction</span>
+      <ol>
+        <li>Augment: <code>r</code> becomes <code>r#</code>.</li>
+        <li>Draw the syntax tree of <code>r#</code> and number the leaves 1 to
+          <code>n</code>.</li>
+        <li>Compute <code>nullable</code>, <code>firstpos</code> and <code>lastpos</code> for
+          every node, bottom up.</li>
+        <li>Compute <code>followpos</code> with the concatenation rule and the star rule.</li>
+        <li>Start at <code>firstpos(root)</code>. For each state and symbol, union the
+          <code>followpos</code> of the matching positions. Mark any state containing
+          <code>#</code> as final.</li>
+      </ol>
+    </div>
+  </details>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Read this next</span>
+    <p>Primary source: the dragon book, section 3.9.5, “Converting a Regular Expression Directly
+      to a DFA”. The same construction appears in
+      <a href="https://en.wikipedia.org/wiki/Glushkov%27s_construction_algorithm">Glushkov's
+      construction algorithm</a>, which is its formal name. Build and test your tables in
+      <a href="https://www.jflap.org/">JFLAP</a> if you want a second opinion.</p>
+  </div>
+
+  <div class="nav">
+    <a href="0002-dfa-minimization.html">← Previous: minimising a DFA</a>
+    <a href="0004-input-buffering.html">Next: input buffering →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">This is the lesson to ask questions about. If any single row of the
+    <code>followpos</code> table feels like a guess, stop and ask me why it holds. A guessed
+    table will not survive an exam.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

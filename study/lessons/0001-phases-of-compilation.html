@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 01 — The six phases of compilation</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 01 · Question 1 · 5 marks · about 10 minutes</p>
+    <h1>The six phases of compilation</h1>
+    <p class="standfirst">Question 1 is a drawing question. Six boxes, one line each, one
+      example running through them. This lesson gives you all three.</p>
+  </header>
+
+  <h2>The big idea first</h2>
+
+  <p>A compiler is a translator. It takes a program written for humans and produces a program
+    the machine can run. It does not translate in one leap. It translates in six steps, and
+    each step turns the program into a slightly more machine-shaped version of itself.</p>
+
+  <p>Those six steps split into two halves.</p>
+
+  <ul>
+    <li><strong>Analysis</strong> (the <em>front end</em>): understand what the programmer
+      wrote. It breaks the source into pieces and records what it learns in a table.</li>
+    <li><strong>Synthesis</strong> (the <em>back end</em>): rebuild that understanding as a
+      program for the target machine.</li>
+  </ul>
+
+  <p>The first three phases analyse. The last three synthesise. That sentence alone is often
+    worth a mark.</p>
+
+  <figure>
+    <svg class="fig" viewBox="0 0 520 352" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Six phases in a vertical pipeline, with the symbol table and error handler to the side">
+      <defs>
+        <marker id="a1" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,1.5 L9,5 L0,8.5 z" fill="currentColor"/>
+        </marker>
+      </defs>
+      <g stroke="currentColor" stroke-width="1" fill="none">
+        <rect x="10" y="12" width="330" height="38" rx="3"/>
+        <rect x="10" y="68" width="330" height="38" rx="3"/>
+        <rect x="10" y="124" width="330" height="38" rx="3"/>
+        <rect x="10" y="180" width="330" height="38" rx="3"/>
+        <rect x="10" y="236" width="330" height="38" rx="3"/>
+        <rect x="10" y="292" width="330" height="38" rx="3"/>
+      </g>
+      <g stroke="currentColor" stroke-width="1.1" fill="none" marker-end="url(#a1)">
+        <path d="M175,50 L175,64"/><path d="M175,106 L175,120"/><path d="M175,162 L175,176"/>
+        <path d="M175,218 L175,232"/><path d="M175,274 L175,288"/>
+      </g>
+      <g font-family="Georgia,serif" font-size="12.5" fill="currentColor">
+        <text x="24" y="36">1  Lexical analysis</text>
+        <text x="24" y="92">2  Syntax analysis</text>
+        <text x="24" y="148">3  Semantic analysis</text>
+        <text x="24" y="204">4  Intermediate code generation</text>
+        <text x="24" y="260">5  Code optimization</text>
+        <text x="24" y="316">6  Code generation</text>
+      </g>
+      <g font-family="ui-monospace,Menlo,monospace" font-size="10" fill="#8a8478" text-anchor="end">
+        <text x="330" y="36">characters → tokens</text>
+        <text x="330" y="92">tokens → parse tree</text>
+        <text x="330" y="148">tree → checked tree</text>
+        <text x="330" y="204">tree → TAC</text>
+        <text x="330" y="260">code → smaller code</text>
+        <text x="330" y="316">code → assembly</text>
+      </g>
+      <g stroke="currentColor" stroke-width="0.8" stroke-dasharray="3 3" fill="none" opacity=".55">
+        <path d="M352,31 L352,311"/>
+        <path d="M352,72 L378,72"/>
+        <path d="M352,202 L378,202"/>
+      </g>
+      <rect x="380" y="42" width="130" height="62" rx="3" fill="#f3f0e9" stroke="currentColor" stroke-width="1"/>
+      <rect x="380" y="172" width="130" height="62" rx="3" fill="#f3f0e9" stroke="currentColor" stroke-width="1"/>
+      <g font-family="Georgia,serif" font-size="11.5" fill="currentColor" text-anchor="middle">
+        <text x="445" y="66">Symbol</text><text x="445" y="80">table</text>
+        <text x="445" y="196">Error</text><text x="445" y="210">handler</text>
+      </g>
+      <g font-family="Georgia,serif" font-size="9.5" fill="#8a8478" text-anchor="middle">
+        <text x="445" y="94">every phase reads it</text>
+        <text x="445" y="224">every phase reports</text>
+      </g>
+      <g font-family="Georgia,serif" font-size="10.5" fill="#0d5c53">
+        <text x="12" y="345">front end · understand the source</text>
+        <text x="212" y="345">back end · build the target</text>
+      </g>
+    </svg>
+    <figcaption>Draw exactly this. Six boxes, two shared tables, a dividing line between
+      analysis and synthesis.</figcaption>
+  </figure>
+
+  <h2>What each phase does</h2>
+
+  <p>Learn one sentence per phase. The examiner gives marks per correct phase, not per
+    paragraph.</p>
+
+  <table>
+    <thead>
+      <tr><th>Phase</th><th>Its one job</th><th>Also called</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Lexical</td><td>Group characters into tokens</td><td class="mono">scanner</td></tr>
+      <tr><td>Syntax</td><td>Check token order against the grammar</td><td class="mono">parser</td></tr>
+      <tr><td>Semantic</td><td>Check meaning: types and declarations</td><td class="mono">—</td></tr>
+      <tr><td>Intermediate code</td><td>Flatten the tree into simple instructions</td><td class="mono">—</td></tr>
+      <tr><td>Optimization</td><td>Make that code smaller and faster</td><td class="mono">—</td></tr>
+      <tr><td>Code generation</td><td>Emit instructions for the real machine</td><td class="mono">—</td></tr>
+    </tbody>
+  </table>
+
+  <h2>The example that makes it a 5-mark answer</h2>
+
+  <p>Use one program and push it through all six phases. The standard program is this one:</p>
+
+  <pre><code>position = initial + rate * 60</code></pre>
+
+  <p>Assume <code>position</code> and <code>initial</code> are floats. Assume
+    <code>rate</code> is a float too. Watch what each phase does to it.</p>
+
+  <ol>
+    <li>
+      <p><strong>Lexical analysis.</strong> Reads the characters left to right and cuts them
+        into tokens. It throws away spaces. It writes each new name into the symbol table.</p>
+      <pre><code>&lt;id,1&gt;  &lt;=&gt;  &lt;id,2&gt;  &lt;+&gt;  &lt;id,3&gt;  &lt;*&gt;  &lt;num,60&gt;</code></pre>
+      <p>The table now holds 1 = <code>position</code>, 2 = <code>initial</code>,
+        3 = <code>rate</code>.</p>
+    </li>
+    <li>
+      <p><strong>Syntax analysis.</strong> Checks that this token order fits the grammar, then
+        draws the structure as a tree. <code>rate * 60</code> groups first because
+        <code>*</code> binds tighter than <code>+</code>.</p>
+      <pre><code>        =
+      /   \
+ position     +
+            /   \
+      initial     *
+                /   \
+             rate     60</code></pre>
+    </li>
+    <li>
+      <p><strong>Semantic analysis.</strong> Checks meaning. The tree is legal, but
+        <code>60</code> is an integer and <code>rate</code> is a float. So the compiler inserts
+        a conversion. It also checks that every name is declared.</p>
+      <pre><code>        =
+      /   \
+ position     +
+            /   \
+      initial     *
+                /   \
+             rate   inttofloat
+                        |
+                        60</code></pre>
+    </li>
+    <li>
+      <p><strong>Intermediate code generation.</strong> Rewrites the tree as short instructions,
+        each with at most three operands. This form is called <em>three-address code</em> (TAC).
+        It is machine-independent.</p>
+      <pre><code>t1 = inttofloat(60)
+t2 = rate * t1
+t3 = initial + t2
+position = t3</code></pre>
+    </li>
+    <li>
+      <p><strong>Code optimization.</strong> Makes the same program cheaper. Here
+        <code>inttofloat(60)</code> is a constant, so it is computed once, and the temporary
+        disappears.</p>
+      <pre><code>t1 = rate * 60.0
+position = initial + t1</code></pre>
+    </li>
+    <li>
+      <p><strong>Code generation.</strong> This is the only machine-dependent phase. It turns
+        the TAC into real instructions and registers.</p>
+      <pre><code>LDF  R2, rate
+MULF R2, R2, #60.0
+LDF  R1, initial
+ADDF R1, R1, R2
+STF  position, R1</code></pre>
+    </li>
+  </ol>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">How the 5 marks are usually split</span>
+    <p>1 mark for the diagram, 1 mark for naming the analysis and synthesis halves, and 1 mark
+      for each correct phase description that carries the example forward. The example is not
+      decoration. It is where half the marks sit.</p>
+  </div>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Three things that lose marks</span>
+    <p><strong>Putting code generation before optimization.</strong> The order is fixed: you
+      optimize the intermediate code, then you generate. There is a separate object-code
+      optimization after generation, but it is optional and the slide says so.</p>
+    <p><strong>Forgetting the two shared tables.</strong> The symbol table and the error handler
+      are not phases. They are services that every phase uses. Draw them beside the pipeline,
+      not in it.</p>
+    <p><strong>Writing an essay.</strong> Five marks, one hour, four questions. One line per
+      phase is the whole answer.</p>
+  </div>
+
+  <h2>The mnemonic</h2>
+
+  <p>Six phases, in order: <strong>L</strong>exical, <strong>S</strong>yntax,
+    <strong>S</strong>emantic, <strong>I</strong>ntermediate, <strong>O</strong>ptimize,
+    <strong>G</strong>enerate. That is L-S-S-I-O-G.</p>
+
+  <p>Remember it as: <em>“Let's Study Some Interesting Optimisation Guidelines.”</em></p>
+
+  <h2>Practice</h2>
+
+  <div class="quiz" data-answer="1" data-why="Yes. The parser checks the order of tokens against the grammar, so a missing semicolon fails there.">
+    <p class="quiz__q">A missing semicolon is found by which phase?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Semantic analysis</button>
+      <button class="quiz__opt">Syntax analysis</button>
+      <button class="quiz__opt">Lexical analysis</button>
+      <button class="quiz__opt">Code generation</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="2" data-why="Yes. Code generation is the one phase that knows the target machine. Everything before it is machine-independent.">
+    <p class="quiz__q">Which phase depends on the target machine?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Intermediate code</button>
+      <button class="quiz__opt">Code optimization</button>
+      <button class="quiz__opt">Code generation</button>
+      <button class="quiz__opt">Semantic analysis</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. The tree is syntactically legal, but multiplying an array by an integer has no meaning. Only semantic analysis catches that.">
+    <p class="quiz__q">The line <code>int c = a * b;</code> is grammatically fine, but
+      <code>a</code> is an array. Which phase objects?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Semantic analysis</button>
+      <button class="quiz__opt">Syntax analysis</button>
+      <button class="quiz__opt">Lexical analysis</button>
+      <button class="quiz__opt">Code optimization</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. Optimization reads three-address code and writes three-address code. It never sees assembly.">
+    <p class="quiz__q">What does code optimization take in and give back?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Tokens in, tokens out</button>
+      <button class="quiz__opt">Source in, target out</button>
+      <button class="quiz__opt">Tree in, tree out</button>
+      <button class="quiz__opt">TAC in, TAC out</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <details>
+    <summary>Recall from memory: write the whole answer</summary>
+    <p>Close this page. On paper, draw the six-phase diagram. Then write one line per phase
+      using <code>position = initial + rate * 60</code>. Then open this box and compare.</p>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <p>A compiler translates a source program into a functionally equivalent target program.
+        Compilation has six phases. The first three form the <em>analysis</em> part, or front
+        end. The last three form the <em>synthesis</em> part, or back end. A symbol table and
+        an error handler serve every phase.</p>
+      <ol>
+        <li><strong>Lexical analysis</strong> groups characters into tokens:
+          <code>&lt;id,1&gt; &lt;=&gt; &lt;id,2&gt; &lt;+&gt; &lt;id,3&gt; &lt;*&gt;
+          &lt;num,60&gt;</code>.</li>
+        <li><strong>Syntax analysis</strong> checks the token stream against the grammar and
+          builds a parse tree: <code>=</code> with children <code>position</code> and
+          <code>+</code>, and so on.</li>
+        <li><strong>Semantic analysis</strong> checks types and declarations. It inserts
+          <code>inttofloat(60)</code> because <code>rate</code> is a float.</li>
+        <li><strong>Intermediate code generation</strong> produces three-address code:
+          <code>t1 = inttofloat(60)</code>, <code>t2 = rate * t1</code>,
+          <code>t3 = initial + t2</code>, <code>position = t3</code>.</li>
+        <li><strong>Code optimization</strong> shrinks it to
+          <code>t1 = rate * 60.0</code> and <code>position = initial + t1</code>.</li>
+        <li><strong>Code generation</strong> emits machine instructions:
+          <code>LDF R2, rate</code>, <code>MULF R2, R2, #60.0</code>,
+          <code>LDF R1, initial</code>, <code>ADDF R1, R1, R2</code>,
+          <code>STF position, R1</code>.</li>
+      </ol>
+    </div>
+  </details>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Read this next</span>
+    <p>The primary source is the dragon book, chapter 1, section 1.2, and the figure numbered
+      1.7 in the second edition. That figure is the same pipeline you just drew.
+      Free course videos that follow the same syllabus:
+      <a href="https://nptel.ac.in/courses/106105190">NPTEL Compiler Design</a>.</p>
+  </div>
+
+  <div class="nav">
+    <a href="../index.html">← All lessons</a>
+    <a href="0002-dfa-minimization.html">Next: minimising a DFA →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Anything unclear? Ask me. I can re-explain any phase with a different
+    example, or drill you on the order until it is automatic.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

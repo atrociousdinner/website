@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 04 — Why the lexer reads in blocks</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 04 · Question 4 · 3 marks · about 6 minutes</p>
+    <h1>Why the lexer reads in blocks</h1>
+    <p class="standfirst">Three marks, three sentences, no diagram needed. This is the
+      cheapest question on the paper, and the one most people answer too vaguely.</p>
+  </header>
+
+  <h2>The problem</h2>
+
+  <p>The scanner reads the source file one character at a time. But it cannot always decide
+    where a token ends as soon as it sees the last character of that token. It has to look one
+    character further.</p>
+
+  <p>Two examples from C:</p>
+
+  <ul>
+    <li>The scanner reads <code>i</code>, <code>n</code>, <code>t</code>. Is that the keyword
+      <code>int</code>, or the start of the identifier <code>intnum</code>? It must read one
+      more character to know.</li>
+    <li>The scanner reads <code>&lt;</code>. Is that the operator <code>&lt;</code>, or the
+      start of <code>&lt;=</code>? It must read one more character to know.</li>
+  </ul>
+
+  <p>When the extra character turns out to belong to the <em>next</em> token, the scanner has
+    to step back over it. So the reader must be able to move forwards and backwards.</p>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">The mistake to avoid</span>
+    <p>“Buffering makes the lexer faster” is not an answer. It is a headline. The marks are
+      for <em>why</em> it is faster: fewer system calls, because characters come from memory
+      in blocks instead of from the disk one at a time.</p>
+  </div>
+
+  <h2>The fix: a buffer pair</h2>
+
+  <p>Read a large block of the file in one system call, and hand the scanner a window onto that
+    block. The window is two buffers, each of size <code>N</code>. <code>N</code> is normally
+    the size of a disk block, for example 4096 bytes.</p>
+
+  <p>Two pointers move over the buffers:</p>
+
+  <ul>
+    <li><code>lexemeBegin</code> marks where the current lexeme starts.</li>
+    <li><code>forward</code> scans ahead until it finds the end of the lexeme.</li>
+  </ul>
+
+  <p>When <code>forward</code> reaches the end of the first buffer, the second buffer is
+    reloaded from the file and scanning continues. That is why there are two buffers and not
+    one: one is being read while the other is being scanned.</p>
+
+  <figure>
+    <svg class="fig" viewBox="0 0 700 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A buffer pair of two halves with an eof sentinel, and the pointers lexemeBegin and forward">
+      <rect x="30" y="70" width="228" height="40" class="band"/>
+      <g stroke="currentColor" stroke-width="1" fill="none">
+        <rect x="30" y="70" width="228" height="40"/>
+        <rect x="258" y="70" width="34" height="40" class="soft"/>
+        <rect x="310" y="70" width="228" height="40"/>
+        <rect x="538" y="70" width="34" height="40" class="soft"/>
+      </g>
+      <g stroke="currentColor" stroke-width="0.7" opacity=".5">
+        <path d="M68,70 L68,110"/><path d="M106,70 L106,110"/><path d="M144,70 L144,110"/>
+        <path d="M182,70 L182,110"/><path d="M220,70 L220,110"/>
+        <path d="M348,70 L348,110"/><path d="M386,70 L386,110"/><path d="M424,70 L424,110"/>
+        <path d="M462,70 L462,110"/><path d="M500,70 L500,110"/>
+      </g>
+      <g font-family="ui-monospace,Menlo,monospace" font-size="16" fill="currentColor" text-anchor="middle">
+        <text x="49" y="96">i</text><text x="87" y="96">n</text><text x="125" y="96">t</text>
+        <text x="163" y="96">n</text><text x="201" y="96">u</text><text x="239" y="96">m</text>
+        <text x="329" y="96" opacity=".55">␣</text><text x="367" y="96">=</text>
+        <text x="405" y="96" opacity=".55">␣</text><text x="443" y="96">4</text><text x="481" y="96">2</text>
+      </g>
+      <g font-family="Georgia,serif" font-size="10.5" font-style="italic" fill="currentColor" opacity=".65" text-anchor="middle">
+        <text x="275" y="95">eof</text>
+        <text x="555" y="95">eof</text>
+      </g>
+      <g stroke="currentColor" stroke-width="1.2" fill="none">
+        <path d="M43,140 L43,114"/>
+        <path d="M323,140 L323,114"/>
+      </g>
+      <g fill="currentColor">
+        <path d="M43,110 L39,118 L47,118 z"/>
+        <path d="M323,110 L319,118 L327,118 z"/>
+      </g>
+      <g font-family="ui-monospace,Menlo,monospace" font-size="11" fill="currentColor">
+        <text x="30" y="158">lexemeBegin</text>
+        <text x="310" y="158">forward</text>
+      </g>
+      <g font-family="Georgia,serif" font-size="11" font-style="italic" fill="#5d584f">
+        <text x="144" y="200" text-anchor="middle">the lexeme <tspan font-family="ui-monospace,Menlo,monospace" font-style="normal">intnum</tspan></text>
+      </g>
+      <g font-family="Georgia,serif" font-size="10.5" fill="#8a8478">
+        <text x="30" y="44">buffer half 1</text>
+        <text x="310" y="44">buffer half 2</text>
+      </g>
+    </svg>
+    <figcaption>Two halves of <code>N</code> bytes, one sentinel each. This is the state at
+      step 8 of the trace below: the scanner read one character past <code>intnum</code> (the
+      blank), then moved <code>forward</code> back to the blank. The token is the text from
+      <code>lexemeBegin</code> up to <code>forward</code>.</figcaption>
+  </figure>
+
+  <h2>How the pointers move</h2>
+
+  <p>Think of <code>lexemeBegin</code> as a bookmark and <code>forward</code> as a finger.
+    The bookmark shows where the current token starts. The finger moves to find where the
+    token ends.</p>
+
+  <div class="answer">
+    <span class="answer__label">The pointer rules</span>
+    <ol>
+      <li>At the start, both pointers point at the first character of the input.</li>
+      <li>To read the character at <code>forward</code>, the scanner adds 1 to
+        <code>forward</code>. <code>lexemeBegin</code> does not move.</li>
+      <li>When the next character cannot continue the token, the scanner subtracts 1 from
+        <code>forward</code>. This is the retract step.</li>
+      <li>When the scanner accepts the token, it sets <code>lexemeBegin = forward</code>. Both
+        pointers now point at the first character after the token.</li>
+    </ol>
+  </div>
+
+  <p>Number the characters of <code>intnum = 42</code> from 0. The symbol <code>␣</code> is a
+    blank. Here is the trace for the identifier <code>intnum</code>.</p>
+
+  <table class="compact wide split">
+    <thead>
+      <tr><th class="num">Step</th><th>Action</th><th>lexemeBegin</th><th>forward</th><th>Why</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="num">0</td><td>Start</td><td class="mono">0 (i)</td><td class="mono">0 (i)</td><td>Both pointers point at the first character.</td></tr>
+      <tr><td class="num">1</td><td>Read <code>i</code></td><td class="mono">0 (i)</td><td class="mono">1 (n)</td><td>Only <code>forward</code> moves.</td></tr>
+      <tr><td class="num">2</td><td>Read <code>n</code></td><td class="mono">0 (i)</td><td class="mono">2 (t)</td><td></td></tr>
+      <tr><td class="num">3</td><td>Read <code>t</code></td><td class="mono">0 (i)</td><td class="mono">3 (n)</td><td><code>int</code> may be a keyword or the start of <code>intnum</code>.</td></tr>
+      <tr><td class="num">4</td><td>Read <code>n</code></td><td class="mono">0 (i)</td><td class="mono">4 (u)</td><td><code>n</code> is a letter, so <code>int</code> is not the keyword here. Keep reading.</td></tr>
+      <tr><td class="num">5</td><td>Read <code>u</code></td><td class="mono">0 (i)</td><td class="mono">5 (m)</td><td></td></tr>
+      <tr><td class="num">6</td><td>Read <code>m</code></td><td class="mono">0 (i)</td><td class="mono">6 (␣)</td><td></td></tr>
+      <tr><td class="num">7</td><td>Read <code>␣</code></td><td class="mono">0 (i)</td><td class="mono">7 (=)</td><td>A blank cannot continue an identifier. <code>forward</code> has passed the end of the token.</td></tr>
+      <tr><td class="num">8</td><td>Retract</td><td class="mono">0 (i)</td><td class="mono">6 (␣)</td><td>Subtract 1. The blank is not part of the token.</td></tr>
+      <tr><td class="num">9</td><td>Accept <code>intnum</code></td><td class="mono">0 (i)</td><td class="mono">6 (␣)</td><td>The token is the text from 0 to 5. <code>forward</code> stays at 6.</td></tr>
+      <tr><td class="num">10</td><td>Set <code>lexemeBegin = forward</code></td><td class="mono">6 (␣)</td><td class="mono">6 (␣)</td><td>The bookmark moves to the finger.</td></tr>
+      <tr><td class="num">11</td><td>Skip the blank</td><td class="mono">7 (=)</td><td class="mono">7 (=)</td><td>The scanner starts the next token at <code>=</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <p>From step 11, the same rules find <code>=</code> and then <code>42</code>. The scanner
+    stops when <code>forward</code> meets the <code>eof</code> sentinel at the true end of the
+    file.</p>
+
+  <h3>At the end of a buffer half</h3>
+
+  <p>Each half holds <code>N</code> characters and one <code>eof</code> sentinel. When
+    <code>forward</code> moves onto that sentinel, the scanner reads the next block into the
+    other half.</p>
+
+  <ul>
+    <li>At the end of half 1, the scanner loads half 2. It moves <code>forward</code> to the
+      first character of half 2. <code>lexemeBegin</code> does not move.</li>
+    <li>At the end of half 2, the scanner loads half 1. It moves <code>forward</code> to the
+      first character of half 1. <code>lexemeBegin</code> does not move.</li>
+    <li>An <code>eof</code> in the middle of a half means the file has ended. The scanner
+      stops.</li>
+  </ul>
+
+  <p>For a small example, let <code>N = 5</code> and let the input be
+    <code>intnum = 42</code>. Half 1 holds <code>intnu</code> and a sentinel. Half 2 holds
+    <code>m = 4</code> and a sentinel. The token <code>intnum</code> starts in half 1 and ends
+    in half 2. When <code>forward</code> meets the sentinel of half 1, the scanner loads half 2
+    and moves <code>forward</code> to <code>m</code>. <code>lexemeBegin</code> still points at
+    <code>i</code> in half 1. The scanner does not overwrite half 1, so the start of the token
+    stays safe.</p>
+
+  <h2>The sentinel</h2>
+
+  <p>Each advance of <code>forward</code> normally needs two tests: “am I at the end of the
+    buffer?” and “what character is this?”. Add a sentinel character <code>eof</code> at the end
+    of each half, and the two tests become one. An <code>eof</code> seen anywhere other than the
+    true end of the file just means “reload the other half”. An <code>eof</code> seen in the
+    middle of a buffer means the file has ended.</p>
+
+  <p>This is one comparison saved per character. On a large source file, that is a real
+    saving.</p>
+
+  <h2>The 3-mark answer</h2>
+
+  <div class="answer">
+    <span class="answer__label">Model answer — write this on the paper</span>
+    <p>Input buffering reduces the number of input and output system calls, and therefore
+      speeds up lexical analysis. The scanner cannot always decide where a lexeme ends without
+      looking at least one character further, as with <code>int</code> and
+      <code>intnum</code>, or <code>&lt;</code> and <code>&lt;=</code>. It must also be able to
+      move backwards over that extra character. Reading one character per system call would be
+      far too slow, so the input is read in blocks. Two buffers of <code>N</code> bytes each are
+      used, where <code>N</code> is the size of a disk block, for example 4096 bytes. Two
+      pointers, <code>lexemeBegin</code> and <code>forward</code>, move over the buffers, and
+      when <code>forward</code> reaches the end of one buffer, the other buffer is reloaded. A
+      sentinel character <code>eof</code> at the end of each buffer combines the end-of-buffer
+      test with the character test.</p>
+  </div>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">How the 3 marks are usually split</span>
+    <p>1 mark for the purpose: fewer system calls, faster scanning. 1 mark for the mechanism:
+      two buffers of <code>N</code> bytes and a block read. 1 mark for the detail: the two
+      pointers, or the sentinel, or the lookahead-and-backup reason. Name at least two of those
+      details and you are safe.</p>
+  </div>
+
+  <h2>Practice</h2>
+
+  <div class="quiz" data-answer="2" data-why="Yes. int and intnum share the first three characters, so the scanner must read a fourth character before it can choose the keyword token.">
+    <p class="quiz__q">Why does the scanner need to look ahead?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">To skip the comments</button>
+      <button class="quiz__opt">To check the symbol table</button>
+      <button class="quiz__opt">To end the current lexeme</button>
+      <button class="quiz__opt">To number the source lines</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. N is normally one disk block, 4096 bytes, so that each block read fetches exactly one block from the disk.">
+    <p class="quiz__q">What size is each buffer half, normally?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">One disk block</button>
+      <button class="quiz__opt">One source line</button>
+      <button class="quiz__opt">One token long</button>
+      <button class="quiz__opt">One page of text</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. The sentinel merges the end-of-buffer test with the character test, so each character costs one comparison instead of two.">
+    <p class="quiz__q">What does the sentinel actually save?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">It removes the reload step</button>
+      <button class="quiz__opt">It removes the second buffer</button>
+      <button class="quiz__opt">It removes the lookahead character</button>
+      <button class="quiz__opt">It removes one test per character</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="1" data-why="Yes. lexemeBegin moves to the character just after the lexeme found, and forward continues from there for the next token.">
+    <p class="quiz__q">After a lexeme is recognised, what happens to the pointers?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Both pointers move to the start</button>
+      <button class="quiz__opt">lexemeBegin moves past the lexeme</button>
+      <button class="quiz__opt">forward moves back to the start</button>
+      <button class="quiz__opt">Both pointers stay where they are</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <details>
+    <summary>Recall from memory: answer in three sentences</summary>
+    <p>The examiner wants three sentences, not a paragraph. Try that limit on purpose. Then
+      compare.</p>
+    <div class="answer">
+      <span class="answer__label">A tight version</span>
+      <p>Buffering exists to cut the number of system calls, because the scanner reads the
+        source through a large block in memory instead of fetching one character at a time.
+        It also gives the scanner room to look ahead and to step back, which it needs before it
+        can fix the end of a lexeme such as <code>int</code> in <code>intnum</code>. The input
+        is held in a pair of buffers of <code>N</code> bytes, with the pointers
+        <code>lexemeBegin</code> and <code>forward</code>, and an <code>eof</code> sentinel at
+        each buffer end to save a test per character.</p>
+    </div>
+  </details>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Read this next</span>
+    <p>Primary source: the dragon book, section 3.2, “Input Buffering”, which has the buffer
+      pair, the pointer code and the sentinel. A shorter overview of the surrounding ideas is
+      <a href="https://en.wikipedia.org/wiki/Lexical_analysis">Lexical analysis</a> on
+      Wikipedia.</p>
+  </div>
+
+  <div class="nav">
+    <a href="0003-regex-to-dfa-direct.html">← Previous: regex to DFA</a>
+    <a href="../reference/cheatsheet.html">The cheat sheet →</a>
+    <a href="../index.html">All lessons</a>
+  </div>
+
+  <p class="footer-note">If the examiner asks for “buffering in the lexical analysis phase”
+    rather than “input buffering”, the answer is the same. Ask me if you want to rehearse it
+    out loud.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

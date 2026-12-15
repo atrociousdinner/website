@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COMP 409 — revision cheat sheet</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page page--ref">
+
+  <header class="lesson-head">
+    <p class="eyebrow">COMP 409 · Internal 1 · 20 marks · <span class="noprint">print this</span></p>
+    <h1>Revision cheat sheet</h1>
+    <p class="standfirst">Every procedure and both automata answers. No teaching here. If a
+      line does not make sense, open the matching lesson.</p>
+  </header>
+
+  <h2>1 · The six phases <span class="chip">Q1 · 5 marks</span></h2>
+
+  <p><strong>Analysis</strong> = front end = phases 1–3. <strong>Synthesis</strong> = back end =
+    phases 4–6. Symbol table and error handler serve every phase. Example program:
+    <code>position = initial + rate * 60</code>, with <code>rate</code> a float.</p>
+
+  <table>
+    <thead><tr><th>#</th><th>Phase</th><th>Job</th><th>What it produces</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>Lexical</td><td>Characters to tokens</td><td class="mono">&lt;id,1&gt; &lt;=&gt; &lt;id,2&gt; &lt;+&gt; &lt;id,3&gt; &lt;*&gt; &lt;num,60&gt;</td></tr>
+      <tr><td class="num">2</td><td>Syntax</td><td>Tokens to parse tree</td><td>Tree: <code>=</code> over <code>position</code>, <code>+</code> over <code>initial</code>, <code>*</code></td></tr>
+      <tr><td class="num">3</td><td>Semantic</td><td>Types and declarations</td><td>Insert <code>inttofloat(60)</code></td></tr>
+      <tr><td class="num">4</td><td>Intermediate code</td><td>Three-address code</td><td class="mono">t1 = inttofloat(60)<br>t2 = rate * t1<br>t3 = initial + t2<br>position = t3</td></tr>
+      <tr><td class="num">5</td><td>Optimization</td><td>Smaller, faster code</td><td class="mono">t1 = rate * 60.0<br>position = initial + t1</td></tr>
+      <tr><td class="num">6</td><td>Code generation</td><td>Real instructions</td><td class="mono">LDF R2, rate<br>MULF R2, R2, #60.0<br>LDF R1, initial<br>ADDF R1, R1, R2<br>STF position, R1</td></tr>
+    </tbody>
+  </table>
+
+  <p>Mnemonic: <strong>L</strong>exical, <strong>S</strong>yntax, <strong>S</strong>emantic,
+    <strong>I</strong>ntermediate, <strong>O</strong>ptimize, <strong>G</strong>enerate.
+    “Let's Study Some Interesting Optimisation Guidelines.”</p>
+
+  <h2>2 · Minimise a DFA <span class="chip">Q2 · 2 + 4 marks</span></h2>
+
+  <div class="answer">
+    <span class="answer__label">Definitions</span>
+    <p><strong>Equivalent</strong> <code>p ≡ q</code>: for every string <code>w</code>,
+      <code>δ*(p,w) ∈ F</code> exactly when <code>δ*(q,w) ∈ F</code>.
+      <strong>Distinguishable</strong>: some string <code>w</code> puts exactly one of
+      <code>p, q</code> in <code>F</code>. That <code>w</code> is the <em>distinguishing
+      string</em>.</p>
+  </div>
+
+  <ol>
+    <li>Delete unreachable states and dead states.</li>
+    <li><code>P0 = { F, Q − F }</code>.</li>
+    <li>Split each block: two states stay together only if every symbol sends them into the
+      same block of the previous partition.</li>
+    <li>Repeat. Stop when <code>Pk = Pk−1</code>.</li>
+    <li>One state per block. Start = block holding <code>q0</code>. Final = blocks holding a
+      final state.</li>
+  </ol>
+
+  <p><strong>Worked, from the paper.</strong></p>
+
+  <pre><code>P0 = { {q0,q1,q2,q3}, {q4} }
+P1 = { {q0,q1,q2}, {q3}, {q4} }      q3 leaves: on b it reaches q4
+P2 = { {q0,q2}, {q1}, {q3}, {q4} }   q1 leaves: on b it reaches q3
+P3 = P2  ->  stop.   Four states.</code></pre>
+
+  <table class="compact">
+    <thead><tr><th>State</th><th class="num">a</th><th class="num">b</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">→ A = {q0,q2}</td><td class="num">B</td><td class="num">A</td></tr>
+      <tr><td class="mono">B = {q1}</td><td class="num">B</td><td class="num">C</td></tr>
+      <tr><td class="mono">C = {q3}</td><td class="num">B</td><td class="num">D</td></tr>
+      <tr><td class="mono">* D = {q4}</td><td class="num">B</td><td class="num">A</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Check:</strong> the machine accepts exactly the strings ending in
+    <code>abb</code>.</p>
+
+  <h2>3 · Regex to DFA, direct <span class="chip">Q3 · 2 + 4 marks</span></h2>
+
+  <div class="answer">
+    <span class="answer__label">Definitions</span>
+    <p><strong>DFA</strong> <code>(Q, Σ, δ, q0, F)</code>: finite state set, finite alphabet,
+      start state, <code>δ : Q × Σ → Q</code> total (one next state per pair),
+      <code>F ⊆ Q</code> final states. <strong>RE</strong>: built from <code>∅</code>,
+      <code>ε</code> and <code>a ∈ Σ</code> by <code>r+s</code>, <code>rs</code>,
+      <code>r*</code>.</p>
+  </div>
+
+  <ol>
+    <li>Augment: <code>r → r#</code>.</li>
+    <li>Syntax tree of <code>r#</code>; number leaves 1…n, <code>#</code> last.</li>
+    <li>Bottom-up <code>nullable</code>, <code>firstpos</code>, <code>lastpos</code>.</li>
+    <li><code>followpos</code>: at <code>c1·c2</code>, every <code>i ∈ lastpos(c1)</code> gets
+      <code>firstpos(c2)</code>; at a star node, every <code>i ∈ lastpos</code> gets
+      <code>firstpos</code>.</li>
+    <li>Start = <code>firstpos(root)</code>. <code>move(S,a) = ∪ followpos(p)</code> over
+      <code>p ∈ S</code> with symbol <code>a</code>. States holding <code>#</code> are
+      final.</li>
+  </ol>
+
+  <table>
+    <thead><tr><th>Node</th><th class="num">nullable</th><th>firstpos</th><th>lastpos</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">leaf a</td><td class="num">false</td><td class="mono">{pos}</td><td class="mono">{pos}</td></tr>
+      <tr><td class="mono">leaf ε</td><td class="num">true</td><td class="mono">{ }</td><td class="mono">{ }</td></tr>
+      <tr><td class="mono">c*</td><td class="num">true</td><td class="mono">first(c)</td><td class="mono">last(c)</td></tr>
+      <tr><td class="mono">c1 + c2</td><td class="num">n1 ∨ n2</td><td class="mono">first1 ∪ first2</td><td class="mono">last1 ∪ last2</td></tr>
+      <tr><td class="mono">c1 · c2</td><td class="num">n1 ∧ n2</td><td class="mono">n1 ? f1 ∪ f2 : f1</td><td class="mono">n2 ? l1 ∪ l2 : l2</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Worked, from the paper:</strong> <code>(a+b)*(aa+bb)abb#</code></p>
+
+  <pre><code>(a1 b2)* (a3 a4 + b5 b6) a7 b8 b9 #10
+
+followpos:  1,2 -> {1,2,3,5}   3 -> {4}   4 -> {7}   5 -> {6}
+            6 -> {7}   7 -> {8}   8 -> {9}   9 -> {10}   10 -> { }
+
+where from: a3·a4 -> 3 gets {4}        b5·b6 -> 5 gets {6}
+            star  -> 1,2 get {1,2}     dot -> 1,2 get {3,5}
+            …·a7  -> 4,6 get {7}       …·b8 -> 7 gets {8}
+            …·b9  -> 8 gets {9}        …·#10 -> 9 gets {10}
+            (4 and 6 both end the union, so both point to 7)</code></pre>
+
+  <table class="compact">
+    <thead><tr><th>State</th><th>Positions</th><th class="num">a</th><th class="num">b</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">→ S0</td><td class="mono">{1,2,3,5}</td><td class="num">S1</td><td class="num">S2</td></tr>
+      <tr><td class="mono">S1</td><td class="mono">{1,2,3,4,5}</td><td class="num">S3</td><td class="num">S2</td></tr>
+      <tr><td class="mono">S2</td><td class="mono">{1,2,3,5,6}</td><td class="num">S1</td><td class="num">S4</td></tr>
+      <tr><td class="mono">S3</td><td class="mono">{1,2,3,4,5,7}</td><td class="num">S5</td><td class="num">S2</td></tr>
+      <tr><td class="mono">S4</td><td class="mono">{1,2,3,5,6,7}</td><td class="num">S6</td><td class="num">S4</td></tr>
+      <tr><td class="mono">S5</td><td class="mono">{1,2,3,4,5,7,8}</td><td class="num">S5</td><td class="num">S7</td></tr>
+      <tr><td class="mono">S6</td><td class="mono">{1,2,3,4,5,8}</td><td class="num">S3</td><td class="num">S7</td></tr>
+      <tr><td class="mono">S7</td><td class="mono">{1,2,3,5,6,9}</td><td class="num">S1</td><td class="num">S8</td></tr>
+      <tr><td class="mono">* S8</td><td class="mono">{1,2,3,5,6,7,10}</td><td class="num">S6</td><td class="num">S4</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Check:</strong> the language is <code>(a+b)*aaabb + (a+b)*bbabb</code>, so every
+    accepted string ends in <code>aaabb</code> or <code>bbabb</code>. Nine states, all
+    reachable, already minimal.</p>
+
+  <h2>4 · Input buffering <span class="chip">Q4 · 3 marks</span></h2>
+
+  <ul>
+    <li><strong>Purpose:</strong> cut the number of system calls, so scanning is fast.</li>
+    <li><strong>Why lookahead:</strong> <code>int</code> vs <code>intnum</code>,
+      <code>&lt;</code> vs <code>&lt;=</code>. The scanner must read one character past the
+      lexeme, then step back.</li>
+    <li><strong>Mechanism:</strong> a buffer pair, two halves of <code>N</code> bytes,
+      <code>N</code> = disk block size, usually 4096. One block per read.</li>
+    <li><strong>Pointers:</strong> <code>lexemeBegin</code> marks the start;
+      <code>forward</code> scans ahead. To read, add 1 to <code>forward</code>. To retract,
+      subtract 1. After a token, set <code>lexemeBegin = forward</code>. When
+      <code>forward</code> meets the sentinel, reload the other half and move
+      <code>forward</code> to its start.</li>
+    <li><strong>Sentinel:</strong> <code>eof</code> at each half end merges two tests into one,
+      saving one comparison per character.</li>
+  </ul>
+
+  <h2>5 · Grammars and ambiguity <span class="chip">S5 · 2 + 2 marks</span></h2>
+
+  <div class="answer">
+    <span class="answer__label">Definitions</span>
+    <p><strong>CFG</strong> <code>G = (V, T, P, S)</code>: <code>V</code> non-terminals,
+      <code>T</code> terminals, <code>P</code> productions <code>A → α</code> with one
+      non-terminal on the left, <code>S</code> the start symbol.</p>
+    <p><strong>Sentential form</strong>: any <code>α</code> with <code>S ⇒* α</code>.
+      <strong>Sentence</strong>: a sentential form with terminals only.
+      <strong>Leftmost derivation</strong>: always expand the leftmost non-terminal.</p>
+    <p><strong>Ambiguous grammar</strong>: some sentence has two parse trees, or two
+      leftmost derivations.</p>
+  </div>
+
+  <p><strong>Example:</strong> <code>E → E + E | E * E | (E) | -E | id</code> is ambiguous,
+    because <code>id + id * id</code> has one tree grouping
+    <code>(id) + (id * id)</code> and one grouping <code>(id + id) * (id)</code>.</p>
+
+  <h2>6 · Two repairs <span class="chip">S6 · 4 marks</span></h2>
+
+  <p><strong>Left recursion</strong> <code>A ⇒+ Aα</code>. Top-down parsers cannot use it:
+    expanding <code>A</code> needs <code>A</code> again before any input is consumed.</p>
+
+  <pre><code>A → A α | β        becomes        A  → β A'
+                                   A' → α A' | ε
+
+E → E + T | T      becomes        E  → T E'
+                                   E' → + T E' | ε
+T → T * F | F      becomes        T  → F T'
+                                   T' → * F T' | ε
+F → ( E ) | id     unchanged</code></pre>
+
+  <p><strong>Indirect</strong>: number the non-terminals, substitute earlier ones, remove the
+    immediate recursion. Worked:</p>
+
+  <pre><code>S → A a | b
+A → A c | S d | ε
+-- substitute S into A: A → A c | A a d | b d | ε
+-- remove:  A → b d A' | A' ;  A' → c A' | a d A' | ε</code></pre>
+
+  <p><strong>Left factoring</strong>, when alternatives share a prefix:</p>
+
+  <pre><code>A → α β1 | α β2     becomes     A  → α A' | γ
+                                  A' → β1 | β2</code></pre>
+
+  <pre><code>S → if E then S else S | if E then S | a
+S → if E then S S' | a ;  S' → else S | ε ;  E → b</code></pre>
+
+  <p>Order: remove recursion, then factor. The language is unchanged.</p>
+
+  <h2>7 · FIRST and FOLLOW <span class="chip">S7 · 4 to 6 marks</span></h2>
+
+  <div class="answer">
+    <span class="answer__label">Definitions</span>
+    <p><code>FIRST(α)</code>: terminals that can begin a string from <code>α</code>; add
+      <code>ε</code> if <code>α ⇒* ε</code>. <code>FOLLOW(A)</code>: terminals that can come
+      immediately after <code>A</code>; <code>$ ∈ FOLLOW(S)</code>.
+      <strong>Nullable</strong>: <code>A ⇒* ε</code>.</p>
+  </div>
+
+  <ol>
+    <li><code>FIRST(a) = {a}</code> for a terminal. <code>A → ε</code> adds <code>ε</code>.</li>
+    <li>For <code>A → X1…Xn</code>: add <code>FIRST(Xi)</code> left to right, and
+      <strong>stop</strong> at the first <code>Xi</code> that cannot be empty. If all can,
+      add <code>ε</code>.</li>
+    <li><code>$ ∈ FOLLOW(S)</code>.</li>
+    <li>In <code>B → αAβ</code>: add <code>FIRST(β) − {ε}</code> to <code>FOLLOW(A)</code>.</li>
+    <li>If <code>β</code> is empty or nullable: add <code>FOLLOW(B)</code> to
+      <code>FOLLOW(A)</code>.</li>
+  </ol>
+
+  <table class="compact">
+    <caption>The expression grammar.</caption>
+    <thead><tr><th>Non-terminal</th><th>FIRST</th><th>FOLLOW</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">E</td><td class="mono">{ ( , id }</td><td class="mono">{ $ , ) }</td></tr>
+      <tr><td class="mono">E'</td><td class="mono">{ + , ε }</td><td class="mono">{ $ , ) }</td></tr>
+      <tr><td class="mono">T</td><td class="mono">{ ( , id }</td><td class="mono">{ + , $ , ) }</td></tr>
+      <tr><td class="mono">T'</td><td class="mono">{ * , ε }</td><td class="mono">{ + , $ , ) }</td></tr>
+      <tr><td class="mono">F</td><td class="mono">{ ( , id }</td><td class="mono">{ * , + , $ , ) }</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Small example.</strong> <code>S → a B a</code>, <code>B → b B | ε</code>:
+    <code>FIRST(S) = {a}</code>, <code>FIRST(B) = {b, ε}</code>,
+    <code>FOLLOW(S) = {$}</code>, <code>FOLLOW(B) = {a}</code>.</p>
+
+  <h2>8 · LL(1) table and parser <span class="chip">S8 · 6 to 8 marks</span></h2>
+
+  <p><strong>LL(1)</strong>: scan left to right, leftmost derivation, one token of lookahead.
+    For each <code>A → α</code>: put it in <code>M[A, a]</code> for every
+    <code>a ∈ FIRST(α)</code>; if <code>ε ∈ FIRST(α)</code>, also for every
+    <code>a ∈ FOLLOW(A)</code>. Two entries in one cell means the grammar is not LL(1).</p>
+
+  <table class="compact">
+    <thead>
+      <tr><th></th><th class="num">id</th><th class="num">+</th><th class="num">*</th><th class="num">(</th><th class="num">)</th><th class="num">$</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="mono">E</td><td class="num mono">E→TE'</td><td></td><td></td><td class="num mono">E→TE'</td><td></td><td></td></tr>
+      <tr><td class="mono">E'</td><td></td><td class="num mono">E'→+TE'</td><td></td><td></td><td class="num mono">E'→ε</td><td class="num mono">E'→ε</td></tr>
+      <tr><td class="mono">T</td><td class="num mono">T→FT'</td><td></td><td></td><td class="num mono">T→FT'</td><td></td><td></td></tr>
+      <tr><td class="mono">T'</td><td></td><td class="num mono">T'→ε</td><td class="num mono">T'→*FT'</td><td></td><td class="num mono">T'→ε</td><td class="num mono">T'→ε</td></tr>
+      <tr><td class="mono">F</td><td class="num mono">F→id</td><td></td><td></td><td class="num mono">F→(E)</td><td></td><td></td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Machine.</strong> Stack holds <code>$S</code>, input holds <code>w$</code>. Look
+    at top <code>X</code> and token <code>a</code>. If <code>X = a</code>: pop and advance.
+    If <code>X</code> is a non-terminal: push the body of <code>M[X, a]</code> in reverse.
+    If both are <code>$</code>: accept. Otherwise: error. Stack shown bottom to top.</p>
+
+  <table class="compact split">
+    <caption><code>id + id * id</code></caption>
+    <thead><tr><th>Stack</th><th>Input</th><th>Action</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">$ E</td><td class="mono">id+id*id$</td><td><code>E→TE'</code></td></tr>
+      <tr><td class="mono">$ E' T</td><td class="mono">id+id*id$</td><td><code>T→FT'</code></td></tr>
+      <tr><td class="mono">$ E' T' F</td><td class="mono">id+id*id$</td><td><code>F→id</code></td></tr>
+      <tr><td class="mono">$ E' T' id</td><td class="mono">id+id*id$</td><td>match id</td></tr>
+      <tr><td class="mono">$ E' T'</td><td class="mono">+id*id$</td><td><code>T'→ε</code></td></tr>
+      <tr><td class="mono">$ E'</td><td class="mono">+id*id$</td><td><code>E'→+TE'</code></td></tr>
+      <tr><td class="mono">$ E' T +</td><td class="mono">+id*id$</td><td>match +</td></tr>
+      <tr><td class="mono">$ E' T</td><td class="mono">id*id$</td><td><code>T→FT'</code></td></tr>
+      <tr><td class="mono">$ E' T' F</td><td class="mono">id*id$</td><td><code>F→id</code></td></tr>
+      <tr><td class="mono">$ E' T' id</td><td class="mono">id*id$</td><td>match id</td></tr>
+      <tr><td class="mono">$ E' T'</td><td class="mono">*id$</td><td><code>T'→*FT'</code></td></tr>
+      <tr><td class="mono">$ E' T' F *</td><td class="mono">*id$</td><td>match *</td></tr>
+      <tr><td class="mono">$ E' T' F</td><td class="mono">id$</td><td><code>F→id</code></td></tr>
+      <tr><td class="mono">$ E' T' id</td><td class="mono">id$</td><td>match id</td></tr>
+      <tr><td class="mono">$ E' T'</td><td class="mono">$</td><td><code>T'→ε</code></td></tr>
+      <tr><td class="mono">$ E'</td><td class="mono">$</td><td><code>E'→ε</code></td></tr>
+      <tr><td class="mono">$</td><td class="mono">$</td><td>accept</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Small example table.</strong> <code>S → a B a</code>, <code>B → b B | ε</code>:
+    <code>M[S,a] = S→aBa</code>; <code>M[B,b] = B→bB</code>;
+    <code>M[B,a] = B→ε</code>; all other cells blank.</p>
+
+  <h2>Last-minute checks</h2>
+
+  <ul>
+    <li>Did you mark the start state and the final states on every table?</li>
+    <li>Did you write <code>Pk = Pk−1, stop</code> instead of just giving the answer?</li>
+    <li>Did you number the leaves before computing anything?</li>
+    <li>Did you test one accepted string and one rejected string against your DFA?</li>
+    <li>Five marks means five lines. Do not write an essay and run out of time.</li>
+    <li>For FIRST and FOLLOW, write the production that justifies each set.</li>
+    <li>For an LL(1) table, check every nullable production against FOLLOW. That is the
+      cell people miss.</li>
+  </ul>
+
+  <h2>Glossary</h2>
+
+  <dl class="gloss two-col">
+    <dt>Ambiguity</dt><dd>One sentence with two parse trees.</dd>
+    <dt>Alphabet, Σ</dt><dd>The finite set of input symbols.</dd>
+    <dt>Attribute</dt><dd>Extra value carried by a token, such as a symbol-table pointer.</dd>
+    <dt>Back end</dt><dd>The synthesis half: phases 4 to 6.</dd>
+    <dt>Buffer pair</dt>
+    <dt>CFG</dt><dd>Context-free grammar <code>(V, T, P, S)</code>.</dd><dd>Two buffers of <code>N</code> bytes, read in alternation.</dd>
+    <dt>Dead state</dt>
+    <dt>Derivation</dt><dd>A sequence of production steps from the start symbol.</dd><dd>A non-final state from which no final state is reachable.</dd>
+    <dt>Distinguishing string</dt><dd>A string that separates two states.</dd>
+    <dt>ε</dt><dd>The empty string.</dd>
+    <dt>Final state</dt><dd>A state in <code>F</code>. Reaching it means accept.</dd>
+    <dt>FIRST</dt><dd>Terminals that can begin a string from a symbol.</dd>
+    <dt>firstpos</dt><dd>Positions that can start a string from a node.</dd>
+    <dt>followpos</dt><dd>Positions that can come immediately after a position.</dd>
+    <dt>Front end</dt><dd>The analysis half: phases 1 to 3.</dd>
+    <dt>Frontier / sentinel</dt><dd><code>eof</code> at a buffer end, to merge two tests.</dd>
+    <dt>Kleene closure, r*</dt><dd>Zero or more repetitions of <code>r</code>.</dd>
+    <dt>lastpos</dt><dd>Positions that can end a string from a node.</dd>
+    <dt>Left factoring</dt><dd>Deferring a choice between alternatives with a common prefix.</dd>
+    <dt>Left recursion</dt><dd>A grammar with <code>A ⇒+ Aα</code>.</dd>
+    <dt>Lexeme</dt><dd>The actual characters matched, such as <code>var1</code>.</dd>
+    <dt>nullable</dt><dd>True when a node can produce the empty string.</dd>
+    <dt>Nullable</dt><dd>A non-terminal that can derive <code>ε</code>.</dd>
+    <dt>Parse tree</dt><dd>Tree whose inner nodes are non-terminals and leaves are terminals.</dd>
+    <dt>Partition refinement</dt><dd>Splitting state groups until no group splits.</dd>
+    <dt>Pattern</dt><dd>The rule describing a token's lexemes, usually a regex.</dd>
+    <dt>Position</dt><dd>The number given to a leaf of the augmented syntax tree.</dd>
+    <dt>Sentential form</dt><dd>Any string derivable from the start symbol.</dd>
+    <dt>Symbol table</dt><dd>Table of names and their details, shared by every phase.</dd>
+    <dt>TAC</dt><dd>Three-address code, at most three operands per instruction.</dd>
+    <dt>Token</dt><dd>A pair of token name and optional attribute.</dd>
+    <dt>Unreachable state</dt><dd>A state no string can reach from the start.</dd>
+    <dt>δ*</dt><dd>The extended transition function, for whole strings.</dd>
+  </dl>
+
+  <div class="nav noprint">
+    <a href="../index.html">← All lessons</a>
+    <a href="../lessons/0001-phases-of-compilation.html">01 Phases</a>
+    <a href="../lessons/0002-dfa-minimization.html">02 Minimise</a>
+    <a href="../lessons/0003-regex-to-dfa-direct.html">03 Regex to DFA</a>
+    <a href="../lessons/0004-input-buffering.html">04 Buffering</a>
+    <a href="../lessons/0005-grammars-and-parse-trees.html">05 Grammars</a>
+    <a href="../lessons/0006-left-recursion-and-factoring.html">06 Repairs</a>
+    <a href="../lessons/0007-first-and-follow.html">07 FIRST/FOLLOW</a>
+    <a href="../lessons/0008-ll1-parsing.html">08 LL(1)</a>
+  </div>
+
+</main>
+</body>
+</html>

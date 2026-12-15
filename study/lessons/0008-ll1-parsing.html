@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 08 — The LL(1) table and the parsing machine</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 08 · Syntax Analysis · 6 to 8 marks · about 25 minutes</p>
+    <h1>The LL(1) table and the parsing machine</h1>
+    <p class="standfirst">This is the question that combines everything: FIRST, FOLLOW, a
+      table, and a run over the input. One procedure, no judgement calls. If your FIRST and
+      FOLLOW are right, the table writes itself.</p>
+  </header>
+
+  <h2>What the three characters mean</h2>
+
+  <p><strong>LL(1)</strong> names a class of grammar, and a parsing strategy.</p>
+
+  <ul>
+    <li>First <strong>L</strong>: scan the input from <strong>l</strong>eft to right.</li>
+    <li>Second <strong>L</strong>: build a <strong>l</strong>eftmost derivation.</li>
+    <li><strong>(1)</strong>: look ahead at most <strong>one</strong> input token.</li>
+  </ul>
+
+  <p>A grammar is LL(1) when its parsing table has at most one entry per cell. No cell needs
+    a choice, so the parser never backtracks.</p>
+
+  <h2>Filling the table</h2>
+
+  <p>The table <code>M</code> has one row per non-terminal and one column per terminal, plus
+    <code>$</code>. Each cell holds a production, or is blank.</p>
+
+  <div class="answer">
+    <span class="answer__label">The two rules</span>
+    <p>For each production <code>A → α</code>:</p>
+    <ol>
+      <li>For every terminal <code>a</code> in <code>FIRST(α)</code>, put
+        <code>A → α</code> in <code>M[A, a]</code>.</li>
+      <li>If <code>ε ∈ FIRST(α)</code>, then for every terminal <code>a</code> in
+        <code>FOLLOW(A)</code>, put <code>A → α</code> in <code>M[A, a]</code>.</li>
+    </ol>
+    <p>Every cell left blank is an error entry.</p>
+  </div>
+
+  <p>Rule 1 is the obvious one: this production can start with <code>a</code>, so use it when
+    you see <code>a</code>. Rule 2 is the subtle one: this production can become empty, so use
+    it when the next token could follow <code>A</code>.</p>
+
+  <h2>The exam answer: the expression grammar</h2>
+
+  <p>Use the grammar from lessons 06 and 07.</p>
+
+  <pre><code>E  → T E'
+E' → + T E' | ε
+T  → F T'
+T' → * F T' | ε
+F  → ( E ) | id</code></pre>
+
+  <p>The sets you already computed:</p>
+
+  <table class="compact">
+    <thead><tr><th>Non-terminal</th><th>FIRST</th><th>FOLLOW</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">E</td><td class="mono">{ ( , id }</td><td class="mono">{ $ , ) }</td></tr>
+      <tr><td class="mono">E'</td><td class="mono">{ + , ε }</td><td class="mono">{ $ , ) }</td></tr>
+      <tr><td class="mono">T</td><td class="mono">{ ( , id }</td><td class="mono">{ + , $ , ) }</td></tr>
+      <tr><td class="mono">T'</td><td class="mono">{ * , ε }</td><td class="mono">{ + , $ , ) }</td></tr>
+      <tr><td class="mono">F</td><td class="mono">{ ( , id }</td><td class="mono">{ * , + , $ , ) }</td></tr>
+    </tbody>
+  </table>
+
+  <p>Now apply the rules production by production.</p>
+
+  <table class="compact">
+    <thead><tr><th>Production</th><th>Rule used</th><th>Cells written</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">E → T E'</td><td>FIRST = {(, id}</td><td class="mono">M[E, id], M[E, (]</td></tr>
+      <tr><td class="mono">E' → + T E'</td><td>FIRST = {+}</td><td class="mono">M[E', +]</td></tr>
+      <tr><td class="mono">E' → ε</td><td>FOLLOW(E') = {$, )}</td><td class="mono">M[E', )], M[E', $]</td></tr>
+      <tr><td class="mono">T → F T'</td><td>FIRST = {(, id}</td><td class="mono">M[T, id], M[T, (]</td></tr>
+      <tr><td class="mono">T' → * F T'</td><td>FIRST = {*}</td><td class="mono">M[T', *]</td></tr>
+      <tr><td class="mono">T' → ε</td><td>FOLLOW(T') = {+, $, )}</td><td class="mono">M[T', +], M[T', )], M[T', $]</td></tr>
+      <tr><td class="mono">F → ( E )</td><td>FIRST = {(}</td><td class="mono">M[F, (]</td></tr>
+      <tr><td class="mono">F → id</td><td>FIRST = {id}</td><td class="mono">M[F, id]</td></tr>
+    </tbody>
+  </table>
+
+  <p>The finished table:</p>
+
+  <table class="compact">
+    <thead>
+      <tr><th></th><th class="num">id</th><th class="num">+</th><th class="num">*</th><th class="num">(</th><th class="num">)</th><th class="num">$</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="mono">E</td>
+        <td class="num mono">E→TE'</td><td></td><td></td>
+        <td class="num mono">E→TE'</td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="mono">E'</td>
+        <td></td><td class="num mono">E'→+TE'</td><td></td>
+        <td></td><td class="num mono">E'→ε</td><td class="num mono">E'→ε</td>
+      </tr>
+      <tr>
+        <td class="mono">T</td>
+        <td class="num mono">T→FT'</td><td></td><td></td>
+        <td class="num mono">T→FT'</td><td></td><td></td>
+      </tr>
+      <tr>
+        <td class="mono">T'</td>
+        <td></td><td class="num mono">T'→ε</td><td class="num mono">T'→*FT'</td>
+        <td></td><td class="num mono">T'→ε</td><td class="num mono">T'→ε</td>
+      </tr>
+      <tr>
+        <td class="mono">F</td>
+        <td class="num mono">F→id</td><td></td><td></td>
+        <td class="num mono">F→(E)</td><td></td><td></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>No cell holds two productions, so this grammar is LL(1).</p>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">A blank cell is not a mistake</span>
+    <p>Most cells are blank. That is normal. The table is sparse because a non-terminal rarely
+      starts with every token. Do not invent an <code>ε</code> entry to fill a blank. Blank
+      means error, and the parser needs those error entries.</p>
+  </div>
+
+  <h2>When the table breaks: conflicts</h2>
+
+  <p>Put a left-recursive grammar on the same method:</p>
+
+  <pre><code>E → E + T | T
+T → T * F | F
+F → ( E ) | id</code></pre>
+
+  <p><code>FIRST(E + T) = FIRST(E) = {(, id}</code>, and
+    <code>FIRST(T) = {(, id}</code> too. So both <code>E</code>-productions want
+    <code>M[E, (]</code> and <code>M[E, id]</code>. One cell, two entries. That is a
+    <strong>conflict</strong>.</p>
+
+  <div class="answer">
+    <span class="answer__label">Definition — LL(1) grammar</span>
+    <p>A grammar is LL(1) if its predictive parsing table has no cell with more than one
+      entry. No ambiguous grammar and no left-recursive grammar can be LL(1). This is why
+      lesson 06 exists.</p>
+  </div>
+
+  <p>Other grammars fail for other reasons. Your slides list four short examples:</p>
+
+  <table class="compact">
+    <thead><tr><th>Grammar</th><th>Why it is not LL(1)</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">S → S a | a</td><td>Left recursive.</td></tr>
+      <tr><td class="mono">S → a S | a</td><td><code>FIRST(a S)</code> and <code>FIRST(a)</code> overlap. Both start with <code>a</code>.</td></tr>
+      <tr><td class="mono">S → a R | ε<br>R → S | ε</td><td>Both <code>R</code> productions derive ε. <code>S ⇒* ε</code> and <code>ε ⇒* ε</code>.</td></tr>
+      <tr><td class="mono">S → a R a<br>R → S | ε</td><td><code>FIRST(S)</code> and <code>FOLLOW(R)</code> overlap on <code>a</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <p>Each row fails in a different way. Row one is left recursion. Row two needs left
+    factoring, because both productions start with the same terminal. Rows three and four
+    show the two FIRST/FOLLOW problems: two productions of <code>R</code> fight for the same
+    lookahead token.</p>
+
+  <h2>The machine</h2>
+
+  <p>A table-driven parser holds four things:</p>
+
+  <ul>
+    <li>an <strong>input buffer</strong> holding the tokens and <code>$</code>;</li>
+    <li>a <strong>stack</strong> holding grammar symbols, with <code>$</code> at the
+      bottom;</li>
+    <li>the <strong>table</strong> <code>M</code>;</li>
+    <li>an <strong>output</strong> stream of the productions used.</li>
+  </ul>
+
+  <p>It starts with <code>S</code> above <code>$</code> on the stack. At each step, look at
+    the top of the stack <code>X</code> and the current token <code>a</code>:</p>
+
+  <ol>
+    <li>If <code>X</code> is a terminal and <code>X = a</code>: pop <code>X</code> and advance
+      the input. This is a <strong>match</strong>.</li>
+    <li>If <code>X</code> is a non-terminal and <code>M[X, a] = X → Y1 … Yk</code>: pop
+      <code>X</code>, push <code>Yk … Y1</code> so that <code>Y1</code> ends up on top, and
+      output the production.</li>
+    <li>If <code>X</code> and <code>a</code> are both <code>$</code>: accept.</li>
+    <li>Otherwise: error.</li>
+  </ol>
+
+  <p>The stack is written bottom to top, so the <strong>right end is the top</strong>.</p>
+
+  <h3>Run: <code>id + id * id</code></h3>
+
+  <table class="compact split">
+    <thead><tr><th>Stack</th><th>Input</th><th>Action</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">$ E</td><td class="mono">id+id*id$</td><td>output <code>E → T E'</code></td></tr>
+      <tr><td class="mono">$ E' T</td><td class="mono">id+id*id$</td><td>output <code>T → F T'</code></td></tr>
+      <tr><td class="mono">$ E' T' F</td><td class="mono">id+id*id$</td><td>output <code>F → id</code></td></tr>
+      <tr><td class="mono">$ E' T' id</td><td class="mono">id+id*id$</td><td>match <code>id</code></td></tr>
+      <tr><td class="mono">$ E' T'</td><td class="mono">+id*id$</td><td>output <code>T' → ε</code></td></tr>
+      <tr><td class="mono">$ E'</td><td class="mono">+id*id$</td><td>output <code>E' → + T E'</code></td></tr>
+      <tr><td class="mono">$ E' T +</td><td class="mono">+id*id$</td><td>match <code>+</code></td></tr>
+      <tr><td class="mono">$ E' T</td><td class="mono">id*id$</td><td>output <code>T → F T'</code></td></tr>
+      <tr><td class="mono">$ E' T' F</td><td class="mono">id*id$</td><td>output <code>F → id</code></td></tr>
+      <tr><td class="mono">$ E' T' id</td><td class="mono">id*id$</td><td>match <code>id</code></td></tr>
+      <tr><td class="mono">$ E' T'</td><td class="mono">*id$</td><td>output <code>T' → * F T'</code></td></tr>
+      <tr><td class="mono">$ E' T' F *</td><td class="mono">*id$</td><td>match <code>*</code></td></tr>
+      <tr><td class="mono">$ E' T' F</td><td class="mono">id$</td><td>output <code>F → id</code></td></tr>
+      <tr><td class="mono">$ E' T' id</td><td class="mono">id$</td><td>match <code>id</code></td></tr>
+      <tr><td class="mono">$ E' T'</td><td class="mono">$</td><td>output <code>T' → ε</code></td></tr>
+      <tr><td class="mono">$ E'</td><td class="mono">$</td><td>output <code>E' → ε</code></td></tr>
+      <tr><td class="mono">$</td><td class="mono">$</td><td>accept</td></tr>
+    </tbody>
+  </table>
+
+  <p>The output, read in order, is the leftmost derivation:</p>
+
+  <pre><code>E ⇒ T E' ⇒ F T' E' ⇒ id T' E' ⇒ id E' ⇒ id + T E'
+  ⇒ id + F T' E' ⇒ id + id T' E' ⇒ id + id * F T' E'
+  ⇒ id + id * id T' E' ⇒ id + id * id</code></pre>
+
+  <p>Two things to notice. The parser never guesses. And the <code>ε</code> productions are
+    decisions too: at <code>+</code>, <code>T' → ε</code> is correct because the next token
+    <code>+</code> is in <code>FOLLOW(T')</code>.</p>
+
+  <h2>A smaller exam variant</h2>
+
+  <p>Questions often use a three-line grammar. Here is the slide's example:</p>
+
+  <pre><code>S → a B a
+B → b B | ε</code></pre>
+
+  <p>From lesson 07: <code>FIRST(S) = {a}</code>, <code>FIRST(B) = {b, ε}</code>,
+    <code>FOLLOW(S) = {$}</code>, <code>FOLLOW(B) = {a}</code>.</p>
+
+  <table class="compact">
+    <thead><tr><th></th><th class="num">a</th><th class="num">b</th><th class="num">$</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">S</td><td class="num mono">S→aBa</td><td></td><td></td></tr>
+      <tr><td class="mono">B</td><td class="num mono">B→ε</td><td class="num mono">B→bB</td><td></td></tr>
+    </tbody>
+  </table>
+
+  <p>Parse <code>abba</code>:</p>
+
+  <table class="compact split">
+    <thead><tr><th>Stack</th><th>Input</th><th>Action</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">$ S</td><td class="mono">abba$</td><td>output <code>S → a B a</code></td></tr>
+      <tr><td class="mono">$ a B a</td><td class="mono">abba$</td><td>match <code>a</code></td></tr>
+      <tr><td class="mono">$ a B</td><td class="mono">bba$</td><td>output <code>B → b B</code></td></tr>
+      <tr><td class="mono">$ a B b</td><td class="mono">bba$</td><td>match <code>b</code></td></tr>
+      <tr><td class="mono">$ a B</td><td class="mono">ba$</td><td>output <code>B → b B</code></td></tr>
+      <tr><td class="mono">$ a B b</td><td class="mono">ba$</td><td>match <code>b</code></td></tr>
+      <tr><td class="mono">$ a B</td><td class="mono">a$</td><td>output <code>B → ε</code></td></tr>
+      <tr><td class="mono">$ a</td><td class="mono">a$</td><td>match <code>a</code></td></tr>
+      <tr><td class="mono">$</td><td class="mono">$</td><td>accept</td></tr>
+    </tbody>
+  </table>
+
+  <p><code>B → ε</code> fires on <code>a</code> because <code>a ∈ FOLLOW(B)</code>. If you
+    filled the table from FIRST alone, this run would stop dead at that row.</p>
+
+  <h2>Errors in predictive parsing</h2>
+
+  <p>Only two things can go wrong, and they match the algorithm's error branch:</p>
+
+  <ul>
+    <li>The terminal on top of the stack does not match the input token.</li>
+    <li>The top is a non-terminal <code>A</code>, the token is <code>a</code>, and
+      <code>M[A, a]</code> is blank.</li>
+  </ul>
+
+  <p>Error recovery is usually panic mode: skip input tokens until one is in
+    <code>FOLLOW(A)</code>, then continue. The parser reports the error and carries on, so one
+    run finds several mistakes.</p>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">How the marks fall</span>
+    <p>For an 8-mark table-and-parse question: 2 marks for FIRST, 2 for FOLLOW, 2 for a
+      correct table, 2 for the run. For a 4-mark version, the table alone. Write the table
+      even if the run goes wrong. A correct table with a broken trace still scores most of
+      it.</p>
+  </div>
+
+  <h2>Practice</h2>
+
+  <div class="quiz" data-answer="1" data-why="Yes. The 1 in LL(1) is the number of input tokens the parser may look at before choosing a production. Here that is one.">
+    <p class="quiz__q">What does the 1 in <code>LL(1)</code> count?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">The number of start states</button>
+      <button class="quiz__opt">The tokens read ahead</button>
+      <button class="quiz__opt">The number of productions</button>
+      <button class="quiz__opt">The passes over the input</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. Rule one says the production goes under every terminal that can begin it. That set is exactly FIRST(α).">
+    <p class="quiz__q">Rule 1 writes <code>A → α</code> under which columns?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Every terminal in FIRST(α)</button>
+      <button class="quiz__opt">Every terminal in FOLLOW(A)</button>
+      <button class="quiz__opt">Every terminal in FIRST(A)</button>
+      <button class="quiz__opt">Every terminal in FOLLOW(α)</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. A nullable production is used when the next token could follow the non-terminal, so rule two writes it under FOLLOW(A).">
+    <p class="quiz__q">When <code>α</code> can become empty, where does <code>A → α</code> also go?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Under every column in FIRST(α)</button>
+      <button class="quiz__opt">Under the column for epsilon</button>
+      <button class="quiz__opt">Under every column in FIRST(A)</button>
+      <button class="quiz__opt">Under the columns in FOLLOW(A)</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="2" data-why="Yes. Two productions in one cell means the parser cannot choose with one token of lookahead. The grammar is not LL(1).">
+    <p class="quiz__q">What does a cell with two productions prove?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">The table has one error</button>
+      <button class="quiz__opt">The grammar is ambiguous</button>
+      <button class="quiz__opt">The grammar is not LL(1)</button>
+      <button class="quiz__opt">The input is not valid</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <details>
+    <summary>Recall from memory: the whole 8-mark answer</summary>
+    <p>Do it on paper: FIRST, FOLLOW, the table, and the run for <code>id + id</code>. Then
+      open this.</p>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <p>FIRST: <code>E, T, F = {(, id}</code>; <code>E' = {+, ε}</code>;
+        <code>T' = {*, ε}</code>. FOLLOW: <code>E, E' = {$, )}</code>;
+        <code>T, T' = {+, $, )}</code>; <code>F = {*, +, $, )}</code>.</p>
+      <p>The table has <code>E→TE'</code> at <code>id</code> and <code>(</code>;
+        <code>E'→+TE'</code> at <code>+</code>; <code>E'→ε</code> at <code>)</code> and
+        <code>$</code>; <code>T→FT'</code> at <code>id</code> and <code>(</code>;
+        <code>T'→*FT'</code> at <code>*</code>; <code>T'→ε</code> at <code>+</code>,
+        <code>)</code> and <code>$</code>; <code>F→id</code> at <code>id</code>; and
+        <code>F→(E)</code> at <code>(</code>.</p>
+      <p>Run on <code>id + id</code>: <code>$E</code> → <code>$E'T</code> →
+        <code>$E'T'F</code> → <code>$E'T'id</code> → match → <code>$E'T'</code> →
+        <code>T'→ε</code> at <code>+</code> → <code>$E'</code> →
+        <code>E'→+TE'</code> → … → <code>$E'T'</code> at <code>$</code> →
+        <code>T'→ε</code> → <code>E'→ε</code> → <code>$</code>, accept.</p>
+      <p>The output is the leftmost derivation
+        <code>E ⇒ TE' ⇒ FT'E' ⇒ idT'E' ⇒ idE' ⇒ id+TE' ⇒ id+FT'E' ⇒ id+idT'E' ⇒ id+id</code>.</p>
+    </div>
+  </details>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Read this next</span>
+    <p>Primary source: the dragon book, section 4.4, “Top-Down Parsing” — 4.4.3 for FIRST and
+      FOLLOW, 4.4.4 for the table, 4.4.5 for the stack machine. Your deck's slides 57 to 87
+      cover the same ground. A compact second pass:
+      <a href="https://en.wikipedia.org/wiki/LL_parser">LL parser</a>.</p>
+  </div>
+
+  <div class="nav">
+    <a href="0007-first-and-follow.html">← Previous: FIRST and FOLLOW</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet →</a>
+    <a href="../index.html">All lessons</a>
+  </div>
+
+  <p class="footer-note">If your table differs from mine by one cell, the cause is almost
+    always a missing nullable check or a missing <code>$</code>. Ask me to diff the two
+    tables with you.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

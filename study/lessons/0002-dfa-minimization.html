@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 02 — Merging states that behave the same</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 02 · Question 2 · 2 + 4 marks · about 15 minutes</p>
+    <h1>Merging states that behave the same</h1>
+    <p class="standfirst">Two of these six marks are definitions. The other four are a
+      procedure you can repeat by rote. This lesson gives you the definitions, the procedure,
+      and last year's exact DFA solved.</p>
+  </header>
+
+  <h2>A state is a memory</h2>
+
+  <p>Before the definitions, get the picture right. A state in a finite automaton is not a
+    place. It is a <strong>memory of what you have just seen</strong>.</p>
+
+  <p>The machine reads one letter at a time. After each letter it sits in a state. That state
+    is everything the machine remembers about the input so far. Two different states mean the
+    machine remembers two different things.</p>
+
+  <p>Now the key question. What if two states remember different things, but every future
+    string treats them identically? Then the difference is invisible. Nobody can detect it.
+    The two states are doing the same job, and you are paying for both.</p>
+
+  <div class="callout callout--why">
+    <span class="callout__label">The idea in one line</span>
+    <p>Minimisation is firing employees who are indistinguishable from a colleague. If no test
+      can tell them apart, you only need one of them.</p>
+  </div>
+
+  <h2>The two definitions (2 marks)</h2>
+
+  <p>Use the notation <code>δ*(p, w)</code> for the state you reach by starting at state
+    <code>p</code> and reading the string <code>w</code>. Let <code>F</code> be the set of
+    final states.</p>
+
+  <div class="answer">
+    <span class="answer__label">Definition — equivalent states</span>
+    <p>Two states <code>p</code> and <code>q</code> are <strong>equivalent</strong> if, for
+      every input string <code>w</code>, <code>δ*(p, w)</code> is a final state exactly when
+      <code>δ*(q, w)</code> is a final state. Write <code>p ≡ q</code>.</p>
+  </div>
+
+  <div class="answer">
+    <span class="answer__label">Definition — distinguishable (distinguished) states</span>
+    <p>Two states <code>p</code> and <code>q</code> are <strong>distinguishable</strong> if
+      there is at least one string <code>w</code> such that exactly one of
+      <code>δ*(p, w)</code> and <code>δ*(q, w)</code> is final. That string <code>w</code>
+      <em>distinguishes</em> <code>p</code> from <code>q</code>.</p>
+    <p>Every pair of states is either equivalent or distinguishable. There is no third case.</p>
+  </div>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Give the example the question asks for</span>
+    <p>“With example” is part of the 2 marks. Pick two states from the given machine and name
+      the string that separates them. In this paper's DFA, <code>q0</code> and
+      <code>q3</code> are distinguished by <code>w = b</code>, because <code>q0</code> goes to
+      <code>q2</code> (not final) while <code>q3</code> goes to <code>q4</code> (final).
+      That is a complete example in one sentence.</p>
+  </div>
+
+  <h2>The procedure (4 marks)</h2>
+
+  <p>The method is called <em>partition refinement</em>. You start with one big guess and keep
+    splitting it. The slides give it in five steps. Here is the same thing in plain words.</p>
+
+  <ol>
+    <li><strong>Split by final and non-final.</strong> Put all final states in one group and
+      all the other states in another. This first partition is called <code>P<sub>0</sub></code>.</li>
+    <li><strong>Test each group.</strong> Take the states inside one group. Feed each of them
+      the same letter. If two of them land in <em>different</em> groups of the previous
+      partition, they are not the same. Split them apart.</li>
+    <li><strong>Repeat</strong> with the new groups, giving <code>P<sub>1</sub></code>,
+      <code>P<sub>2</sub></code>, and so on.</li>
+    <li><strong>Stop</strong> when a round changes nothing, that is
+      <code>P<sub>k</sub> = P<sub>k-1</sub></code>.</li>
+    <li><strong>Merge</strong> each group into one state. The number of groups is the number of
+      states in the answer.</li>
+  </ol>
+
+  <p>Before you start, also remove two kinds of state. An <strong>unreachable</strong> state
+    cannot be reached from the start state. A <strong>dead</strong> state is a non-final state
+    that can never lead anywhere. Neither appears in this paper's machine, but the slide lists
+    them, so mention them in one line.</p>
+
+  <h2>Last year's question, solved</h2>
+
+  <p>This is the table from your paper. Start state <code>q0</code>. Final state
+    <code>q4</code>. Alphabet <code>{a, b}</code>.</p>
+
+  <table class="compact">
+    <caption>The given DFA.</caption>
+    <thead>
+      <tr><th>State</th><th class="num">a</th><th class="num">b</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="mono">→ q0</td><td class="num">q1</td><td class="num">q2</td></tr>
+      <tr><td class="mono">q1</td><td class="num">q1</td><td class="num">q3</td></tr>
+      <tr><td class="mono">q2</td><td class="num">q1</td><td class="num">q2</td></tr>
+      <tr><td class="mono">q3</td><td class="num">q1</td><td class="num">q4</td></tr>
+      <tr><td class="mono">* q4</td><td class="num">q1</td><td class="num">q2</td></tr>
+    </tbody>
+  </table>
+
+  <p>All five states are reachable, and there are no dead states. Now refine.</p>
+
+  <h3>P<sub>0</sub>: final against the rest</h3>
+
+  <p><code>q4</code> is the only final state. That gives:</p>
+
+  <pre><code>P0 = { {q0, q1, q2, q3},  {q4} }</code></pre>
+
+  <h3>P<sub>1</sub>: test the big group</h3>
+
+  <p>Take <code>{q0, q1, q2, q3}</code> and feed it each letter.</p>
+
+  <table class="compact">
+    <thead><tr><th>State</th><th class="num">on a →</th><th class="num">on b →</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">q0</td><td class="num">q1</td><td class="num">q2</td></tr>
+      <tr><td class="mono">q1</td><td class="num">q1</td><td class="num">q3</td></tr>
+      <tr><td class="mono">q2</td><td class="num">q1</td><td class="num">q2</td></tr>
+      <tr><td class="mono">q3</td><td class="num">q1</td><td class="num"><strong>q4</strong></td></tr>
+    </tbody>
+  </table>
+
+  <p>On <code>a</code>, all four go to <code>q1</code>, which sits in this same group. So
+    <code>a</code> tells us nothing. On <code>b</code>, <code>q3</code> goes to
+    <code>q4</code>, and <code>q4</code> is in the <em>other</em> group. The other three stay
+    inside. So <code>q3</code> leaves.</p>
+
+  <pre><code>P1 = { {q0, q1, q2},  {q3},  {q4} }</code></pre>
+
+  <h3>P<sub>2</sub>: test {q0, q1, q2}</h3>
+
+  <table class="compact">
+    <thead><tr><th>State</th><th class="num">on a →</th><th class="num">on b →</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">q0</td><td class="num">q1</td><td class="num">q2</td></tr>
+      <tr><td class="mono">q1</td><td class="num">q1</td><td class="num"><strong>q3</strong></td></tr>
+      <tr><td class="mono">q2</td><td class="num">q1</td><td class="num">q2</td></tr>
+    </tbody>
+  </table>
+
+  <p>Now <code>q3</code> sits alone in its own group. On <code>b</code>, <code>q1</code> goes to
+    <code>q3</code>, which is outside this group. <code>q0</code> and <code>q2</code> both go to
+    <code>q2</code>, which stays inside. So <code>q1</code> leaves.</p>
+
+  <pre><code>P2 = { {q0, q2},  {q1},  {q3},  {q4} }</code></pre>
+
+  <h3>P<sub>3</sub>: test {q0, q2}</h3>
+
+  <p><code>q0</code> on <code>a</code> gives <code>q1</code>. <code>q2</code> on <code>a</code>
+    gives <code>q1</code>. Same. <code>q0</code> on <code>b</code> gives <code>q2</code>.
+    <code>q2</code> on <code>b</code> gives <code>q2</code>. Same.</p>
+
+  <p>Nothing splits. <code>P3 = P2</code>, so the procedure stops.</p>
+
+  <h3>The answer: four states</h3>
+
+  <p>Merge each group into one state. Name them <code>A</code> to <code>D</code>.</p>
+
+  <ul>
+    <li><code>A = {q0, q2}</code>, the start state, because it holds the old start
+      <code>q0</code>.</li>
+    <li><code>B = {q1}</code>.</li>
+    <li><code>C = {q3}</code>.</li>
+    <li><code>D = {q4}</code>, the final state.</li>
+  </ul>
+
+  <table class="compact">
+    <caption>The minimum-state automaton.</caption>
+    <thead><tr><th>State</th><th class="num">a</th><th class="num">b</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">→ A</td><td class="num">B</td><td class="num">A</td></tr>
+      <tr><td class="mono">B</td><td class="num">B</td><td class="num">C</td></tr>
+      <tr><td class="mono">C</td><td class="num">B</td><td class="num">D</td></tr>
+      <tr><td class="mono">* D</td><td class="num">B</td><td class="num">A</td></tr>
+    </tbody>
+  </table>
+
+  <p>Read each row straight off the old table. For example, <code>A</code> on <code>a</code>:
+    take either member, <code>q0</code> on <code>a</code> is <code>q1</code>, and
+    <code>q1</code> lives in group <code>B</code>. So <code>A</code> on <code>a</code> is
+    <code>B</code>. Because <code>q0</code> and <code>q2</code> are equivalent, taking the other
+    member gives the same answer. That is the point of the whole exercise.</p>
+
+  <figure>
+    <svg class="fig" viewBox="0 46 660 276" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minimum-state automaton: four states A to D, A is the start, D is final">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0,1.5 L9,5 L0,8.5 z" fill="currentColor"/></marker></defs>
+<path d="M10,215 L63,215" fill="none" stroke="currentColor" stroke-width="1.35" marker-end="url(#ar)"/>
+<text x="10" y="206" fill="currentColor" font-family="Georgia,serif" font-size="11.5" font-style="italic">start</text>
+<path d="M116.0,215 L222.0,215" fill="none" stroke="currentColor" stroke-width="1.35" marker-end="url(#ar)"/>
+<text x="169.0" y="206" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="12" class="halo" stroke-width="4" paint-order="stroke" stroke-linejoin="round">a</text>
+<path d="M276.0,215 L382.0,215" fill="none" stroke="currentColor" stroke-width="1.35" marker-end="url(#ar)"/>
+<text x="329.0" y="206" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="12" class="halo" stroke-width="4" paint-order="stroke" stroke-linejoin="round">b</text>
+<path d="M436.0,215 L542.0,215" fill="none" stroke="currentColor" stroke-width="1.35" marker-end="url(#ar)"/>
+<text x="489.0" y="206" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="12" class="halo" stroke-width="4" paint-order="stroke" stroke-linejoin="round">b</text>
+<path d="M384.0,215.0 Q331.0,145.0 278.0,215.0" fill="none" stroke="currentColor" stroke-width="1.35" marker-end="url(#ar)"/>
+<text x="356.4" y="177.1" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="12" class="halo" stroke-width="4" paint-order="stroke" stroke-linejoin="round">a</text>
+<path d="M544.0,215.0 Q411.0,67.0 278.0,215.0" fill="none" stroke="currentColor" stroke-width="1.35" marker-end="url(#ar)"/>
+<text x="498.8" y="162.2" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="12" class="halo" stroke-width="4" paint-order="stroke" stroke-linejoin="round">a</text>
+<path d="M544.0,215.0 Q331.0,-11.0 118.0,215.0" fill="none" stroke="currentColor" stroke-width="1.35" marker-end="url(#ar)"/>
+<text x="331.0" y="91.0" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="12" class="halo" stroke-width="4" paint-order="stroke" stroke-linejoin="round">b</text>
+<path d="M237,237 C216,283 284,283 263,237" fill="none" stroke="currentColor" stroke-width="1.35" marker-end="url(#ar)"/>
+<text x="250" y="295" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="12" class="halo" stroke-width="4" paint-order="stroke">a</text>
+<path d="M77,237 C56,283 124,283 103,237" fill="none" stroke="currentColor" stroke-width="1.35" marker-end="url(#ar)"/>
+<text x="90" y="255" text-anchor="middle" fill="currentColor" font-family="ui-monospace,Menlo,monospace" font-size="12" class="halo" stroke-width="4" paint-order="stroke">b</text>
+<circle cx="90" cy="215" r="24" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="90" y="221" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="17" font-style="italic">A</text>
+<circle cx="250" cy="215" r="24" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="250" y="221" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="17" font-style="italic">B</text>
+<circle cx="410" cy="215" r="24" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<text x="410" y="221" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="17" font-style="italic">C</text>
+<circle cx="570" cy="215" r="24" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<circle cx="570" cy="215" r="19" fill="none" stroke="currentColor" stroke-width="1.1"/>
+<text x="570" y="221" text-anchor="middle" fill="currentColor" font-family="Georgia,serif" font-size="17" font-style="italic">D</text>
+</svg>
+    <figcaption>The minimum-state automaton, drawn. Double circle is the final state. The long
+      arcs are the back edges.</figcaption>
+  </figure>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Sanity check — what does this machine do?</span>
+    <p>Read the four-state machine out loud: it accepts exactly the strings that <em>end in
+      <code>abb</code></em>. Try <code>aabb</code>: A→B→B→C→D, accepted. Try
+      <code>abba</code>: A→B→C→D→B, not final, rejected. If your minimised machine accepts
+      strings ending in <code>abb</code>, your answer is right. This check catches almost every
+      slip, and it takes ten seconds.</p>
+  </div>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">What the marker wants to see</span>
+    <p><code>P0</code>, <code>P1</code>, <code>P2</code> written out. One sentence saying why
+      each split happened. The line “<code>P3 = P2</code>, so stop”. Then the final transition
+      table with the start and final states marked. Four marks live in that trail. A bare
+      answer with no partitions usually scores one.</p>
+  </div>
+
+  <h2>Practice</h2>
+
+  <div class="quiz" data-answer="2" data-why="Yes. A distinguishing string is any single string that lands one state in a final state and the other outside it.">
+    <p class="quiz__q">What makes two states distinguishable?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">They have different names</button>
+      <button class="quiz__opt">They have different outgoing symbols</button>
+      <button class="quiz__opt">One string separates them</button>
+      <button class="quiz__opt">They lie in different columns</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. On b, q3 goes to the final state q4 while q0, q1 and q2 stay in the non-final group. q3 is the first state to leave.">
+    <p class="quiz__q">In <code>P0</code>, which state leaves the block
+      <code>{q0, q1, q2, q3}</code> first?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">q3</button>
+      <button class="quiz__opt">q1</button>
+      <button class="quiz__opt">q0</button>
+      <button class="quiz__opt">q2</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="1" data-why="Yes. On the string b, q3 reaches the final state q4 and q0 reaches q2, which is not final. One string separates them.">
+    <p class="quiz__q">Which string distinguishes <code>q0</code> from <code>q3</code>?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">a</button>
+      <button class="quiz__opt">b</button>
+      <button class="quiz__opt">ab</button>
+      <button class="quiz__opt">ba</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. Stopping rule: stop when a round produces no change. P3 equals P2, so P3 is the final partition.">
+    <p class="quiz__q">When do you stop refining?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">When every group is small</button>
+      <button class="quiz__opt">When no group has four states</button>
+      <button class="quiz__opt">When every state is final</button>
+      <button class="quiz__opt">When a round changes nothing</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <details>
+    <summary>Recall from memory: do the whole question</summary>
+    <p>Write the two definitions, then minimise the table from your paper with no notes. Then
+      compare with the model answer below.</p>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <p><strong>Equivalent states.</strong> <code>p ≡ q</code> if for every string
+        <code>w</code>, <code>δ*(p, w)</code> is final exactly when <code>δ*(q, w)</code> is
+        final. <strong>Distinguishable states.</strong> <code>p</code> and <code>q</code> are
+        distinguishable if some string <code>w</code> puts exactly one of them in a final
+        state. Example: <code>q0</code> and <code>q3</code> are distinguished by
+        <code>w = b</code>, because <code>δ(q0, b) = q2 ∉ F</code> and
+        <code>δ(q3, b) = q4 ∈ F</code>.</p>
+      <p><strong>Minimisation.</strong> There are no unreachable or dead states.</p>
+      <pre><code>P0 = { {q0,q1,q2,q3}, {q4} }
+P1 = { {q0,q1,q2}, {q3}, {q4} }     q3 leaves: on b it reaches q4
+P2 = { {q0,q2}, {q1}, {q3}, {q4} }  q1 leaves: on b it reaches q3
+P3 = P2, so stop.</code></pre>
+      <p><strong>Minimum-state automaton.</strong> <code>A = {q0,q2}</code> is the start,
+        <code>B = {q1}</code>, <code>C = {q3}</code>, <code>D = {q4}</code> is the final
+        state.</p>
+      <table class="compact">
+        <thead><tr><th>State</th><th class="num">a</th><th class="num">b</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">→ A</td><td class="num">B</td><td class="num">A</td></tr>
+          <tr><td class="mono">B</td><td class="num">B</td><td class="num">C</td></tr>
+          <tr><td class="mono">C</td><td class="num">B</td><td class="num">D</td></tr>
+          <tr><td class="mono">* D</td><td class="num">B</td><td class="num">A</td></tr>
+        </tbody>
+      </table>
+      <p>Four states, and the machine accepts the strings that end in <code>abb</code>.</p>
+    </div>
+  </details>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Read this next</span>
+    <p>Primary source: the dragon book, section 3.9.6, “Minimizing the Number of States of a
+      DFA”. For the formal definition and the three removable state types, see
+      <a href="https://en.wikipedia.org/wiki/DFA_minimization">DFA minimization</a> on
+      Wikipedia. To check a hand-built automaton, use
+      <a href="https://www.jflap.org/">JFLAP</a>.</p>
+  </div>
+
+  <div class="nav">
+    <a href="0001-phases-of-compilation.html">← Previous: the six phases</a>
+    <a href="0003-regex-to-dfa-direct.html">Next: regex to DFA →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Stuck on a step? Ask me to redo <code>P1</code> with a different machine.
+    The procedure is the same every time, and repetition is what makes it automatic.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>
