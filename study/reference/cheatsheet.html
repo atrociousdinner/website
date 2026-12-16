@@ -92,10 +92,10 @@ P3 = P2  ->  stop.   Four states.</code></pre>
 
   <ol>
     <li>Augment: <code>r → r#</code>.</li>
-    <li>Syntax tree of <code>r#</code>; number leaves 1…n, <code>#</code> last.</li>
+    <li>Syntax tree of <code>r#</code>. Number leaves 1…n, <code>#</code> last.</li>
     <li>Bottom-up <code>nullable</code>, <code>firstpos</code>, <code>lastpos</code>.</li>
     <li><code>followpos</code>: at <code>c1·c2</code>, every <code>i ∈ lastpos(c1)</code> gets
-      <code>firstpos(c2)</code>; at a star node, every <code>i ∈ lastpos</code> gets
+      <code>firstpos(c2)</code>. At a star node, every <code>i ∈ lastpos</code> gets
       <code>firstpos</code>.</li>
     <li>Start = <code>firstpos(root)</code>. <code>move(S,a) = ∪ followpos(p)</code> over
       <code>p ∈ S</code> with symbol <code>a</code>. States holding <code>#</code> are
@@ -153,7 +153,7 @@ where from: a3·a4 -> 3 gets {4}        star  -> 1,2 get {1,2}
       lexeme, then step back.</li>
     <li><strong>Mechanism:</strong> a buffer pair, two halves of <code>N</code> bytes,
       <code>N</code> = disk block size, usually 4096. One block per read.</li>
-    <li><strong>Pointers:</strong> <code>lexemeBegin</code> marks the start;
+    <li><strong>Pointers:</strong> <code>lexemeBegin</code> marks the start.
       <code>forward</code> scans ahead. To read, add 1 to <code>forward</code>. To retract,
       subtract 1. After a token, set <code>lexemeBegin = forward</code>. When
       <code>forward</code> meets the sentinel, reload the other half and move
@@ -200,7 +200,8 @@ F → ( E ) | id     unchanged</code></pre>
   <pre><code>S → A a | b
 A → A c | S d | ε
 -- substitute S into A: A → A c | A a d | b d | ε
--- remove:  A → b d A' | A' ;  A' → c A' | a d A' | ε</code></pre>
+-- remove:  A → b d A' | A'
+             A' → c A' | a d A' | ε</code></pre>
 
   <p><strong>Left factoring</strong>, when alternatives share a prefix:</p>
 
@@ -208,7 +209,9 @@ A → A c | S d | ε
                                   A' → β1 | β2</code></pre>
 
   <pre><code>S → if E then S else S | if E then S | a
-S → if E then S S' | a ;  S' → else S | ε ;  E → b</code></pre>
+S → if E then S S' | a
+S' → else S | ε
+E → b</code></pre>
 
   <p>Order: remove recursion, then factor. The language is unchanged.</p>
 
@@ -216,9 +219,9 @@ S → if E then S S' | a ;  S' → else S | ε ;  E → b</code></pre>
 
   <div class="answer">
     <span class="answer__label">Definitions</span>
-    <p><code>FIRST(α)</code>: terminals that can begin a string from <code>α</code>; add
+    <p><code>FIRST(α)</code>: terminals that can begin a string from <code>α</code>. Add
       <code>ε</code> if <code>α ⇒* ε</code>. <code>FOLLOW(A)</code>: terminals that can come
-      immediately after <code>A</code>; <code>$ ∈ FOLLOW(S)</code>.
+      immediately after <code>A</code>. <code>$ ∈ FOLLOW(S)</code>.
       <strong>Nullable</strong>: <code>A ⇒* ε</code>.</p>
   </div>
 
@@ -253,7 +256,7 @@ S → if E then S S' | a ;  S' → else S | ε ;  E → b</code></pre>
 
   <p><strong>LL(1)</strong>: scan left to right, leftmost derivation, one token of lookahead.
     For each <code>A → α</code>: put it in <code>M[A, a]</code> for every
-    <code>a ∈ FIRST(α)</code>; if <code>ε ∈ FIRST(α)</code>, also for every
+    <code>a ∈ FIRST(α)</code>. If <code>ε ∈ FIRST(α)</code>, also for every
     <code>a ∈ FOLLOW(A)</code>. Two entries in one cell means the grammar is not LL(1).</p>
 
   <table class="compact">
@@ -299,8 +302,72 @@ S → if E then S S' | a ;  S' → else S | ε ;  E → b</code></pre>
   </table>
 
   <p><strong>Small example table.</strong> <code>S → a B a</code>, <code>B → b B | ε</code>:
-    <code>M[S,a] = S→aBa</code>; <code>M[B,b] = B→bB</code>;
-    <code>M[B,a] = B→ε</code>; all other cells blank.</p>
+    <code>M[S,a] = S→aBa</code>. <code>M[B,b] = B→bB</code>.
+    <code>M[B,a] = B→ε</code>. All other cells are blank.</p>
+
+  <h2>9 · Regex to NFA <span class="chip">Thompson</span></h2>
+
+  <p><strong>NFA</strong> <code>(S, Σ, q0, δ, F)</code>, with
+    <code>δ : S × Σ → 2<sup>S</sup></code>. An <strong>ε-NFA</strong> also allows moves on
+    <code>ε</code> with no input. Thompson's construction gives exactly one start state and
+    one final state.</p>
+
+  <table>
+    <thead><tr><th>Expression</th><th>Construction</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">ε</td><td><code>i --ε--&gt; f</code></td></tr>
+      <tr><td class="mono">a</td><td><code>i --a--&gt; f</code></td></tr>
+      <tr><td class="mono">r1 + r2</td><td>New <code>i</code>, new <code>f</code>. Add ε moves from <code>i</code> to both starts and from both old finals to <code>f</code>.</td></tr>
+      <tr><td class="mono">r1 r2</td><td>Start is start of <code>r1</code>. Final is final of <code>r2</code>. Add an ε move from old final of <code>r1</code> to start of <code>r2</code>.</td></tr>
+      <tr><td class="mono">r*</td><td>New <code>i</code>, new <code>f</code>. Add <code>i--ε--&gt;start</code>, <code>final--ε--&gt;start</code>, <code>final--ε--&gt;f</code>, <code>i--ε--&gt;f</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Worked:</strong> <code>(a+b)*a</code>. Build <code>a0--a--&gt;a1</code> and
+    <code>b0--b--&gt;b1</code>. Union adds <code>u0--ε--&gt;a0,b0</code> and
+    <code>a1,b1--ε--&gt;u1</code>. Star adds <code>t0--ε--&gt;u0</code>,
+    <code>u1--ε--&gt;u0</code>, <code>u1--ε--&gt;t1</code>, <code>t0--ε--&gt;t1</code>.
+    Concatenation with <code>a</code> adds <code>c0--a--&gt;c1</code> and
+    <code>t1--ε--&gt;c0</code>. Start <code>t0</code>, final <code>c1</code>.</p>
+
+  <p><strong>Short NFA for <code>(a+b)*abb</code>:</strong> state <code>0</code> loops on
+    <code>a,b</code> and also moves on <code>a</code> to <code>1</code>. Then
+    <code>1--b--&gt;2</code>, <code>2--b--&gt;3</code>. Final <code>3</code>.</p>
+
+  <p><strong>Slide designs.</strong> Third symbol from right is <code>0</code>:
+    <code>q0</code> loops on <code>0,1</code> and moves on <code>0</code> to
+    <code>q1</code>. Then two states read any symbol, then final <code>q3</code>. Contains
+    <code>1110</code>: <code>q1</code> loops on <code>0,1</code> and moves on
+    <code>1</code> to <code>q2</code>. Then <code>q2--1--&gt;q3--1--&gt;q4--0--&gt;q5</code>.
+    Final <code>q5</code> loops on <code>0,1</code>.</p>
+
+  <h2>10 · NFA to DFA <span class="chip">Subset construction</span></h2>
+
+  <ol>
+    <li><code>ε-closure(s)</code>: states reachable from <code>s</code> by ε moves only.
+      <code>ε-closure(T)</code> is the union for all <code>s</code> in <code>T</code>.
+      <code>move(T, a)</code>: states reachable by one <code>a</code> move from
+      <code>T</code>.</li>
+    <li>Put <code>ε-closure(q0)</code> in <code>Dstates</code> as unmarked.</li>
+    <li>While an unmarked <code>T</code> exists: mark <code>T</code>. For each
+      <code>a ∈ Σ</code>: compute <code>U = ε-closure(move(T, a))</code>. Add
+      <code>U</code> if new. Set <code>Dtran[T, a] = U</code>.</li>
+    <li>Start = <code>ε-closure(q0)</code>. A DFA state is final if its set contains an NFA
+      final state.</li>
+  </ol>
+
+  <pre><code>Slide 73 example: S0 = {0,1,2,4,7}
+  a: closure(move(S0,a)) = closure({3,8}) = {1,2,3,4,6,7,8} = S1 (final)
+  b: closure(move(S0,b)) = closure({5})   = {1,2,4,5,6,7}   = S2
+  S1: a -> S1, b -> S2
+  S2: a -> S1, b -> S2
+  Result: 3 states. Start S0, final S1.</code></pre>
+
+  <pre><code>Slide 75 practice: T0 = {A,B,C} (final)
+  T0: 0 -> T1 = {B,C}, 1 -> T0
+  T1: 0 -> T2 = {C},   1 -> T1
+  T2: 0 -> T2,         1 -> T2
+  All three states are final because all contain C.</code></pre>
 
   <h2>Last-minute checks</h2>
 
@@ -322,10 +389,10 @@ S → if E then S S' | a ;  S' → else S | ε ;  E → b</code></pre>
     <dt>Alphabet, Σ</dt><dd>The finite set of input symbols.</dd>
     <dt>Attribute</dt><dd>Extra value carried by a token, such as a symbol-table pointer.</dd>
     <dt>Back end</dt><dd>The synthesis half: phases 4 to 6.</dd>
-    <dt>Buffer pair</dt>
-    <dt>CFG</dt><dd>Context-free grammar <code>(V, T, P, S)</code>.</dd><dd>Two buffers of <code>N</code> bytes, read in alternation.</dd>
-    <dt>Dead state</dt>
-    <dt>Derivation</dt><dd>A sequence of production steps from the start symbol.</dd><dd>A non-final state from which no final state is reachable.</dd>
+    <dt>Buffer pair</dt><dd>Two buffers of <code>N</code> bytes, read in alternation.</dd>
+    <dt>CFG</dt><dd>Context-free grammar <code>(V, T, P, S)</code>.</dd>
+    <dt>Dead state</dt><dd>A non-final state from which no final state is reachable.</dd>
+    <dt>Derivation</dt><dd>A sequence of production steps from the start symbol.</dd>
     <dt>Distinguishing string</dt><dd>A string that separates two states.</dd>
     <dt>ε</dt><dd>The empty string.</dd>
     <dt>Final state</dt><dd>A state in <code>F</code>. Reaching it means accept.</dd>
@@ -341,6 +408,11 @@ S → if E then S S' | a ;  S' → else S | ε ;  E → b</code></pre>
     <dt>Lexeme</dt><dd>The actual characters matched, such as <code>var1</code>.</dd>
     <dt>nullable</dt><dd>True when a node can produce the empty string.</dd>
     <dt>Nullable</dt><dd>A non-terminal that can derive <code>ε</code>.</dd>
+    <dt>NFA</dt><dd>Non-deterministic finite automaton: one state and symbol pair can have a set of next states.</dd>
+    <dt>ε-closure</dt><dd>All states reachable by ε moves only.</dd>
+    <dt>move(T, a)</dt><dd>States reachable by one <code>a</code> move from a set <code>T</code>.</dd>
+    <dt>Subset construction</dt><dd>Each DFA state is a set of NFA states.</dd>
+    <dt>Thompson's construction</dt><dd>Fixed rules that build an ε-NFA from a regular expression.</dd>
     <dt>Parse tree</dt><dd>Tree whose inner nodes are non-terminals and leaves are terminals.</dd>
     <dt>Partition refinement</dt><dd>Splitting state groups until no group splits.</dd>
     <dt>Pattern</dt><dd>The rule describing a token's lexemes, usually a regex.</dd>
@@ -363,6 +435,8 @@ S → if E then S S' | a ;  S' → else S | ε ;  E → b</code></pre>
     <a href="../lessons/0006-left-recursion-and-factoring.html">06 Repairs</a>
     <a href="../lessons/0007-first-and-follow.html">07 FIRST/FOLLOW</a>
     <a href="../lessons/0008-ll1-parsing.html">08 LL(1)</a>
+    <a href="../lessons/0009-re-to-nfa.html">09 Regex to NFA</a>
+    <a href="../lessons/0010-nfa-to-dfa.html">10 NFA to DFA</a>
   </div>
 
 </main>

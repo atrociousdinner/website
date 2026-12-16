@@ -176,10 +176,10 @@ F → ( E ) | id</code></pre>
   <p>A table-driven parser holds four things:</p>
 
   <ul>
-    <li>an <strong>input buffer</strong> holding the tokens and <code>$</code>;</li>
+    <li>an <strong>input buffer</strong> holding the tokens and <code>$</code>.</li>
     <li>a <strong>stack</strong> holding grammar symbols, with <code>$</code> at the
-      bottom;</li>
-    <li>the <strong>table</strong> <code>M</code>;</li>
+      bottom.</li>
+    <li>the <strong>table</strong> <code>M</code>.</li>
     <li>an <strong>output</strong> stream of the productions used.</li>
   </ul>
 
@@ -293,6 +293,124 @@ B → b B | ε</code></pre>
       it.</p>
   </div>
 
+  <h2>More questions from the slides</h2>
+
+  <details class="plain">
+    <summary><strong>What are the two causes of an error in predictive parsing, and what
+      should the parser do after an error? (slides 86–87)</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>The two causes are:</p>
+      <ul>
+        <li>The terminal symbol on top of the stack does not match the current input
+          symbol.</li>
+        <li>The top of the stack is a non-terminal <code>A</code>, the current input symbol
+          is <code>a</code>, and the table entry <code>M[A, a]</code> is empty.</li>
+      </ul>
+      <p>After an error, the parser should do three things. It should report the error as
+        soon as possible, because a late report can lose the true location. It should give a
+        clear and complete message. It should then choose a reasonable place to continue.
+        The parser should try to parse as much of the code as possible, so one run finds
+        as many real errors as it can.</p>
+      <p>This matches panic mode. Skip input tokens until one is in
+        <code>FOLLOW(A)</code>, then continue the parse.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Build the predictive parsing table for the slide 63–64 grammar after
+      removing left recursion. Is the grammar LL(1)?</strong>
+      <pre><code>S  → A B
+A  → C a | ε
+B  → c B'
+B' → a A C B' | ε
+C  → b | ε</code></pre>
+    </summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Lesson 07 computed the sets for this grammar:</p>
+      <table class="compact">
+        <thead><tr><th>Non-terminal</th><th>FIRST</th><th>FOLLOW</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">S</td><td class="mono">{ a, b, c }</td><td class="mono">{ $ }</td></tr>
+          <tr><td class="mono">A</td><td class="mono">{ a, b, ε }</td><td class="mono">{ a, b, c, $ }</td></tr>
+          <tr><td class="mono">B</td><td class="mono">{ c }</td><td class="mono">{ $ }</td></tr>
+          <tr><td class="mono">B'</td><td class="mono">{ a, ε }</td><td class="mono">{ $ }</td></tr>
+          <tr><td class="mono">C</td><td class="mono">{ b, ε }</td><td class="mono">{ a, $ }</td></tr>
+        </tbody>
+      </table>
+      <p>Now place each production. Use FIRST of its body. If the body is nullable, also use
+        FOLLOW of the left side.</p>
+      <ul>
+        <li><code>S → A B</code>: <code>FIRST(AB) = {a, b, c}</code>. Put it under
+          <code>a</code>, <code>b</code> and <code>c</code>.</li>
+        <li><code>A → C a</code>: <code>FIRST(Ca) = {a, b}</code>. Put it under
+          <code>a</code> and <code>b</code>.</li>
+        <li><code>A → ε</code>: put it under <code>FOLLOW(A) = {a, b, c, $}</code>.</li>
+        <li><code>B → c B'</code>: put it under <code>c</code>.</li>
+        <li><code>B' → a A C B'</code>: put it under <code>a</code>.</li>
+        <li><code>B' → ε</code>: put it under <code>FOLLOW(B') = {$}</code>.</li>
+        <li><code>C → b</code>: put it under <code>b</code>.</li>
+        <li><code>C → ε</code>: put it under <code>FOLLOW(C) = {a, $}</code>.</li>
+      </ul>
+      <table class="compact">
+        <thead>
+          <tr><th></th><th class="num">a</th><th class="num">b</th><th class="num">c</th><th class="num">$</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="mono">S</td>
+            <td class="num mono">S→AB</td><td class="num mono">S→AB</td><td class="num mono">S→AB</td><td></td>
+          </tr>
+          <tr>
+            <td class="mono">A</td>
+            <td class="num mono">A→Ca<br>A→ε</td><td class="num mono">A→Ca<br>A→ε</td><td class="num mono">A→ε</td><td class="num mono">A→ε</td>
+          </tr>
+          <tr>
+            <td class="mono">B</td>
+            <td></td><td></td><td class="num mono">B→cB'</td><td></td>
+          </tr>
+          <tr>
+            <td class="mono">B'</td>
+            <td class="num mono">B'→aACB'</td><td></td><td></td><td class="num mono">B'→ε</td>
+          </tr>
+          <tr>
+            <td class="mono">C</td>
+            <td class="num mono">C→ε</td><td class="num mono">C→b</td><td></td><td class="num mono">C→ε</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>The cells <code>M[A, a]</code> and <code>M[A, b]</code> each hold two productions:
+        <code>A → C a</code> and <code>A → ε</code>. So the grammar is <strong>not
+        LL(1)</strong>. This is the third condition on slide 84 in action. <code>A → ε</code>
+        is allowed when the next token is <code>a</code> or <code>b</code>, because both are
+        in <code>FOLLOW(A)</code>. But the other choice <code>A → C a</code> can also begin
+        with <code>a</code>, because <code>C</code> can become empty and then the
+        <code>a</code> is read. It can also begin with <code>b</code>, because
+        <code>C → b</code>. One lookahead token cannot choose between the two productions.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>State the three conditions on a rule <code>A → α | β</code> in an LL(1)
+      grammar (slide 84).</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>An LL(1) grammar has no ambiguity and no recursion. For any two distinct alternatives
+        <code>A → α | β</code>, the sets must satisfy:</p>
+      <ol>
+        <li><code>FIRST(α)</code> and <code>FIRST(β)</code> do not share a terminal. If a
+          terminal can begin both, the parser cannot choose on that lookahead.</li>
+        <li>At most one of <code>α</code> and <code>β</code> can derive <code>ε</code>.</li>
+        <li>If <code>β ⇒* ε</code>, then <code>α</code> does not derive any string that
+          begins with a terminal in <code>FOLLOW(A)</code>. Likewise, if
+          <code>α ⇒* ε</code>, then <code>β</code> does not derive any string that begins
+          with a terminal in <code>FOLLOW(A)</code>.</li>
+      </ol>
+      <p>If all pairs of productions meet these conditions, the table has no conflict.</p>
+    </div>
+  </details>
+
   <h2>Practice</h2>
 
   <div class="quiz" data-answer="1" data-why="Yes. The 1 in LL(1) is the number of input tokens the parser may look at before choosing a production. Here that is one.">
@@ -345,14 +463,14 @@ B → b B | ε</code></pre>
       open this.</p>
     <div class="answer">
       <span class="answer__label">Model answer</span>
-      <p>FIRST: <code>E, T, F = {(, id}</code>; <code>E' = {+, ε}</code>;
-        <code>T' = {*, ε}</code>. FOLLOW: <code>E, E' = {$, )}</code>;
-        <code>T, T' = {+, $, )}</code>; <code>F = {*, +, $, )}</code>.</p>
-      <p>The table has <code>E→TE'</code> at <code>id</code> and <code>(</code>;
-        <code>E'→+TE'</code> at <code>+</code>; <code>E'→ε</code> at <code>)</code> and
-        <code>$</code>; <code>T→FT'</code> at <code>id</code> and <code>(</code>;
-        <code>T'→*FT'</code> at <code>*</code>; <code>T'→ε</code> at <code>+</code>,
-        <code>)</code> and <code>$</code>; <code>F→id</code> at <code>id</code>; and
+      <p>FIRST: <code>E, T, F = {(, id}</code>. <code>E' = {+, ε}</code>.
+        <code>T' = {*, ε}</code>. FOLLOW: <code>E, E' = {$, )}</code>.
+        <code>T, T' = {+, $, )}</code>. <code>F = {*, +, $, )}</code>.</p>
+      <p>The table has <code>E→TE'</code> at <code>id</code> and <code>(</code>.
+        <code>E'→+TE'</code> at <code>+</code>. <code>E'→ε</code> at <code>)</code> and
+        <code>$</code>. <code>T→FT'</code> at <code>id</code> and <code>(</code>.
+        <code>T'→*FT'</code> at <code>*</code>. <code>T'→ε</code> at <code>+</code>,
+        <code>)</code> and <code>$</code>. <code>F→id</code> at <code>id</code>. Also,
         <code>F→(E)</code> at <code>(</code>.</p>
       <p>Run on <code>id + id</code>: <code>$E</code> → <code>$E'T</code> →
         <code>$E'T'F</code> → <code>$E'T'id</code> → match → <code>$E'T'</code> →
@@ -374,8 +492,8 @@ B → b B | ε</code></pre>
 
   <div class="nav">
     <a href="0007-first-and-follow.html">← Previous: FIRST and FOLLOW</a>
-    <a href="../reference/cheatsheet.html">Cheat sheet →</a>
-    <a href="../index.html">All lessons</a>
+    <a href="0009-re-to-nfa.html">Next: regex to NFA →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
   </div>
 
   <p class="footer-note">If your table differs from mine by one cell, the cause is almost

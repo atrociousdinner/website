@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 09 — Regular expressions to NFAs</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 09 · Lexical Analysis · extra slides · about 15 minutes</p>
+    <h1>Regular expressions to NFAs</h1>
+    <p class="standfirst">A regular expression describes a token. A finite automaton
+      recognises it. Thompson's construction is the fixed set of rules that turns one into
+      the other. You draw a small machine for each symbol, then join the pieces.</p>
+  </header>
+
+  <h2>What an NFA is</h2>
+
+  <p>A deterministic finite automaton (DFA) has exactly one next state for each state and
+    input symbol. A non-deterministic finite automaton (NFA) can have several next states
+    for the same pair. It can also have no next state for that pair.</p>
+
+  <div class="answer">
+    <span class="answer__label">Definition — NFA (slide 55)</span>
+    <p>An NFA is a five-tuple <code>(S, Σ, q0, δ, F)</code>, where:</p>
+    <ul>
+      <li><code>S</code> is a finite set of states.</li>
+      <li><code>Σ</code> is the finite input alphabet.</li>
+      <li><code>q0 ∈ S</code> is the start state.</li>
+      <li><code>δ : S × Σ → 2<sup>S</sup></code> is the transition function. The result is a
+        set of states, not one state.</li>
+      <li><code>F ⊆ S</code> is the set of final states.</li>
+    </ul>
+  </div>
+
+  <p>A DFA is fast to run but can take much space. An NFA is slower to run because it must
+    track a set of possible states. It is much smaller and easier to build from a regular
+    expression.</p>
+
+  <p>An <strong>ε-NFA</strong> also allows moves that consume no input. For these machines
+    the transition function also reads <code>ε</code>, so the domain becomes
+    <code>S × (Σ ∪ {ε})</code>. Thompson's construction always produces an ε-NFA.</p>
+
+  <h2>Thompson's construction</h2>
+
+  <p>The method starts from the smallest expressions and builds upward. Every NFA it makes
+    has exactly <strong>one start state</strong> and exactly <strong>one final state</strong>.
+    That promise makes the join rules simple.</p>
+
+  <h3>The two base cases</h3>
+
+  <table class="compact">
+    <thead><tr><th>Expression</th><th>Machine</th></tr></thead>
+    <tbody>
+      <tr>
+        <td class="mono">ε</td>
+        <td>One start state <code>i</code> with an <code>ε</code> move to one final state
+          <code>f</code>.</td>
+      </tr>
+      <tr>
+        <td class="mono">a</td>
+        <td>One start state <code>i</code> with an <code>a</code> move to one final state
+          <code>f</code>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>The three join rules</h3>
+
+  <p>Assume <code>N(r1)</code> and <code>N(r2)</code> already exist. Each has one start state
+    and one final state.</p>
+
+  <table class="compact wide">
+    <thead>
+      <tr><th>Expression</th><th>What to add</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="mono">r1 + r2</td>
+        <td>Add a new start state <code>i</code> and a new final state <code>f</code>. Add
+          <code>i --ε--&gt; start of N(r1)</code>, <code>i --ε--&gt; start of N(r2)</code>,
+          <code>final of N(r1) --ε--&gt; f</code>, and
+          <code>final of N(r2) --ε--&gt; f</code>. The old final states are no longer final.</td>
+      </tr>
+      <tr>
+        <td class="mono">r1 r2</td>
+        <td>The start state of <code>N(r1)</code> becomes the start of the whole machine. The
+          final state of <code>N(r2)</code> becomes the final of the whole machine. Add
+          <code>final of N(r1) --ε--&gt; start of N(r2)</code>. The old final state of
+          <code>N(r1)</code> stops being final.</td>
+      </tr>
+      <tr>
+        <td class="mono">r*</td>
+        <td>Add a new start state <code>i</code> and a new final state <code>f</code>. Add
+          <code>i --ε--&gt; start of N(r)</code>, <code>final of N(r) --ε--&gt; start of
+          N(r)</code>, <code>final of N(r) --ε--&gt; f</code>, and
+          <code>i --ε--&gt; f</code>. The loop allows repeat. The direct
+          <code>i --ε--&gt; f</code> move allows zero copies. The old final state is no
+          longer final.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Why the rules are safe</span>
+    <p>Each rule joins whole machines at their start and final states only. It never changes
+      the inside of a sub-machine. So a correct machine for each small piece gives a correct
+      machine for the whole expression.</p>
+  </div>
+
+  <h2>Worked example: <code>(a+b)*a</code> (slide 68)</h2>
+
+  <p>Build the pieces one line at a time. State names here are for this lesson. Any clear
+    numbering is correct.</p>
+
+  <ol>
+    <li><strong><code>a</code></strong>: states <code>a0</code> and <code>a1</code> with
+      <code>a0 --a--&gt; a1</code>. <code>a1</code> is final.</li>
+    <li><strong><code>b</code></strong>: states <code>b0</code> and <code>b1</code> with
+      <code>b0 --b--&gt; b1</code>. <code>b1</code> is final.</li>
+    <li><strong><code>a+b</code></strong>: new start <code>u0</code>, new final
+      <code>u1</code>. Add four <code>ε</code> moves:
+      <code>u0 → a0</code>, <code>u0 → b0</code>, <code>a1 → u1</code>,
+      <code>b1 → u1</code>.</li>
+    <li><strong><code>(a+b)*</code></strong>: new start <code>t0</code>, new final
+      <code>t1</code>. Add <code>t0 → u0</code>, <code>u1 → u0</code> (repeat),
+      <code>u1 → t1</code> (exit), and <code>t0 → t1</code> (empty).</li>
+    <li><strong><code>(a+b)*a</code></strong>: add <code>c0 --a--&gt; c1</code> and
+      <code>t1 --ε--&gt; c0</code>. Start is <code>t0</code>. Final is
+      <code>c1</code>.</li>
+  </ol>
+
+  <table class="compact wide">
+    <caption>The finished ε-NFA for <code>(a+b)*a</code>. Start <code>t0</code>, final
+      <code>c1</code>.</caption>
+    <thead>
+      <tr><th>State</th><th>On <code>a</code></th><th>On <code>b</code></th><th>On <code>ε</code></th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="mono">a0</td><td class="num">a1</td><td class="num">—</td><td class="num">—</td></tr>
+      <tr><td class="mono">a1</td><td class="num">—</td><td class="num">—</td><td class="num">u1</td></tr>
+      <tr><td class="mono">b0</td><td class="num">—</td><td class="num">b1</td><td class="num">—</td></tr>
+      <tr><td class="mono">b1</td><td class="num">—</td><td class="num">—</td><td class="num">u1</td></tr>
+      <tr><td class="mono">u0</td><td class="num">—</td><td class="num">—</td><td class="mono">a0, b0</td></tr>
+      <tr><td class="mono">u1</td><td class="num">—</td><td class="num">—</td><td class="mono">u0, t1</td></tr>
+      <tr><td class="mono">→ t0</td><td class="num">—</td><td class="num">—</td><td class="mono">u0, t1</td></tr>
+      <tr><td class="mono">t1</td><td class="num">—</td><td class="num">—</td><td class="num">c0</td></tr>
+      <tr><td class="mono">c0</td><td class="num">c1</td><td class="num">—</td><td class="num">—</td></tr>
+      <tr><td class="mono">* c1</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+    </tbody>
+  </table>
+
+  <p>Read the table as a set of possible routes. From <code>t0</code>, two
+    <code>ε</code> moves reach <code>t1</code> and then <code>c0</code>. One <code>a</code>
+    move then reaches the final state <code>c1</code>, so the machine accepts the string
+    <code>a</code>. The route through <code>u0</code> and <code>a0</code> reads the earlier
+    symbols of a longer string. The <code>t0</code> to <code>t1</code> move lets the star
+    part become empty. The loop <code>u1</code> to <code>u0</code> lets the star part
+    repeat.</p>
+
+  <h2>A small NFA for <code>(a+b)*abb</code></h2>
+
+  <p>Some regular expressions allow a shorter direct NFA. For
+    <code>(a+b)*abb</code>, the machine guesses where the final <code>abb</code> begins.</p>
+
+  <table class="compact">
+    <caption>Start <code>0</code>, final <code>3</code>. The move from <code>0</code> on
+      <code>a</code> has two choices. That is the non-determinism.</caption>
+    <thead>
+      <tr><th>State</th><th>On <code>a</code></th><th>On <code>b</code></th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="mono">→ 0</td><td class="mono">0, 1</td><td class="num">0</td></tr>
+      <tr><td class="mono">1</td><td class="num">—</td><td class="num">2</td></tr>
+      <tr><td class="mono">2</td><td class="num">—</td><td class="num">3</td></tr>
+      <tr><td class="mono">* 3</td><td class="num">—</td><td class="num">—</td></tr>
+    </tbody>
+  </table>
+
+  <p>In state <code>0</code>, the machine reads the arbitrary prefix. On an
+    <code>a</code>, it can also move to state <code>1</code> and start to check the suffix.
+    If that guess fails, the route through state <code>0</code> still continues.</p>
+
+  <h2>More questions from the slides</h2>
+
+  <details class="plain">
+    <summary><strong>Design an NFA over <code>Σ = {0, 1}</code> for all strings where the
+      third symbol from the right end is <code>0</code> (slides 57–58).</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Use four states. State <code>q0</code> reads the unknown prefix. The move
+        <code>q0</code> to <code>q1</code> marks the chosen <code>0</code>. Then
+        <code>q1</code> to <code>q2</code> and <code>q2</code> to <code>q3</code> read the two
+        symbols to the right of that <code>0</code>. <code>q3</code> is final.</p>
+      <table class="compact">
+        <thead><tr><th>State</th><th>On <code>0</code></th><th>On <code>1</code></th></tr></thead>
+        <tbody>
+          <tr><td class="mono">→ q0</td><td class="mono">q0, q1</td><td class="num">q0</td></tr>
+          <tr><td class="mono">q1</td><td class="num">q2</td><td class="num">q2</td></tr>
+          <tr><td class="mono">q2</td><td class="num">q3</td><td class="num">q3</td></tr>
+          <tr><td class="mono">* q3</td><td class="num">—</td><td class="num">—</td></tr>
+        </tbody>
+      </table>
+      <p>The self-loop on <code>q0</code> skips any prefix. On a <code>0</code>, the
+        machine may start the three-symbol count. Exactly two more symbols must follow, so
+        the marked <code>0</code> is the third symbol from the right.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Design an NFA over <code>Σ = {0, 1}</code> for all strings that contain
+      the substring <code>1110</code> (slides 57–58).</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Use five states, <code>q1</code> to <code>q5</code>. State <code>q1</code> reads the
+        prefix and also starts the match on a <code>1</code>. States <code>q2</code>,
+        <code>q3</code>, <code>q4</code> read the next three symbols. State
+        <code>q5</code> is final and keeps reading any suffix.</p>
+      <table class="compact">
+        <thead><tr><th>State</th><th>On <code>0</code></th><th>On <code>1</code></th></tr></thead>
+        <tbody>
+          <tr><td class="mono">→ q1</td><td class="num">q1</td><td class="mono">q1, q2</td></tr>
+          <tr><td class="mono">q2</td><td class="num">—</td><td class="num">q3</td></tr>
+          <tr><td class="mono">q3</td><td class="num">—</td><td class="num">q4</td></tr>
+          <tr><td class="mono">q4</td><td class="num">q5</td><td class="num">—</td></tr>
+          <tr><td class="mono">* q5</td><td class="num">q5</td><td class="num">q5</td></tr>
+        </tbody>
+      </table>
+      <p>The two moves from <code>q1</code> on <code>1</code> are the guess. The machine either
+        keeps reading the prefix or starts to match <code>1110</code>. A wrong guess fails
+        because the next symbol has no move. The final state loops on both symbols because
+        any suffix may follow the substring.</p>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <div class="quiz" data-answer="3" data-why="Yes. Thompson's construction always produces one start state and one final state, for every sub-expression and for the whole expression.">
+    <p class="quiz__q">What special shape does every NFA from Thompson's construction have?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Two start states and one final state</button>
+      <button class="quiz__opt">One start state and two final states</button>
+      <button class="quiz__opt">No final state until the last step</button>
+      <button class="quiz__opt">One start state and one final state</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. The new start state of a union has an ε move to the start of each sub-machine.">
+    <p class="quiz__q">For <code>r1 + r2</code>, how does the new start state reach the two
+      sub-machines?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">An ε move to each start state</button>
+      <button class="quiz__opt">One move on every input symbol</button>
+      <button class="quiz__opt">A direct move to each final state</button>
+      <button class="quiz__opt">No new moves are needed</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="1" data-why="Yes. The star rule adds a loop from the final state of r back to its start state, and also permits the empty string.">
+    <p class="quiz__q">Which rule adds a loop from the final state of a sub-machine back to
+      its start state?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Union</button>
+      <button class="quiz__opt">Star</button>
+      <button class="quiz__opt">Concatenation</button>
+      <button class="quiz__opt">Symbol</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="2" data-why="Yes. For r1 r2, the start state is the start state of r1 and the final state is the final state of r2. An ε move joins the end of r1 to the start of r2.">
+    <p class="quiz__q">For <code>r1 r2</code>, which states are the start and final states of
+      the joined machine?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">The new start and new final</button>
+      <button class="quiz__opt">The final of r1 and the start of r2</button>
+      <button class="quiz__opt">The start of r1 and the final of r2</button>
+      <button class="quiz__opt">The start of r2 and the final of r1</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <details>
+    <summary>Recall from memory: the Thompson rules</summary>
+    <p>Close the page. Write the machine for <code>ε</code> and for a symbol. Then write the
+      join rule for union, concatenation and star in one line each. Check the new start and
+      final states in every rule.</p>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <ul>
+        <li><code>ε</code>: <code>i --ε--&gt; f</code>.</li>
+        <li><code>a</code>: <code>i --a--&gt; f</code>.</li>
+        <li><code>r1+r2</code>: new <code>i</code>, new <code>f</code>. Add
+          <code>i --ε--&gt; r1.start</code>, <code>i --ε--&gt; r2.start</code>,
+          <code>r1.final --ε--&gt; f</code>, <code>r2.final --ε--&gt; f</code>.</li>
+        <li><code>r1r2</code>: start is <code>r1.start</code>, final is
+          <code>r2.final</code>. Add <code>r1.final --ε--&gt; r2.start</code>.</li>
+        <li><code>r*</code>: new <code>i</code>, new <code>f</code>. Add
+          <code>i --ε--&gt; r.start</code>, <code>r.final --ε--&gt; r.start</code>,
+          <code>r.final --ε--&gt; f</code>, <code>i --ε--&gt; f</code>.</li>
+      </ul>
+    </div>
+  </details>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Read this next</span>
+    <p>Primary source: your Lexical Analysis deck, slides 55 to 68. The dragon book gives
+      the same rules in section 3.7.4. Lesson 10 takes this NFA and converts it to a DFA.</p>
+  </div>
+
+  <div class="nav">
+    <a href="0008-ll1-parsing.html">← Previous: the LL(1) table</a>
+    <a href="0010-nfa-to-dfa.html">Next: NFA to DFA →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">If a state table here differs from your drawing, ask me to check
+    both. Any numbering works when every join follows the three rules.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

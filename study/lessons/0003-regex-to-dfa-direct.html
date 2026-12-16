@@ -61,8 +61,9 @@
   <h2>What “direct” means</h2>
 
   <p>You have met the long route already: regex → NFA by Thompson's construction, then
-    NFA → DFA by subset construction. Two conversions, two chances to make a mistake, and the
-    result can still contain states that do nothing.</p>
+    NFA → DFA by subset construction. Lessons 09 and 10 cover that route in detail. Two
+    conversions, two chances to make a mistake, and the result can still contain states that
+    do nothing.</p>
 
   <p>The direct method skips the NFA. It reads the regular expression's structure, numbers
     every symbol in it, and builds the DFA table straight from those numbers. The result is
@@ -552,6 +553,137 @@
     <p><strong>Stopping early.</strong> Keep going until every new set is one you already have.
       An eight-state table is a normal size for a six-mark question.</p>
   </div>
+
+  <h2>More questions from the slides</h2>
+
+  <details class="plain">
+    <summary><strong>Write regular expressions for these four languages (slides 37–38).</strong>
+      <ol>
+        <li>Every pair of adjacent zeros appears before any pair of adjacent ones.</li>
+        <li>Binary strings with at most two <code>1</code>s.</li>
+        <li>Binary strings that end with <code>00</code>.</li>
+        <li>All strings of alternating <code>1</code>s and <code>0</code>s.</li>
+      </ol>
+    </summary>
+    <div class="answer">
+      <span class="answer__label">Solutions from the slides</span>
+      <ul>
+        <li><code>(01)*(0011)(01)*</code>. This is the deck's answer. It builds a string
+          from alternating <code>01</code> blocks around one <code>0011</code> block.</li>
+        <li><code>0*10*10* + 0*10* + 0*</code>. The three cases contain two, one or zero
+          <code>1</code>s. Each <code>1</code> has <code>0*</code> blocks around it.</li>
+        <li><code>(1+0)*00</code>. Any binary prefix may come before the final
+          <code>00</code>.</li>
+        <li><code>(01)* + (10)*</code>. This is the deck's answer. It pairs the symbols, so
+          it gives the empty string and even-length alternating strings. Some definitions
+          also include single symbols and odd lengths. For the exam, use the slide answer.</li>
+      </ul>
+      <p>For the exam, write the answer in the form that your instructor uses in class. The
+        slide answers are a safe guide.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Write the regular expression and draw the DFA for strings over
+      <code>Σ = {0, 1}</code> that contain exactly two <code>0</code>s (slides 52–53).</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>The expression is <code>1*01*01*</code>. Each <code>0</code> is separated by any
+        number of <code>1</code>s. The DFA needs three live states and one dead state for a
+        third <code>0</code>.</p>
+      <table class="compact">
+        <caption>Start <code>q0</code>, final <code>q2</code>. <code>D</code> is the dead
+          state.</caption>
+        <thead><tr><th>State</th><th class="num">0</th><th class="num">1</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">→ q0</td><td class="num">q1</td><td class="num">q0</td></tr>
+          <tr><td class="mono">q1</td><td class="num">q2</td><td class="num">q1</td></tr>
+          <tr><td class="mono">* q2</td><td class="num">D</td><td class="num">q2</td></tr>
+          <tr><td class="mono">D</td><td class="num">D</td><td class="num">D</td></tr>
+        </tbody>
+      </table>
+      <p>Read it in words. <code>q0</code> means “no zero yet”. <code>q1</code> means “one
+        zero”. <code>q2</code> means “two zeros”. A third zero sends the machine to
+        <code>D</code>, where it stays and rejects.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Write the regular expression and draw the DFA for strings over
+      <code>Σ = {0, 1}</code> that start and end with different characters
+      (slides 52, 54).</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>The expression is <code>(0(0+1)*1) + (1(1+0)*0)</code>. One branch starts with
+        <code>0</code> and ends with <code>1</code>. The other starts with <code>1</code> and
+        ends with <code>0</code>.</p>
+      <table class="compact">
+        <caption>Start <code>q0</code>, final states <code>q2</code> and
+          <code>q4</code>.</caption>
+        <thead><tr><th>State</th><th class="num">0</th><th class="num">1</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">→ q0</td><td class="num">q1</td><td class="num">q3</td></tr>
+          <tr><td class="mono">q1</td><td class="num">q1</td><td class="num">q2</td></tr>
+          <tr><td class="mono">* q2</td><td class="num">q1</td><td class="num">q2</td></tr>
+          <tr><td class="mono">q3</td><td class="num">q4</td><td class="num">q3</td></tr>
+          <tr><td class="mono">* q4</td><td class="num">q4</td><td class="num">q3</td></tr>
+        </tbody>
+      </table>
+      <p>The top branch remembers that the first symbol was <code>0</code>. State
+        <code>q2</code> marks a last symbol of <code>1</code>. The bottom branch remembers
+        that the first symbol was <code>1</code>. State <code>q4</code> marks a last symbol
+        of <code>0</code>.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Work the slide 86–87 followpos example for <code>(a|b)*a#</code>.
+      Write union as <code>+</code> in your work.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>The slides write the augmented expression as <code>(a|b)*a#</code>. In our notation
+        it is <code>(a+b)*a#</code>. Number the leaves:</p>
+      <pre><code>(a1 + b2)* a3 #4</code></pre>
+      <p>The first two leaves sit under the star. The concatenation with <code>a3</code>
+        follows the star. The final concatenation puts <code>#4</code> at the end.</p>
+      <ul>
+        <li>At the star node, <code>lastpos = firstpos = {1, 2}</code>. Add
+          <code>{1, 2}</code> to <code>followpos(1)</code> and <code>followpos(2)</code>.</li>
+        <li>At the concatenation with <code>a3</code>, <code>lastpos</code> of the star is
+          <code>{1, 2}</code>, and <code>firstpos(a3) = {3}</code>. Add <code>{3}</code> to
+          <code>followpos(1)</code> and <code>followpos(2)</code>.</li>
+        <li>At the concatenation with <code>#4</code>, the left part ends at position
+          <code>3</code>, and <code>firstpos(#4) = {4}</code>. Add <code>{4}</code> to
+          <code>followpos(3)</code>.</li>
+      </ul>
+      <pre><code>followpos(1) = {1, 2, 3}
+followpos(2) = {1, 2, 3}
+followpos(3) = {4}
+followpos(4) = { }</code></pre>
+      <p><strong>DFA.</strong> The start state is <code>firstpos(root) = {1, 2, 3}</code>.
+        Call it <code>S0</code>.</p>
+      <ul>
+        <li>From <code>S0</code> on <code>a</code>, take positions <code>1</code> and
+          <code>3</code>: <code>{1,2,3} ∪ {4} = {1,2,3,4}</code>. This state contains
+          <code>#4</code>, so it is final. Call it <code>S1</code>.</li>
+        <li>From <code>S0</code> on <code>b</code>, take position <code>2</code>:
+          <code>{1,2,3} = S0</code>.</li>
+        <li>From <code>S1</code> on <code>a</code>, take positions <code>1</code> and
+          <code>3</code>: <code>{1,2,3,4} = S1</code>.</li>
+        <li>From <code>S1</code> on <code>b</code>, take position <code>2</code>:
+          <code>{1,2,3} = S0</code>.</li>
+      </ul>
+      <table class="compact">
+        <thead><tr><th>State</th><th>Positions</th><th class="num">a</th><th class="num">b</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">→ S0</td><td class="mono">{1,2,3}</td><td class="num">S1</td><td class="num">S0</td></tr>
+          <tr><td class="mono">* S1</td><td class="mono">{1,2,3,4}</td><td class="num">S1</td><td class="num">S0</td></tr>
+        </tbody>
+      </table>
+      <p>The DFA accepts strings that end in <code>a</code>. The slides give the same four
+        followpos sets on slides 86–87.</p>
+    </div>
+  </details>
 
   <h2>Practice</h2>
 

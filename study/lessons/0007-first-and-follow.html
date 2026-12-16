@@ -54,7 +54,7 @@
       the non-ε members of each <code>FIRST(Xi)</code>. <em>Stop</em> at the first
       <code>Xi</code> that cannot derive <code>ε</code>. If every <code>Xi</code> can derive
       <code>ε</code>, add <code>ε</code> to <code>FIRST(A)</code>.</li>
-    <li><strong>Repeat</strong> until nothing changes. Sets grow; they never shrink.</li>
+    <li><strong>Repeat</strong> until nothing changes. Sets grow. They never shrink.</li>
   </ol>
 
   <div class="callout callout--trap">
@@ -118,7 +118,7 @@ F  → ( E ) | id</code></pre>
     <tbody>
       <tr>
         <td class="mono">E</td>
-        <td><code>$</code> at the start; <code>)</code> from <code>F → ( E )</code></td>
+        <td><code>$</code> at the start. <code>)</code> from <code>F → ( E )</code></td>
         <td class="mono">{ $ , ) }</td>
       </tr>
       <tr>
@@ -129,7 +129,7 @@ F  → ( E ) | id</code></pre>
       </tr>
       <tr>
         <td class="mono">T</td>
-        <td><code>E → T E'</code>: <code>+</code> from <code>FIRST(E')</code>; and since
+        <td><code>E → T E'</code>: <code>+</code> from <code>FIRST(E')</code>. Since
           <code>E'</code> is nullable, <code>FOLLOW(E)</code> also arrives</td>
         <td class="mono">{ + , $ , ) }</td>
       </tr>
@@ -186,6 +186,99 @@ B → b B | ε</code></pre>
       another. Run the rules again until nothing changes.</p>
   </div>
 
+  <h2>More questions from the slides</h2>
+
+  <details class="plain">
+    <summary><strong>Fix the left-recursive production in the slide 63 grammar. Then find
+      the nullable set (slide 64) and compute FIRST and FOLLOW.</strong>
+      <pre><code>S → A B
+A → C a | ε
+B → B a A C | c
+C → b | ε</code></pre>
+    </summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p><strong>Remove left recursion on <code>B</code>.</strong> The production
+        <code>B → B a A C | c</code> has the form <code>B → B α | β</code> with
+        <code>α = a A C</code> and <code>β = c</code>. The rule gives
+        <code>B → c B'</code> and <code>B' → a A C B' | ε</code>.</p>
+      <pre><code>S  → A B
+A  → C a | ε
+B  → c B'
+B' → a A C B' | ε
+C  → b | ε</code></pre>
+      <p><strong>Nullable set.</strong> A non-terminal is nullable when it derives
+        <code>ε</code>. <code>A</code> has the production <code>A → ε</code>.
+        <code>B'</code> has <code>B' → ε</code>. <code>C</code> has
+        <code>C → ε</code>. Check the others. <code>B → c B'</code> starts with the terminal
+        <code>c</code>, so <code>B</code> is not nullable. <code>S → A B</code> needs both
+        <code>A</code> and <code>B</code> to be nullable, and <code>B</code> is not. So:</p>
+      <pre><code>nullable(G) = {A, B', C}</code></pre>
+      <p><strong>FIRST sets.</strong> Start with <code>C</code>. The two productions give
+        <code>{b, ε}</code>. For <code>A → C a</code>, <code>C</code> gives <code>b</code>
+        and <code>ε</code>. Because <code>C</code> is nullable, the following <code>a</code>
+        also enters <code>FIRST(A)</code>. Add <code>ε</code> from <code>A → ε</code>.
+        For <code>B</code>, the body starts with <code>c</code>. For <code>B'</code>, the
+        body starts with <code>a</code>, and the other production adds <code>ε</code>.
+        For <code>S → A B</code>, take <code>FIRST(A)</code> without <code>ε</code>, then
+        add <code>FIRST(B)</code> because <code>A</code> is nullable.</p>
+      <table class="compact">
+        <thead><tr><th>Non-terminal</th><th>FIRST</th><th>FOLLOW</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">S</td><td class="mono">{ a, b, c }</td><td class="mono">{ $ }</td></tr>
+          <tr><td class="mono">A</td><td class="mono">{ a, b, ε }</td><td class="mono">{ a, b, c, $ }</td></tr>
+          <tr><td class="mono">B</td><td class="mono">{ c }</td><td class="mono">{ $ }</td></tr>
+          <tr><td class="mono">B'</td><td class="mono">{ a, ε }</td><td class="mono">{ $ }</td></tr>
+          <tr><td class="mono">C</td><td class="mono">{ b, ε }</td><td class="mono">{ a, $ }</td></tr>
+        </tbody>
+      </table>
+      <p><strong>FOLLOW sets.</strong> Put <code>$</code> in <code>FOLLOW(S)</code>.
+        In <code>S → A B</code>, <code>B</code> is at the end, so <code>B</code> receives
+        <code>FOLLOW(S) = {$}</code>. <code>A</code> is followed by <code>B</code>, so
+        <code>FIRST(B) = {c}</code> enters <code>FOLLOW(A)</code>. In
+        <code>B' → a A C B'</code>, <code>A</code> is followed by <code>C</code> and then
+        <code>B'</code>. <code>FIRST(C)</code> gives <code>b</code>. Since <code>C</code> is
+        nullable, <code>FIRST(B')</code> gives <code>a</code>. Since <code>B'</code> is also
+        nullable, <code>FOLLOW(B') = {$}</code> enters <code>FOLLOW(A)</code>. Thus
+        <code>FOLLOW(A) = {a, b, c, $}</code>.</p>
+      <p>For <code>C</code>, <code>A → C a</code> puts <code>a</code> after <code>C</code>.
+        The production <code>B' → a A C B'</code> puts <code>B'</code> after <code>C</code>,
+        so <code>FIRST(B')</code> gives <code>a</code> and the nullable <code>B'</code>
+        gives <code>FOLLOW(B') = {$}</code>. So <code>FOLLOW(C) = {a, $}</code>.
+        <code>B'</code> is last in <code>B → c B'</code>, so its FOLLOW equals
+        <code>FOLLOW(B) = {$}</code>.</p>
+      <p>This grammar is a good check of nullable use. Every nullable non-terminal adds a
+        FOLLOW term to the symbol before it.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Use the slide 62 grammar <code>E → T E'</code>,
+      <code>E' → + T E' | ε</code>, <code>T → F T'</code>,
+      <code>T' → * F T' | ε</code>, <code>F → (E) | id</code>. Find
+      <code>FIRST(T E')</code>, <code>FIRST(+ T E')</code>, <code>FIRST(ε)</code>,
+      <code>FIRST((E))</code> and <code>FIRST(id)</code>.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Use the rule for a string of symbols. Read from the left until a symbol cannot
+        become empty.</p>
+      <ul>
+        <li><code>FIRST(T E')</code>: <code>T</code> is not nullable, so only
+          <code>FIRST(T)</code> matters. <code>T → F T'</code> and
+          <code>F → (E) | id</code>, so <code>FIRST(T) = {(, id}</code>. Therefore
+          <code>FIRST(T E') = {(, id}</code>.</li>
+        <li><code>FIRST(+ T E')</code>: the first symbol is the terminal <code>+</code>, so
+          the set is <code>{+}</code>.</li>
+        <li><code>FIRST(ε)</code>: the empty string is the only string, so the set is
+          <code>{ε}</code>.</li>
+        <li><code>FIRST((E))</code>: the first symbol is the terminal <code>(</code>, so the
+          set is <code>{(}</code>.</li>
+        <li><code>FIRST(id)</code>: <code>id</code> is a terminal, so the set is
+          <code>{id}</code>.</li>
+      </ul>
+    </div>
+  </details>
+
   <h2>Practice</h2>
 
   <div class="quiz" data-answer="2" data-why="Yes. ε is in FIRST(A) exactly when A can derive the empty string. That is what nullable means.">
@@ -238,8 +331,8 @@ B → b B | ε</code></pre>
       expression grammar. Then compare.</p>
     <div class="answer">
       <span class="answer__label">Model answer</span>
-      <p><code>FIRST(F) = {(, id}</code>; <code>FIRST(T') = {*, ε}</code>;
-        <code>FIRST(T) = {(, id}</code>; <code>FIRST(E') = {+, ε}</code>;
+      <p><code>FIRST(F) = {(, id}</code>. <code>FIRST(T') = {*, ε}</code>.
+        <code>FIRST(T) = {(, id}</code>. <code>FIRST(E') = {+, ε}</code>.
         <code>FIRST(E) = {(, id}</code>.</p>
       <p><code>FOLLOW(E) = {$, )}</code>, from the start symbol and from
         <code>F → (E)</code>. <code>FOLLOW(E') = {$, )}</code>, because

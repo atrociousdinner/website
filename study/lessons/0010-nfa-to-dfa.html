@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 10 — NFA to DFA by subset construction</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 10 · Lexical Analysis · extra slides · about 20 minutes</p>
+    <h1>NFA to DFA by subset construction</h1>
+    <p class="standfirst">An NFA is easy to build, but a program needs one clear next state.
+      Subset construction removes the guess. Each DFA state is a set of NFA states that the
+      machine could be in at the same time.</p>
+  </header>
+
+  <h2>Why convert NFA to DFA</h2>
+
+  <p>A computer program needs one transition for each state and input symbol. An NFA can
+    have many transitions for one pair, or none. The subset construction maps each possible
+    set of NFA states to one DFA state. The result is deterministic, so a program can run
+    it directly.</p>
+
+  <p>The DFA may have more states than the NFA. That is the trade: the NFA uses less space,
+    and the DFA runs with less work.</p>
+
+  <h2>Three operations</h2>
+
+  <div class="answer">
+    <span class="answer__label">Definitions from slide 69</span>
+    <ul>
+      <li><code>ε-closure(s)</code> is the set of NFA states reachable from state
+        <code>s</code> with <code>ε</code> moves only. It always contains <code>s</code>.</li>
+      <li><code>ε-closure(T)</code> is the union of <code>ε-closure(s)</code> for every
+        <code>s</code> in the set <code>T</code>.</li>
+      <li><code>move(T, a)</code> is the set of NFA states with a move on input symbol
+        <code>a</code> from some state in <code>T</code>. It does not take an
+        <code>ε</code> move after the <code>a</code> move.</li>
+    </ul>
+  </div>
+
+  <h2>The subset construction algorithm</h2>
+
+  <div class="answer">
+    <span class="answer__label">Algorithm (slide 71)</span>
+    <ol>
+      <li>Compute <code>ε-closure(q0)</code>. Put it in <code>Dstates</code> as an unmarked
+        state.</li>
+      <li>While an unmarked state <code>T</code> exists in <code>Dstates</code>:
+        <ul>
+          <li>Mark <code>T</code>.</li>
+          <li>For each input symbol <code>a</code> in <code>Σ</code>:
+            <ul>
+              <li>Compute <code>U = ε-closure(move(T, a))</code>.</li>
+              <li>If <code>U</code> is not in <code>Dstates</code>, add it as an unmarked
+                state.</li>
+              <li>Set <code>Dtran[T, a] = U</code>.</li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ol>
+    <p>The start state of the DFA is <code>ε-closure(q0)</code>. A DFA state is final if
+      its set contains at least one final state of the NFA. Add a dead state only if the
+      question requires a total table. For a clean answer, write only the states you reach
+      from the start.</p>
+  </div>
+
+  <h2>Warm-up: closure and move (slide 72)</h2>
+
+  <p>Use this small NFA. State <code>0</code> is the start. States <code>2</code>,
+    <code>6</code> and <code>8</code> are final.</p>
+
+  <table class="compact">
+    <thead>
+      <tr><th>State</th><th>On <code>a</code></th><th>On <code>b</code></th><th>On <code>ε</code></th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="mono">→ 0</td><td class="num">—</td><td class="num">—</td><td class="mono">1, 3, 7</td></tr>
+      <tr><td class="mono">1</td><td class="num">2</td><td class="num">—</td><td class="num">—</td></tr>
+      <tr><td class="mono">* 2</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+      <tr><td class="mono">3</td><td class="num">4</td><td class="num">—</td><td class="num">—</td></tr>
+      <tr><td class="mono">4</td><td class="num">—</td><td class="num">5</td><td class="num">—</td></tr>
+      <tr><td class="mono">5</td><td class="num">—</td><td class="num">6</td><td class="num">—</td></tr>
+      <tr><td class="mono">* 6</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+      <tr><td class="mono">7</td><td class="num">7</td><td class="num">8</td><td class="num">—</td></tr>
+      <tr><td class="mono">* 8</td><td class="num">—</td><td class="num">8</td><td class="num">—</td></tr>
+    </tbody>
+  </table>
+
+  <ol>
+    <li><code>ε-closure({0}) = {0, 1, 3, 7}</code>. From <code>0</code> we take its three
+      <code>ε</code> moves. States <code>1</code>, <code>3</code> and <code>7</code> have no
+      <code>ε</code> moves.</li>
+    <li><code>move({0, 1, 3, 7}, a) = {2, 4, 7}</code>. Only <code>1</code>,
+      <code>3</code> and <code>7</code> have an <code>a</code> move. State
+      <code>0</code> has none.</li>
+    <li><code>ε-closure({2, 4, 7}) = {2, 4, 7}</code>. None of these has an
+      <code>ε</code> move.</li>
+    <li><code>move({2, 4, 7}, a) = {7}</code>.</li>
+    <li><code>ε-closure({7}) = {7}</code>.</li>
+    <li><code>move({7}, b) = {8}</code>.</li>
+    <li><code>ε-closure({8}) = {8}</code>.</li>
+    <li><code>move({8}, a) = ∅</code>.</li>
+  </ol>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Do the steps in the right order</span>
+    <p>Always compute <code>move</code> first, then <code>ε-closure</code>. The closure before
+      the move is wrong because it adds states that the symbol cannot reach.</p>
+  </div>
+
+  <h2>Worked example: convert an NFA to a DFA (slides 73–74)</h2>
+
+  <p>This is the full example from your slides. Start state is <code>0</code>, final state is
+    <code>8</code>, and the alphabet is <code>{a, b}</code>.</p>
+
+  <table class="compact">
+    <thead>
+      <tr><th>State</th><th>On <code>a</code></th><th>On <code>b</code></th><th>On <code>ε</code></th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="mono">→ 0</td><td class="num">—</td><td class="num">—</td><td class="mono">1, 7</td></tr>
+      <tr><td class="mono">1</td><td class="num">—</td><td class="num">—</td><td class="mono">2, 4</td></tr>
+      <tr><td class="mono">2</td><td class="num">3</td><td class="num">—</td><td class="num">—</td></tr>
+      <tr><td class="mono">3</td><td class="num">—</td><td class="num">—</td><td class="num">6</td></tr>
+      <tr><td class="mono">4</td><td class="num">—</td><td class="num">5</td><td class="num">—</td></tr>
+      <tr><td class="mono">5</td><td class="num">—</td><td class="num">—</td><td class="num">6</td></tr>
+      <tr><td class="mono">6</td><td class="num">—</td><td class="num">—</td><td class="mono">1, 7</td></tr>
+      <tr><td class="mono">7</td><td class="num">8</td><td class="num">—</td><td class="num">—</td></tr>
+      <tr><td class="mono">* 8</td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Start with <code>S0</code></h3>
+
+  <pre><code>S0 = ε-closure({0}) = {0, 1, 2, 4, 7}</code></pre>
+
+  <p><code>S0</code> is unmarked. Mark it, then compute both moves.</p>
+
+  <pre><code>on a: move(S0, a) = {3, 8}
+      ε-closure({3, 8}) = {1, 2, 3, 4, 6, 7, 8} = S1
+      Dtran[S0, a] = S1
+
+on b: move(S0, b) = {5}
+      ε-closure({5}) = {1, 2, 4, 5, 6, 7} = S2
+      Dtran[S0, b] = S2</code></pre>
+
+  <p>Add <code>S1</code> and <code>S2</code> as unmarked states. Now mark
+    <code>S1</code>.</p>
+
+  <pre><code>on a: move(S1, a) = {3, 8}
+      ε-closure({3, 8}) = {1, 2, 3, 4, 6, 7, 8} = S1
+      Dtran[S1, a] = S1
+
+on b: move(S1, b) = {5}
+      ε-closure({5}) = {1, 2, 4, 5, 6, 7} = S2
+      Dtran[S1, b] = S2</code></pre>
+
+  <p>Now mark <code>S2</code>.</p>
+
+  <pre><code>on a: move(S2, a) = {3, 8}
+      ε-closure({3, 8}) = {1, 2, 3, 4, 6, 7, 8} = S1
+      Dtran[S2, a] = S1
+
+on b: move(S2, b) = {5}
+      ε-closure({5}) = {1, 2, 4, 5, 6, 7} = S2
+      Dtran[S2, b] = S2</code></pre>
+
+  <p>No unmarked state remains. The start state is <code>S0</code> because it contains
+    <code>0</code>. State <code>S1</code> is final because it contains <code>8</code>.
+    <code>S0</code> and <code>S2</code> are not final.</p>
+
+  <table class="compact">
+    <caption>The DFA. Start <code>S0</code>, final <code>S1</code>.</caption>
+    <thead>
+      <tr><th>DFA state</th><th>NFA states</th><th>On <code>a</code></th><th>On <code>b</code></th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="mono">→ S0</td><td class="mono">{0, 1, 2, 4, 7}</td><td class="num">S1</td><td class="num">S2</td></tr>
+      <tr><td class="mono">* S1</td><td class="mono">{1, 2, 3, 4, 6, 7, 8}</td><td class="num">S1</td><td class="num">S2</td></tr>
+      <tr><td class="mono">S2</td><td class="mono">{1, 2, 4, 5, 6, 7}</td><td class="num">S1</td><td class="num">S2</td></tr>
+    </tbody>
+  </table>
+
+  <p>Read the DFA in plain words. From <code>S0</code>, any <code>a</code> moves to
+    <code>S1</code> and any <code>b</code> moves to <code>S2</code>. From <code>S1</code>,
+    a <code>b</code> leaves the final state. From <code>S2</code>, an <code>a</code> returns
+    to the final state. The machine accepts exactly the strings that end in <code>a</code>,
+    which is the language of the original expression <code>(a+b)*a</code>.</p>
+
+  <h2>More questions from the slides</h2>
+
+  <details class="plain">
+    <summary><strong>Convert the slide 75 NFA to a DFA. Alphabet
+      <code>Σ = {0, 1}</code>, start <code>A</code>, final <code>C</code>.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>The NFA has three states. State <code>A</code> moves on <code>ε</code> to
+        <code>B</code> and on <code>0</code> to both <code>B</code> and <code>C</code>.
+        State <code>B</code> moves on <code>ε</code> to <code>C</code> and loops on
+        <code>1</code>. State <code>C</code> loops on both <code>0</code> and
+        <code>1</code>.</p>
+      <table class="compact">
+        <thead>
+          <tr><th>NFA state</th><th>On <code>0</code></th><th>On <code>1</code></th><th>On <code>ε</code></th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono">→ A</td><td class="mono">B, C</td><td class="num">A</td><td class="num">B</td></tr>
+          <tr><td class="mono">B</td><td class="num">—</td><td class="num">B</td><td class="num">C</td></tr>
+          <tr><td class="mono">* C</td><td class="num">C</td><td class="num">C</td><td class="num">—</td></tr>
+        </tbody>
+      </table>
+      <p><strong>Start state.</strong> <code>T0 = ε-closure({A})</code>. From <code>A</code>,
+        the <code>ε</code> move reaches <code>B</code>, and from <code>B</code> another
+        <code>ε</code> move reaches <code>C</code>. So
+        <code>T0 = {A, B, C}</code>. It is final because it contains <code>C</code>.</p>
+      <p><strong>Transitions from <code>T0</code>.</strong></p>
+      <pre><code>on 1: move({A, B, C}, 1) = {A, B, C}
+      ε-closure({A, B, C}) = {A, B, C} = T0
+      Dtran[T0, 1] = T0
+
+on 0: move({A, B, C}, 0) = {B, C}
+      ε-closure({B, C}) = {B, C} = T1
+      Dtran[T0, 0] = T1</code></pre>
+      <p><strong>Transitions from <code>T1 = {B, C}</code>.</strong></p>
+      <pre><code>on 1: move({B, C}, 1) = {B, C}
+      ε-closure({B, C}) = {B, C} = T1
+      Dtran[T1, 1] = T1
+
+on 0: move({B, C}, 0) = {C}
+      ε-closure({C}) = {C} = T2
+      Dtran[T1, 0] = T2</code></pre>
+      <p><strong>Transitions from <code>T2 = {C}</code>.</strong> State <code>C</code> loops
+        on both symbols, so <code>T2</code> goes to <code>T2</code> on <code>0</code> and on
+        <code>1</code>.</p>
+      <table class="compact">
+        <caption>The DFA. Start <code>T0</code>. All three states are final because each set
+          contains <code>C</code>.</caption>
+        <thead>
+          <tr><th>DFA state</th><th>NFA set</th><th>On <code>0</code></th><th>On <code>1</code></th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="mono">→ * T0</td><td class="mono">{A, B, C}</td><td class="num">T1</td><td class="num">T0</td></tr>
+          <tr><td class="mono">* T1</td><td class="mono">{B, C}</td><td class="num">T2</td><td class="num">T1</td></tr>
+          <tr><td class="mono">* T2</td><td class="mono">{C}</td><td class="num">T2</td><td class="num">T2</td></tr>
+        </tbody>
+      </table>
+      <p>This matches the answer on slide 76. Notice that a state with <code>C</code> in its
+        set is final. The NFA may have several possible states at one time, and the DFA keeps
+        all of them in one set.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Use the slide 72 NFA. What is the DFA start state and what are its two
+      moves?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>The start state is <code>ε-closure({0}) = {0, 1, 3, 7}</code>. Call it
+        <code>D0</code>.</p>
+      <p>On <code>a</code>: <code>move(D0, a) = {2, 4, 7}</code>. The closure adds nothing,
+        so the next state is <code>D1 = {2, 4, 7}</code>. It is final because it contains
+        <code>2</code>.</p>
+      <p>On <code>b</code>: from <code>0, 1, 3, 7</code>, only state <code>7</code> has a
+        <code>b</code> move, and it goes to <code>8</code>. So the next state is
+        <code>D2 = {8}</code>. It is final because it contains <code>8</code>.</p>
+      <p>These two moves give the first row of the subset construction table. Continue with
+        <code>D1</code> and <code>D2</code> in the same way.</p>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <div class="quiz" data-answer="2" data-why="Yes. The DFA start state is the ε-closure of the NFA start state, because the machine may take any number of ε moves before it reads the first symbol.">
+    <p class="quiz__q">What is the start state of the DFA in subset construction?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">The set of all final states</button>
+      <button class="quiz__opt">The set of all NFA states</button>
+      <button class="quiz__opt"><code>ε-closure(q0)</code></button>
+      <button class="quiz__opt"><code>move(q0, ε)</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. move(T, a) collects the states reachable by one a move from any state in T. The closure comes after that move.">
+    <p class="quiz__q">What does <code>move(T, a)</code> return?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">States reachable by one <code>a</code> move</button>
+      <button class="quiz__opt">States reachable by <code>ε</code> moves only</button>
+      <button class="quiz__opt">States reachable by any string</button>
+      <button class="quiz__opt">Only the final states in <code>T</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. A DFA state is accepting when its set contains at least one accepting state of the NFA.">
+    <p class="quiz__q">When is a DFA state final in subset construction?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">When it has no outgoing moves</button>
+      <button class="quiz__opt">When it has more than one state</button>
+      <button class="quiz__opt">When its set contains the NFA start state</button>
+      <button class="quiz__opt">When its set contains an NFA final state</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="1" data-why="Yes. A deterministic table needs one next state for each state and symbol. Subset construction supplies that one state by grouping all possible NFA states.">
+    <p class="quiz__q">Why do we convert an NFA to a DFA?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">To make the alphabet smaller</button>
+      <button class="quiz__opt">To get one next state for each pair</button>
+      <button class="quiz__opt">To remove the start state</button>
+      <button class="quiz__opt">To make every state final</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <details>
+    <summary>Recall from memory: run subset construction on a tiny NFA</summary>
+    <p>Close the page. Write the three operations, the start state rule and the final state
+      rule. Then convert an NFA with states <code>A, B</code>, start <code>A</code>, final
+      <code>B</code>, moves <code>A --a--&gt; A</code>, <code>A --a--&gt; B</code> on the
+      alphabet <code>{a}</code>.</p>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <p><code>ε-closure(A) = {A}</code>, so start state <code>T0 = {A}</code>. On
+        <code>a</code>: <code>move({A}, a) = {A, B}</code>, so
+        <code>T1 = {A, B}</code>. It is final because it contains <code>B</code>. On
+        <code>a</code> from <code>T1</code>: <code>move({A, B}, a) = {A, B}</code>, so
+        <code>T1</code> loops to itself on <code>a</code>.</p>
+      <table class="compact">
+        <thead><tr><th>State</th><th>On <code>a</code></th></tr></thead>
+        <tbody>
+          <tr><td class="mono">→ T0 = {A}</td><td class="num">T1</td></tr>
+          <tr><td class="mono">* T1 = {A, B}</td><td class="num">T1</td></tr>
+        </tbody>
+      </table>
+      <p>The language is “one or more <code>a</code>”. The DFA needs two states, while the
+        NFA also has two. The sets are the key idea.</p>
+    </div>
+  </details>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Read this next</span>
+    <p>Primary source: your Lexical Analysis deck, slides 47 to 76. The dragon book covers
+      subset construction in section 3.7.1. Lesson 02 shows how to minimise the DFA after
+      this conversion.</p>
+  </div>
+
+  <div class="nav">
+    <a href="0009-re-to-nfa.html">← Previous: regex to NFA</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet →</a>
+    <a href="../index.html">All lessons</a>
+  </div>
+
+  <p class="footer-note">If a subset step looks wrong, ask me to list the states before and
+    after the closure. The table will show the exact state that you missed.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

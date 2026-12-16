@@ -209,6 +209,71 @@ STF  position, R1</code></pre>
 
   <p>Remember it as: <em>“Let's Study Some Interesting Optimisation Guidelines.”</em></p>
 
+  <h2>More questions from the slides</h2>
+
+  <details class="plain">
+    <summary><strong>Give three differences between a compiler and an interpreter
+      (slides 8–9).</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <ul>
+        <li>A compiler translates the whole source program before the program runs. An
+          interpreter translates and executes one statement at a time during the run.</li>
+        <li>Compiled code usually runs faster. Interpreted code usually runs slower.</li>
+        <li>A compiler reports all errors after compilation. An interpreter reports errors
+          one line at a time as it runs.</li>
+      </ul>
+      <p>Both kinds of language processor convert a high-level language into machine code.
+        The difference is the time of translation and the unit of work.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>What is the difference between the front end and the back end? Which
+      structure serves every phase? (slides 15–16, 46)</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>The <strong>front end</strong> is the analysis part. It contains the first three
+        phases: lexical analysis, syntax analysis and semantic analysis. It breaks the source
+        program into pieces and builds a language-independent intermediate representation.
+        It also builds the symbol table.</p>
+      <p>The <strong>back end</strong> is the synthesis part. It contains intermediate code
+        generation, code optimization and code generation. It builds the target program from
+        the intermediate representation and the symbol table.</p>
+      <p>The <strong>symbol table</strong> and the error handler serve every phase. The
+        symbol table stores names and their details, such as type and storage location.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Optimize this three-address code and then write target code for the
+      result (slides 38–39, 42).</strong>
+      <pre><code>t1 = b * c
+t2 = t1 + 0
+t3 = b * c
+t4 = t2 + t3
+a = t4</code></pre>
+    </summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p><code>t3 = b * c</code> repeats <code>t1</code>. <code>t2 = t1 + 0</code> adds zero,
+        so <code>t2</code> equals <code>t1</code>. The last two lines become
+        <code>t4 = t1 + t1</code> and <code>a = t4</code>. The optimized code is:</p>
+      <pre><code>t1 = b * c
+a = t1 + t1</code></pre>
+      <p>One target-code version from slide 42 is:</p>
+      <pre><code>LDA R1, b
+LDA R2, c
+MUL R1, R2
+STA t1, R1
+MOV R3, t1
+ADD R3, t1
+MOV a, R3</code></pre>
+      <p>The optimization removes a duplicate multiplication and an addition by zero. It
+        keeps the meaning of the program.</p>
+    </div>
+  </details>
+
   <h2>Practice</h2>
 
   <div class="quiz" data-answer="1" data-why="Yes. The parser checks the order of tokens against the grammar, so a missing semicolon fails there.">

@@ -216,6 +216,89 @@
       two trees. “Ambiguous means unclear” scores nothing.</p>
   </div>
 
+  <h2>More questions from the slides</h2>
+
+  <details class="plain">
+    <summary><strong>Write a CFG for binary palindrome strings (slide 16). Does the slide
+      grammar generate <code>0110</code>?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>The slide gives:</p>
+      <pre><code>S → 0 S 0 | 1 S 1 | 0 | 1</code></pre>
+      <p>This grammar creates odd-length palindromes. It has no empty base case, so it
+        cannot create an even-length palindrome such as <code>0110</code>. To include empty
+        strings and even-length palindromes, add <code>S → ε</code>:</p>
+      <pre><code>S → 0 S 0 | 1 S 1 | 0 | 1 | ε</code></pre>
+      <p>With this rule, <code>0110</code> has this derivation:</p>
+      <pre><code>S ⇒ 0 S 0 ⇒ 0 1 S 1 0 ⇒ 0 1 ε 1 0 ⇒ 0110</code></pre>
+      <p>The outer symbols match, then the inner symbols match, then the middle is empty.
+        The same grammar also generates <code>101</code> and <code>00</code>.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Show the leftmost derivation of <code>id * id + id</code> from the slide
+      22 grammar.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>The grammar is <code>E → E + E | E * E | (E) | -E | id</code>. A leftmost
+        derivation always replaces the leftmost non-terminal.</p>
+      <pre><code>E ⇒ E * E
+  ⇒ id * E
+  ⇒ id * E + E
+  ⇒ id * id + E
+  ⇒ id * id + id</code></pre>
+      <p>Each step uses one production. The final line has terminals only, so it is a
+        sentence of the grammar. This is the derivation on slide 22.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Derive and draw the parse tree for <code>-(id + id)</code>
+      (slides 23–24).</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>The derivation is:</p>
+      <pre><code>E ⇒ -E ⇒ -(E) ⇒ -(E + E) ⇒ -(id + E) ⇒ -(id + id)</code></pre>
+      <p>The parse tree uses one internal node for each non-terminal that expands:</p>
+      <pre><code>            E
+          /   \
+         -     E
+             / | \
+            (  E  )
+             / | \
+            E  +  E
+            |     |
+           id    id</code></pre>
+      <p>Read the leaves from left to right: <code>-(id + id)</code>. The tree does not
+        record the order of replacement. The derivation above is one history that produces
+        this tree.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Use the same grammar to prove ambiguity for <code>id + id * id</code>
+      (slides 27–28).</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Write two distinct leftmost derivations. The first groups the multiplication
+        first:</p>
+      <pre><code>E ⇒ E + E
+  ⇒ id + E
+  ⇒ id + E * E
+  ⇒ id + id * E
+  ⇒ id + id * id</code></pre>
+      <p>Its tree is <code>id + (id * id)</code>. The second groups the addition first:</p>
+      <pre><code>E ⇒ E * E
+  ⇒ E + E * E
+  ⇒ id + E * E
+  ⇒ id + id * E
+  ⇒ id + id * id</code></pre>
+      <p>Its tree is <code>(id + id) * id</code>. One sentence has two parse trees under the
+        same grammar, so the grammar is ambiguous. The two trees appear on slide 28.</p>
+    </div>
+  </details>
+
   <h2>Practice</h2>
 
   <div class="quiz" data-answer="2" data-why="Yes. P is the set of productions, and every production has one non-terminal on the left. That is what context-free means.">
@@ -273,7 +356,7 @@
         finite set of productions <code>A → α</code> with a single non-terminal on the left,
         and <code>S ∈ V</code> the start symbol.</p>
       <p>A <strong>sentential form</strong> is any string <code>α</code> with
-        <code>S ⇒* α</code>; it may contain non-terminals. A <strong>sentence</strong> is a
+        <code>S ⇒* α</code>. It may contain non-terminals. A <strong>sentence</strong> is a
         sentential form with terminals only. A <strong>leftmost derivation</strong> always
         expands the leftmost non-terminal.</p>
       <p>A grammar is <strong>ambiguous</strong> if some sentence has two distinct parse

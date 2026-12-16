@@ -215,6 +215,61 @@
       details and you are safe.</p>
   </div>
 
+  <h2>More questions from the slides</h2>
+
+  <details class="plain">
+    <summary><strong>Explain the slide 24 code that advances <code>forward</code>. What
+      happens at each buffer end?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>The code tests the position of <code>forward</code> before it moves.</p>
+      <ul>
+        <li>If <code>forward</code> is at the end of the first half, the scanner reloads the
+          second half from the input file. Then it adds 1 to <code>forward</code> and
+          continues at the start of the new half.</li>
+        <li>If <code>forward</code> is at the end of the second half, the scanner reloads the
+          first half and moves <code>forward</code> to the start of that half.</li>
+        <li>In every other case, it simply adds 1 to <code>forward</code>.</li>
+      </ul>
+      <p><code>lexemeBegin</code> does not move during these steps. The token may start in
+        one half and end in the other half. The scanner never reloads over the token's first
+        character.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Explain the slide 28 sentinel loop. How many tests does each
+      character need now?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>The code first adds 1 to <code>forward</code>. Then it checks the character at
+        <code>forward</code> against <code>eof</code>. This single test does two jobs at
+        once: it finds the sentinel and it checks the current character.</p>
+      <p>If the character is not <code>eof</code>, scanning continues. If it is
+        <code>eof</code>, the code tests the buffer end. At the end of the first half, it
+        reloads the second half. At the end of the second half, it reloads the first half.
+        If <code>eof</code> appears inside a buffer, the input file has ended, so lexical
+        analysis stops.</p>
+      <p>Without the sentinel, each character needs two tests: one for the buffer end and
+        one for the character. The sentinel combines them into one test per character.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>What does <code>getnexttoken()</code> return, and what extra work
+      does the lexer do? (slides 4–5)</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>The lexer does not return a whole list of tokens at once. It returns one token when
+        the parser calls <code>getnexttoken()</code>. The parser requests the next token
+        when it needs one. The lexer scans the input until it matches a token, then returns
+        that token.</p>
+      <p>The lexer also removes redundant white space such as blanks, tabs and newlines. It
+        removes token separators such as the semicolon and it removes comments. It also
+        supplies line numbers to the parser for error reports.</p>
+    </div>
+  </details>
+
   <h2>Practice</h2>
 
   <div class="quiz" data-answer="2" data-why="Yes. int and intnum share the first three characters, so the scanner must read a fourth character before it can choose the keyword token.">

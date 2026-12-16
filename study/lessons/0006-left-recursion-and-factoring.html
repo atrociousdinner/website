@@ -215,6 +215,52 @@ E  → b</code></pre>
       the rule.</p>
   </div>
 
+  <h2>More questions from the slides</h2>
+
+  <details class="plain">
+    <summary><strong>Show that <code>S → Aab | c</code>, <code>A → Sc | c</code> is left
+      recursive even though no production is immediately left recursive (slide 31).</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Start from <code>S</code> and expand it with the first production. Then expand
+        <code>A</code> with its first production.</p>
+      <pre><code>S ⇒ A a b ⇒ S c a b</code></pre>
+      <p>The result is <code>S c a b</code>. It begins with <code>S</code>, so
+        <code>S ⇒+ S α</code> with <code>α = c a b</code>. That is the definition of left
+        recursion. No single line shows <code>S</code> on the left of its own right side, but
+        the two-step derivation does. The slide calls this non-immediate left recursion.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Trace recursive descent with backtracking for the grammar
+      <code>S → cAd</code>, <code>A → ab | a</code> and input <code>cad</code>
+      (slides 48–55).</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>The parser starts at <code>S</code>. It expands the leftmost non-terminal and
+        matches terminals from left to right. The columns show the input and output that
+        remain to the right of the two pointers <code>iptr</code> and <code>optr</code>.</p>
+      <table class="compact wide">
+        <thead><tr><th>Step</th><th>Input left</th><th>Output left</th><th>Action</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td class="mono">cad</td><td class="mono">S</td><td>Expand with <code>S → cAd</code></td></tr>
+          <tr><td class="num">2</td><td class="mono">cad</td><td class="mono">cAd</td><td>Match <code>c</code></td></tr>
+          <tr><td class="num">3</td><td class="mono">ad</td><td class="mono">Ad</td><td>Try <code>A → ab</code></td></tr>
+          <tr><td class="num">4</td><td class="mono">ad</td><td class="mono">abd</td><td>Match <code>a</code></td></tr>
+          <tr><td class="num">5</td><td class="mono">d</td><td class="mono">bd</td><td>Compare <code>b</code> with <code>d</code>. Fail</td></tr>
+          <tr><td class="num">6</td><td class="mono">ad</td><td class="mono">Ad</td><td>Backtrack to <code>A</code>. Try <code>A → a</code></td></tr>
+          <tr><td class="num">7</td><td class="mono">ad</td><td class="mono">ad</td><td>Match <code>a</code></td></tr>
+          <tr><td class="num">8</td><td class="mono">d</td><td class="mono">d</td><td>Match <code>d</code></td></tr>
+          <tr><td class="num">9</td><td class="mono">end</td><td class="mono">accepted</td><td>Success</td></tr>
+        </tbody>
+      </table>
+      <p>The first choice for <code>A</code> fails at the final <code>d</code>. Backtracking
+        resets the input pointer to <code>a</code>, then the second choice succeeds. This
+        trace is on slide 55.</p>
+    </div>
+  </details>
+
   <h2>Practice</h2>
 
   <div class="quiz" data-answer="1" data-why="Yes. Expanding E requires expanding E again before any input is read, so the parser recurses without progress.">

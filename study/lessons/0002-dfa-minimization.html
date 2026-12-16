@@ -245,6 +245,90 @@
       answer with no partitions usually scores one.</p>
   </div>
 
+  <h2>More questions from the slides</h2>
+
+  <details class="plain">
+    <summary><strong>Minimize the slide 104 DFA. Start state <code>q0</code>, final state
+      <code>q4</code>, alphabet <code>{a, b}</code>.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <table class="compact">
+        <thead><tr><th>State</th><th class="num">a</th><th class="num">b</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">→ q0</td><td class="num">q1</td><td class="num">q2</td></tr>
+          <tr><td class="mono">q1</td><td class="num">q1</td><td class="num">q3</td></tr>
+          <tr><td class="mono">q2</td><td class="num">q1</td><td class="num">q2</td></tr>
+          <tr><td class="mono">q3</td><td class="num">q1</td><td class="num">q4</td></tr>
+          <tr><td class="mono">* q4</td><td class="num">q1</td><td class="num">q2</td></tr>
+        </tbody>
+      </table>
+      <p><strong>P0.</strong> Only <code>q4</code> is final.</p>
+      <pre><code>P0 = { {q0, q1, q2, q3},  {q4} }</code></pre>
+      <p><strong>P1.</strong> Test <code>{q0, q1, q2, q3}</code>. On <code>a</code>, all four
+        states move to <code>q1</code> in the same group. On <code>b</code>, <code>q3</code>
+        moves to <code>q4</code>, which is outside the group. So <code>q3</code> leaves
+        the group.</p>
+      <pre><code>P1 = { {q0, q1, q2},  {q3},  {q4} }</code></pre>
+      <p><strong>P2.</strong> Test <code>{q0, q1, q2}</code>. On <code>b</code>,
+        <code>q1</code> moves to <code>q3</code>, which is outside this group.
+        <code>q0</code> and <code>q2</code> both move to <code>q2</code>, which stays
+        inside. So <code>q1</code> leaves the group.</p>
+      <pre><code>P2 = { {q0, q2},  {q1},  {q3},  {q4} }</code></pre>
+      <p><strong>P3.</strong> Test <code>{q0, q2}</code>. Both move to <code>q1</code> on
+        <code>a</code> and both move to <code>q2</code> on <code>b</code>. They stay
+        together. <code>P3 = P2</code>, so stop.</p>
+      <p><strong>Answer.</strong> Merge each block into one state. The four states are
+        <code>{q0, q2}</code>, <code>{q1}</code>, <code>{q3}</code> and
+        <code>{q4}</code>. The start is <code>{q0, q2}</code>. The final state is
+        <code>{q4}</code>. This matches slide 105.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Minimize the slide 99 DFA. Final states are <code>q1</code>,
+      <code>q2</code> and <code>q4</code>. Alphabet <code>{0, 1}</code>.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <table class="compact">
+        <thead><tr><th>State</th><th class="num">0</th><th class="num">1</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">→ q0</td><td class="num">q3</td><td class="num">q1</td></tr>
+          <tr><td class="mono">* q1</td><td class="num">q2</td><td class="num">q5</td></tr>
+          <tr><td class="mono">* q2</td><td class="num">q2</td><td class="num">q5</td></tr>
+          <tr><td class="mono">q3</td><td class="num">q0</td><td class="num">q4</td></tr>
+          <tr><td class="mono">* q4</td><td class="num">q2</td><td class="num">q5</td></tr>
+          <tr><td class="mono">q5</td><td class="num">q5</td><td class="num">q5</td></tr>
+        </tbody>
+      </table>
+      <p><strong>P0.</strong> Split final from non-final.</p>
+      <pre><code>P0 = { {q1, q2, q4},  {q0, q3, q5} }</code></pre>
+      <p><strong>P1.</strong> In the final group, <code>q1</code>, <code>q2</code> and
+        <code>q4</code> all move to <code>q2</code> on <code>0</code> and to <code>q5</code>
+        on <code>1</code>. They stay together. In the non-final group, <code>q0</code> and
+        <code>q3</code> move inside the group on both symbols. <code>q5</code> stays at
+        <code>q5</code> on <code>1</code>, while <code>q0</code> and <code>q3</code> move to
+        the final group on <code>1</code>. So <code>q5</code> leaves the group.</p>
+      <pre><code>P1 = { {q1, q2, q4},  {q0, q3},  {q5} }</code></pre>
+      <p><strong>P2.</strong> The groups do not split again. <code>P2 = P1</code>, so stop.</p>
+      <p><strong>Answer.</strong> Three states: <code>{q0, q3}</code> is the start,
+        <code>{q1, q2, q4}</code> is final, and <code>{q5}</code> is a non-final state.
+        This matches slide 103.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Why does the procedure remove unreachable states and dead states
+      first? (slide 96)</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>An <strong>unreachable state</strong> cannot be reached from the start state by any
+        input. It changes no accepted string, so it can go. A <strong>dead state</strong> is
+        a non-final state that cannot reach a final state. Once the machine enters it, no
+        suffix can lead to accept, so it can also go. Removing both states makes the
+        partition smaller and the final DFA cleaner.</p>
+    </div>
+  </details>
+
   <h2>Practice</h2>
 
   <div class="quiz" data-answer="2" data-why="Yes. A distinguishing string is any single string that lands one state in a final state and the other outside it.">

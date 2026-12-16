@@ -21,7 +21,11 @@
   15 December the instructor confirmed Syntax Analysis up to LL(1), so lessons 05–08 cover
   CFGs, the two grammar repairs, FIRST/FOLLOW and the LL(1) table. LR parsing stays out.
 - Verified all automata answers with a script before teaching them. The minimised DFA has
-  4 states. The direct-method DFA has 9 states and is already minimal.
+  4 states. The direct-method DFA for `(a+b)*(aa+b)abb` has 8 states and is already minimal.
+- Added slide-sourced practice questions with worked answers to lessons 01 to 08. Added
+  lessons 09 and 10 for Thompson's construction and subset construction from the lexical
+  slides. The slide 63–64 grammar is not LL(1): its table has conflicts in `M[A, a]` and
+  `M[A, b]`.
 
 ## What exists
 
@@ -36,13 +40,15 @@
 | `lessons/0006-left-recursion-and-factoring.html` | S6, indirect recursion algorithm, left factoring, 4 quizzes. |
 | `lessons/0007-first-and-follow.html` | S7, FIRST/FOLLOW rules and two worked grammars, 4 quizzes. |
 | `lessons/0008-ll1-parsing.html` | S8, table construction, stack trace, conflicts, 4 quizzes. |
-| `reference/cheatsheet.html` | Every procedure and every worked answer, prints on 5 pages. |
+| `lessons/0009-re-to-nfa.html` | Thompson's construction, slide examples and NFA designs, 4 quizzes. |
+| `lessons/0010-nfa-to-dfa.html` | Subset construction, closure/move, slide examples, 4 quizzes. |
+| `reference/cheatsheet.html` | Every procedure and every worked answer, prints on 6 pages. |
 | `assets/course.css` | Shared styling, light and dark, print rules. |
 | `assets/quiz.js` | Self-marking quiz widget. |
 | `assets/figures.py` | Regenerates the three SVG diagrams into `assets/figures/`. |
 
-Each lesson has an even spread of quiz answers (one at each position) and ends with a
-collapsed model answer for unaided recall.
+Each lesson has an even spread of quiz answers (one at each position), a slide-question
+section with worked solutions, and ends with a collapsed model answer for unaided recall.
 
 ## Deferred
 
