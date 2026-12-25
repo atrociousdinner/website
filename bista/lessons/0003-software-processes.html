@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 03 — Software processes and process models</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 03 · Background for Question 2 · Chapter 2, pages 3–46 · medium priority · about 30 minutes</p>
+    <h1>Software processes and process models</h1>
+    <p class="standfirst">Question 2 asks about process maturity. You need the process
+      vocabulary first. This lesson gives the four basic activities, the three process
+      models, and the ways teams handle change.</p>
+  </header>
+
+  <h2>What is a software process?</h2>
+
+  <p>Page 3 gives the definition and the four activities that every software process
+    includes:</p>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">Definition · Ch2 p. 3</span>
+    <p>A <strong>software process</strong> is a structured set of activities required to
+      develop a software system.</p>
+  </div>
+
+  <table>
+    <thead><tr><th>Activity</th><th>Meaning from page 3</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Specification</strong></td><td>Define what the system should do.</td></tr>
+      <tr><td><strong>Design and implementation</strong></td><td>Define the organisation of the system and implement the system.</td></tr>
+      <tr><td><strong>Validation</strong></td><td>Check that the system does what the customer wants.</td></tr>
+      <tr><td><strong>Evolution</strong></td><td>Change the system in response to changing customer needs.</td></tr>
+    </tbody>
+  </table>
+
+  <p>Page 3 also defines a process model:</p>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">Definition · Ch2 p. 3</span>
+    <p>A <strong>software process model</strong> is an abstract representation of a process.
+      It presents a description of a process from some particular perspective.</p>
+  </div>
+
+  <p>Page 4 lists four things that a process description may include:</p>
+
+  <ul>
+    <li><strong>Activities:</strong> for example, specifying a data model or designing a user interface.</li>
+    <li><strong>Ordering:</strong> the order in which the activities occur.</li>
+    <li><strong>Products:</strong> the outcomes of a process activity.</li>
+    <li><strong>Roles:</strong> the responsibilities of the people involved.</li>
+    <li><strong>Pre-conditions and post-conditions:</strong> statements that are true before and
+      after a process activity is enacted or a product is produced.</li>
+  </ul>
+
+  <h2>Plan-driven and agile processes</h2>
+
+  <p>Page 5 gives the contrast:</p>
+
+  <table>
+    <thead><tr><th>Process type</th><th>How planning works</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Plan-driven</strong></td>
+        <td>All process activities are planned in advance. Progress is measured against the plan.</td>
+      </tr>
+      <tr>
+        <td><strong>Agile</strong></td>
+        <td>Planning is incremental. It is easier to change the process to reflect changing
+          customer requirements.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>Page 5 adds an important exam sentence: most practical processes include elements of both
+    plan-driven and agile approaches. The slide also says there are no right or wrong software
+    processes.</p>
+
+  <h2>The three software process models</h2>
+
+  <p>Page 7 names three general process models. In practice, most large systems use a process
+    that incorporates elements from all three.</p>
+
+  <table>
+    <thead><tr><th>Model</th><th>Main idea</th><th>Plan-driven or agile?</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Waterfall model</strong></td>
+        <td>Separate and distinct phases of specification and development.</td>
+        <td>Plan-driven.</td>
+      </tr>
+      <tr>
+        <td><strong>Incremental development</strong></td>
+        <td>Specification, development, and validation are interleaved.</td>
+        <td>May be plan-driven or agile.</td>
+      </tr>
+      <tr>
+        <td><strong>Integration and configuration</strong></td>
+        <td>The system is assembled from existing configurable components.</td>
+        <td>May be plan-driven or agile.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Waterfall model (pages 8–10)</h3>
+
+  <p>Page 9 lists five separate phases:</p>
+
+  <ol>
+    <li>Requirements analysis and definition.</li>
+    <li>System and software design.</li>
+    <li>Implementation and unit testing.</li>
+    <li>Integration and system testing.</li>
+    <li>Operation and maintenance.</li>
+  </ol>
+
+  <p>The main drawback is the difficulty of accommodating change after the process is under
+    way. In principle, one phase must be complete before the next phase starts. Page 10 says
+    the model is only appropriate when requirements are well understood and changes will be
+    fairly limited during design. It is mostly used for large systems engineering projects
+    where the system is developed at several sites.</p>
+
+  <h3>Incremental development (pages 11–13)</h3>
+
+  <p>Page 12 gives the benefits:</p>
+
+  <ul>
+    <li>The cost of accommodating changing customer requirements is lower. Less analysis and
+      documentation must be redone than in the waterfall model.</li>
+    <li>Customer feedback on the development work is easier. Customers can comment on
+      demonstrations.</li>
+    <li>Delivery and deployment of useful software is faster.</li>
+  </ul>
+
+  <p>Page 13 gives the problems:</p>
+
+  <ul>
+    <li>The process is not visible. Managers need regular deliverables to measure progress.</li>
+    <li>System structure tends to degrade as new increments are added. Teams need refactoring
+      to keep the structure good.</li>
+  </ul>
+
+  <h3>Integration and configuration (pages 14–18)</h3>
+
+  <p>Page 14 says this model is based on reuse. The system is integrated from existing
+    components or application systems. These are sometimes called COTS systems, or
+    commercial-off-the-shelf systems. Teams can configure reused elements to fit customer
+    requirements. Page 15 gives three types of reusable software:</p>
+
+  <ul>
+    <li>Stand-alone application systems, sometimes called COTS, configured for a particular environment.</li>
+    <li>Collections of objects developed as a package to integrate with a component framework
+      such as .NET or J2EE.</li>
+    <li>Web services developed to service standards and available for remote invocation.</li>
+  </ul>
+
+  <p>Page 17 gives the key stages:</p>
+
+  <ol>
+    <li>Requirements specification.</li>
+    <li>Software discovery and evaluation.</li>
+    <li>Requirements refinement.</li>
+    <li>Application system configuration.</li>
+    <li>Component adaptation and integration.</li>
+  </ol>
+
+  <p>Page 18 gives the trade-off. It reduces cost and risk because less software is developed
+    from scratch. It also gives faster delivery and deployment. The disadvantages are
+    inevitable requirements compromises, so the system may not meet the real needs of users.
+    The organisation also loses control over the evolution of reused system elements.</p>
+
+  <h2>The four basic process activities in detail</h2>
+
+  <h3>1. Software specification (pages 21–22)</h3>
+
+  <p>Page 22 defines software specification as the process of establishing what services are
+    required and the constraints on the system’s operation and development. The requirements
+    engineering process has three parts:</p>
+
+  <ul>
+    <li><strong>Requirements elicitation and analysis:</strong> find out what the system
+      stakeholders require or expect from the system.</li>
+    <li><strong>Requirements specification:</strong> define the requirements in detail.</li>
+    <li><strong>Requirements validation:</strong> check the validity of the requirements.</li>
+  </ul>
+
+  <h3>2. Design and implementation (pages 23–26)</h3>
+
+  <p>This activity converts the system specification into an executable system. Design
+    creates a software structure that realises the specification. Implementation translates
+    that structure into an executable program. The two activities are closely related and may
+    be interleaved.</p>
+
+  <p>Page 25 lists design activities: architectural design, database design, interface
+    design, and component selection and design. Page 26 says implementation can develop a
+    program or configure an application system. Debugging is the activity of finding and
+    correcting faults.</p>
+
+  <h3>3. Software validation (pages 27–29)</h3>
+
+  <p>Verification and validation (V&amp;V) shows that a system conforms to its specification
+    and meets the requirements of the system customer. It includes checking and review
+    processes and system testing. Testing is the most commonly used V&amp;V activity. Page 29
+    gives three testing stages:</p>
+
+  <ul>
+    <li><strong>Component testing:</strong> test individual components independently.</li>
+    <li><strong>System testing:</strong> test the system as a whole, including emergent properties.</li>
+    <li><strong>Customer testing:</strong> test with customer data to check that the system
+      meets the customer’s needs.</li>
+  </ul>
+
+  <h3>4. Software evolution (pages 31–32)</h3>
+
+  <p>Software is flexible and can change. As requirements change, the software must evolve.
+    The boundary between development and evolution, or maintenance, is increasingly
+    irrelevant because fewer systems are completely new.</p>
+
+  <h2>Coping with change (pages 33–46)</h2>
+
+  <p>Page 34 states that change is inevitable in large software projects. Business changes,
+    new technologies, and changing platforms cause change. Change leads to rework, so the cost
+    includes re-analysing requirements and implementing new functionality.</p>
+
+  <p>Page 36 gives two ways to cope:</p>
+
+  <ul>
+    <li><strong>System prototyping:</strong> build a quick version to check customer
+      requirements and the feasibility of design decisions. This supports change anticipation.</li>
+    <li><strong>Incremental delivery:</strong> deliver increments to the customer for comment
+      and experimentation. This supports change avoidance and change tolerance.</li>
+  </ul>
+
+  <p>Page 42 explains incremental delivery. Development and delivery are split into
+    increments. Each increment delivers part of the required functionality. The highest
+    priority requirements go into early increments. Once an increment starts, its requirements
+    are frozen. Later requirements can still evolve.</p>
+
+  <p>Page 45 gives four advantages. Earlier increments deliver customer value. Early
+    increments serve as a prototype for later requirements. The risk of overall project
+    failure is lower. The highest priority services receive more testing.</p>
+
+  <p>Page 46 gives two problems. Common facilities needed by all increments are hard to
+    identify early. Iterative specification also conflicts with contracts that require the
+    complete specification up front.</p>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Connection to Question 2</span>
+    <p>Question 2 asks about the Capability Maturity Model. CMM belongs to process
+      improvement. Lesson 04 covers pages 47–55. This lesson gives the process definitions
+      that make that answer complete.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+
+  <p>These questions are our own practice. They are not from the PDFs.</p>
+
+  <details class="plain">
+    <summary><strong>Define a software process and name its four activities.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Answer</span>
+      <p>A software process is a structured set of activities required to develop a software
+        system. The four activities are specification, design and implementation, validation,
+        and evolution.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Compare the waterfall model, incremental development, and integration and configuration.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Answer</span>
+      <p>The waterfall model is plan-driven with separate phases. It is hard to change once
+        development is under way. Incremental development interleaves specification,
+        development, and validation. It gives earlier delivery and feedback but can be hard to
+        manage and can degrade structure. Integration and configuration assembles the system
+        from existing reusable components. It reduces cost and risk but can compromise
+        requirements and reduce control over evolution.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>What is the difference between verification and validation?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Answer</span>
+      <p>The slides use the combined term verification and validation (V&amp;V). Page 27 says
+        V&amp;V shows that a system conforms to its specification and meets the requirements of
+        the system customer. It includes checking, reviews, and system testing.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>How do prototyping and incremental delivery help teams cope with change?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Answer</span>
+      <p>A prototype is a quick version used to check requirements and design options. It
+        supports change anticipation. Incremental delivery sends increments to the customer for
+        feedback. It supports change avoidance and change tolerance. Both approaches reduce the
+        risk of discovering major problems late.</p>
+    </div>
+  </details>
+
+  <h2>Practice quiz <span class="chip">our own practice</span></h2>
+
+  <p>This quiz marks itself. It is our own practice, not a question from the PDFs.</p>
+
+  <div class="quiz" data-answer="1" data-why="Yes. Page 3 says a software process is a structured set of activities required to develop a software system.">
+    <p class="quiz__q">Which definition matches Chapter 2, page 3?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">A programming language and its tools</button>
+      <button class="quiz__opt">A structured set of activities required to develop a software system</button>
+      <button class="quiz__opt">A document that lists requirements</button>
+      <button class="quiz__opt">A model that shows only the code structure</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="2" data-why="Yes. Page 7 names waterfall, incremental development, and integration and configuration.">
+    <p class="quiz__q">Which list gives the three software process models on page 7?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Scrum, XP, and Waterfall</button>
+      <button class="quiz__opt">Waterfall, spiral, and agile</button>
+      <button class="quiz__opt">Waterfall, incremental development, and integration and configuration</button>
+      <button class="quiz__opt">Rapid prototyping, incremental delivery, and CMM</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. Page 12 says incremental development reduces the cost of accommodating changing requirements, gives easier customer feedback, and delivers useful software sooner.">
+    <p class="quiz__q">Which is a benefit of incremental development from page 12?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Lower cost of accommodating changing requirements</button>
+      <button class="quiz__opt">The process becomes fully visible without documents</button>
+      <button class="quiz__opt">System structure never degrades</button>
+      <button class="quiz__opt">Requirements can never change within an increment</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. Page 29 lists component testing, system testing, and customer testing.">
+    <p class="quiz__q">Which list gives the testing stages on page 29?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Unit, integration, regression</button>
+      <button class="quiz__opt">Alpha, beta, acceptance</button>
+      <button class="quiz__opt">Static, dynamic, formal</button>
+      <button class="quiz__opt">Component, system, customer</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <details>
+    <summary>Recall from memory: process definitions, three models, and four activities (our own practice)</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <p>A software process is a structured set of activities required to develop a software
+        system. It includes specification, design and implementation, validation, and
+        evolution. A process model is an abstract representation of a process from a
+        particular perspective.</p>
+      <p>The three models are the waterfall model, incremental development, and integration
+        and configuration. Waterfall has separate phases and is plan-driven. Incremental
+        development interleaves specification, development, and validation. Integration and
+        configuration assembles the system from reusable components.</p>
+    </div>
+  </details>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Read this next</span>
+    <p>Lesson 04 answers Question 2 directly. It covers process improvement, the process
+      maturity approach, and the five CMM levels.</p>
+  </div>
+
+  <div class="nav">
+    <a href="../index.html">← All lessons</a>
+    <a href="0002-insulin-pump-and-cases.html">← Previous: the insulin pump</a>
+    <a href="0004-process-improvement-and-cmm.html">Next: CMM →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">This lesson supports Question 2. The exam answer must focus on CMM
+    from Lesson 04.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

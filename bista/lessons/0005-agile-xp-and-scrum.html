@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 05 — Agile development, XP, and Scrum</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 05 · Background for Question 3 · Chapter 3, pages 3–43 and Agile Development deck, pages 4–42 · medium priority · about 35 minutes</p>
+    <h1>Agile development, XP, and Scrum</h1>
+    <p class="standfirst">Question 3 asks how agile methods scale up to large systems. First
+      learn what agile methods value and how XP and Scrum work. This background explains why
+      scaling is difficult.</p>
+  </header>
+
+  <h2>Why agile methods appeared</h2>
+
+  <p>Page 3 gives the business reason. Rapid development and delivery are often the most
+    important requirement for software systems. Businesses operate in a fast-changing
+    environment, and it is practically impossible to produce a stable set of software
+    requirements. Software must evolve quickly to reflect changing business needs. Plan-driven
+    development is essential for some systems, but it does not meet these business needs.</p>
+
+  <p>Agile development methods emerged in the late 1990s. Their aim was to radically reduce
+    the delivery time for working software systems. Page 4 gives the main features:</p>
+
+  <ul>
+    <li>Program specification, design, and implementation are interleaved.</li>
+    <li>The system is developed as a series of versions or increments. Stakeholders take part
+      in version specification and evaluation.</li>
+    <li>New versions are delivered frequently for evaluation.</li>
+    <li>Extensive tool support, such as automated testing tools, supports development.</li>
+    <li>Documentation is minimal. The focus is on working code.</li>
+  </ul>
+
+  <p>Page 8 states the aim of agile methods. They aim to reduce process overheads, for example
+    by limiting documentation, and to respond quickly to changing requirements without
+    excessive rework.</p>
+
+  <h2>The Agile Manifesto values</h2>
+
+  <p>Page 9 gives four value pairs. The items on the left are valued more. The slide also says
+    the items on the right still have value.</p>
+
+  <table>
+    <thead><tr><th>Value more</th><th>Over</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Individuals and interactions</strong></td><td>Processes and tools</td></tr>
+      <tr><td><strong>Working software</strong></td><td>Comprehensive documentation</td></tr>
+      <tr><td><strong>Customer collaboration</strong></td><td>Contract negotiation</td></tr>
+      <tr><td><strong>Responding to change</strong></td><td>Following a plan</td></tr>
+    </tbody>
+  </table>
+
+  <h2>The five principles of agile methods</h2>
+
+  <p>Page 10 gives five principles:</p>
+
+  <table>
+    <thead><tr><th>Principle</th><th>Meaning from page 10</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Customer involvement</strong></td>
+        <td>Customers should be closely involved throughout development. They provide and
+          prioritise new requirements and evaluate iterations.</td>
+      </tr>
+      <tr>
+        <td><strong>Incremental delivery</strong></td>
+        <td>The software is developed in increments. The customer specifies the requirements
+          for each increment.</td>
+      </tr>
+      <tr>
+        <td><strong>People not process</strong></td>
+        <td>Recognise and use the skills of the development team. Let members develop their
+          own ways of working without prescriptive processes.</td>
+      </tr>
+      <tr>
+        <td><strong>Embrace change</strong></td>
+        <td>Expect requirements to change. Design the system to accommodate change.</td>
+      </tr>
+      <tr>
+        <td><strong>Maintain simplicity</strong></td>
+        <td>Keep both the software and the development process simple. Actively remove
+          complexity.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>Page 11 says agile methods fit two situations. The first is product development for a
+    small or medium-sized product for sale. The second is custom system development inside an
+    organisation where the customer will take part and where few external rules and
+    regulations affect the software.</p>
+
+  <h2>Extra points from the Agile Development deck</h2>
+
+  <p>The separate Agile Development deck covers the same ideas in more depth. Use these points
+    as supporting detail:</p>
+
+  <ul>
+    <li><strong>Agile development</strong> is a philosophy plus a set of development guidelines.
+      The philosophy encourages customer satisfaction and early delivery, small motivated
+      teams, informal methods, minimal work products, and simplicity. The guidelines stress
+      delivery over analysis and design and active communication between developers and
+      customers (p. 5).</li>
+    <li><strong>Agility</strong> is an effective response to change. It encourages simple
+      communication, rapid delivery of operational software, customer participation, flexible
+      planning, and focus on essential work products (p. 6).</li>
+    <li><strong>An agile process</strong> is an iterative approach. The customer evaluates each
+      software increment regularly and gives feedback. The team adapts the process to that
+      feedback (p. 12).</li>
+    <li><strong>Human factors</strong> matter. The deck lists competence, common focus,
+      collaboration, decision-making ability, fuzzy problem-solving ability, mutual trust and
+      respect, and self-organisation (pp. 16–18).</li>
+    <li><strong>Other agile process models</strong> include Adaptive Software Development,
+      Scrum, DSDM, Crystal, Feature Driven Development, Lean Software Development, Agile
+      Modeling, and Agile Unified Process (p. 38).</li>
+  </ul>
+
+  <h2>Extreme Programming (XP)</h2>
+
+  <p>Page 13 describes XP as a very influential agile method from the late 1990s. It takes an
+    extreme approach to iterative development:</p>
+
+  <ul>
+    <li>New versions may be built several times per day.</li>
+    <li>Increments are delivered to customers every two weeks.</li>
+    <li>All tests run for every build. The build is accepted only if the tests pass.</li>
+  </ul>
+
+  <h3>XP practices</h3>
+
+  <p>Pages 15 and 16 list the practices. Learn a few well:</p>
+
+  <table>
+    <thead><tr><th>Practice</th><th>Meaning from the slides</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Incremental planning</strong></td>
+        <td>Record requirements on story cards. Choose stories for a release by available time
+          and priority. Developers break stories into tasks.</td>
+      </tr>
+      <tr>
+        <td><strong>Small releases</strong></td>
+        <td>Develop the smallest useful set of functionality first. Release often and add
+          functionality incrementally.</td>
+      </tr>
+      <tr>
+        <td><strong>Simple design</strong></td>
+        <td>Do enough design for current requirements and no more.</td>
+      </tr>
+      <tr>
+        <td><strong>Test-first development</strong></td>
+        <td>Write automated tests for new functionality before implementing it.</td>
+      </tr>
+      <tr>
+        <td><strong>Refactoring</strong></td>
+        <td>Continuously improve the code to keep it simple and maintainable.</td>
+      </tr>
+      <tr>
+        <td><strong>Pair programming</strong></td>
+        <td>Two developers work together, check each other’s work, and share knowledge.</td>
+      </tr>
+      <tr>
+        <td><strong>Collective ownership</strong></td>
+        <td>Any developer can change any code. No islands of expertise develop.</td>
+      </tr>
+      <tr>
+        <td><strong>Continuous integration</strong></td>
+        <td>Integrate each task as soon as it is complete. All unit tests must pass after
+          integration.</td>
+      </tr>
+      <tr>
+        <td><strong>Sustainable pace</strong></td>
+        <td>Do not rely on large amounts of overtime. It reduces code quality and medium-term
+          productivity.</td>
+      </tr>
+      <tr>
+        <td><strong>On-site customer</strong></td>
+        <td>The customer is a member of the team and brings requirements for implementation.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Three XP techniques in more detail</h3>
+
+  <ul>
+    <li><strong>User stories (page 19):</strong> the customer or user is part of the XP team
+      and decides requirements. Requirements are expressed as user stories or scenarios on
+      cards. The team breaks them into tasks for schedule and cost estimates. The customer
+      chooses stories for the next release.</li>
+    <li><strong>Refactoring (pages 22–23):</strong> XP does not try to anticipate every future
+      change. It uses constant code improvement so that change is easier when it is needed.
+      This improves understandability and reduces the need for documentation. Architecture
+      refactoring can be expensive.</li>
+    <li><strong>Test-first development and test automation (pages 25–30):</strong> tests are
+      written before code. Tests are executable and run automatically. All old and new tests
+      run when functionality is added. Customer involvement helps create acceptance tests.
+      Problems include shortcuts in writing tests, difficulty testing some interfaces, and
+      judging test completeness.</li>
+    <li><strong>Pair programming (pages 31–32):</strong> programmers work in pairs at the same
+      computer. It spreads knowledge, provides informal review, and encourages refactoring.
+      Pairs change so that all team members work together.</li>
+  </ul>
+
+  <h3>XP values, process, and IXP from the Agile Development deck</h3>
+
+  <p>The Agile Development deck adds the five XP values: communication, simplicity, feedback,
+    courage, and respect (pp. 19–22). It describes the XP process as planning, design, coding,
+    and testing (pp. 23–30). Planning uses user stories with a customer-assigned value and a
+    team-assigned cost. A story larger than three weeks is split into smaller stories. Design
+    uses CRC cards and spike solutions. Coding starts with unit tests and uses pair
+    programming. Testing uses unit tests, regression tests, integration tests, and acceptance
+    tests derived from user stories.</p>
+
+  <p>Industrial Extreme Programming (IXP) is an evolution of XP for large organisations
+    (pp. 32–36). It includes readiness assessment, project community, project chartering,
+    test-driven management, retrospectives, and continuous learning. These are extra slide
+    details. They are not needed for the 3-mark Question 3 answer.</p>
+
+  <h2>Scrum</h2>
+
+  <p>Page 35 defines Scrum as an agile method that focuses on managing iterative development
+    rather than specific agile practices. It has three phases:</p>
+
+  <ol>
+    <li><strong>Initial phase:</strong> outline planning. Establish general objectives for the
+      project and design the software architecture.</li>
+    <li><strong>Sprint cycles:</strong> each cycle develops an increment of the system.</li>
+    <li><strong>Project closure phase:</strong> wrap up the project, complete required
+      documentation such as help frames and user manuals, and assess lessons learned.</li>
+  </ol>
+
+  <h3>Scrum terms</h3>
+
+  <table>
+    <thead><tr><th>Term</th><th>Meaning from pages 36–37</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Development team</strong></td><td>A self-organising group of software developers, no more than seven people. They develop the software and essential documents.</td></tr>
+      <tr><td><strong>Potentially shippable product increment</strong></td><td>The software increment delivered from a sprint. It should be in a finished state and need no more work such as testing before it joins the final product. In practice this is not always achievable.</td></tr>
+      <tr><td><strong>Product backlog</strong></td><td>A list of to-do items. These may be feature definitions, software requirements, user stories, or supplementary tasks such as architecture definition or user documentation.</td></tr>
+      <tr><td><strong>Product owner</strong></td><td>A person or small group identifies product features or requirements. They prioritise these items and review the backlog to keep the project aligned with business needs.</td></tr>
+      <tr><td><strong>Scrum</strong></td><td>A daily meeting of the Scrum team. It reviews progress and prioritises the work for that day.</td></tr>
+      <tr><td><strong>ScrumMaster</strong></td><td>Ensures the team follows the Scrum process and guides the team in its use. Interfaces with the rest of the company and protects the team from outside interference.</td></tr>
+      <tr><td><strong>Sprint</strong></td><td>A development iteration. Sprints are usually 2–4 weeks long.</td></tr>
+      <tr><td><strong>Velocity</strong></td><td>An estimate of how much product backlog effort the team can cover in one sprint.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>The Scrum sprint cycle</h3>
+
+  <p>Page 39 says sprints have a fixed length, normally 2–4 weeks. Planning starts with the
+    product backlog. In the selection phase, the whole team works with the customer to select
+    features from the backlog for the sprint.</p>
+
+  <p>Page 40 describes the rest of the cycle. The team organises itself to develop the
+    software. During the sprint, the team is isolated from the customer and the organisation.
+    Communication goes through the ScrumMaster. At the end, the team reviews and presents the
+    work to stakeholders. The team then starts the next sprint.</p>
+
+  <p>Page 41 describes teamwork in Scrum. The ScrumMaster facilitates daily meetings, tracks
+    the backlog, records decisions, measures progress, and communicates with customers and
+    management. The whole team attends short daily meetings to share progress, problems, and
+    plans. Page 42 lists benefits. Work moves in manageable chunks. Unstable requirements do
+    not stop progress. Communication improves. Customers see on-time increments and give
+    feedback. Trust grows between customers and developers.</p>
+
+  <p>The Agile Development deck adds that Scrum suits projects with tight timelines, changing
+    requirements, and business criticality (p. 39). Its framework activities are requirement,
+    analysis, design, evolution, and delivery. The product backlog is prioritised and
+    changeable. Sprints are time-boxed units of work. The daily meeting lasts 15 minutes. Each
+    member answers three questions: what they did since the last meeting, what obstacles
+    exist, and what they plan to do before the next meeting. At the end, the team shows new
+    functionality to the
+    customer (pp. 39–41).</p>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Why this matters for Question 3</span>
+    <p>Agile methods work well with a small co-located team, close customer involvement,
+      informal communication, minimal documentation, and frequent feedback. Large systems
+      break these assumptions. Lesson 06 uses these points to explain why scaling up is
+      difficult and what practices help.</p>
+  </div>
+
+  <h2>Check yourself</h2>
+
+  <p>These questions are our own practice. They are not from the PDFs.</p>
+
+  <details class="plain">
+    <summary><strong>State the four values of the Agile Manifesto from page 9.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Answer</span>
+      <p>Value individuals and interactions over processes and tools. Value working software
+        over comprehensive documentation. Value customer collaboration over contract
+        negotiation. Value responding to change over following a plan. The items on the right
+        still have value.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Name five agile principles from page 10.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Answer</span>
+      <p>Customer involvement, incremental delivery, people not process, embrace change, and
+        maintain simplicity.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Name four XP practices and explain one of them.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Answer</span>
+      <p>Examples: incremental planning, small releases, simple design, test-first
+        development, refactoring, pair programming, collective ownership, continuous
+        integration, sustainable pace, and on-site customer. For test-first development, the
+        team writes automated tests before the code. All tests run for every build, and the
+        build is accepted only if tests pass.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Describe the Scrum sprint cycle and three Scrum terms.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Answer</span>
+      <p>Sprints are fixed-length iterations, usually 2–4 weeks. Planning starts with the
+        product backlog. The team and customer select backlog items for the sprint. The team
+        organises itself and works in isolation from the customer. At the end, the team
+        reviews the work with stakeholders and starts the next sprint. Scrum terms include
+        product owner, ScrumMaster, sprint, and velocity. The product owner prioritises the
+        backlog. The ScrumMaster guides the process and protects the team. A sprint is a
+        development iteration. Velocity estimates the backlog work that the team can cover in
+        one sprint.</p>
+    </div>
+  </details>
+
+  <h2>Practice quiz <span class="chip">our own practice</span></h2>
+
+  <p>This quiz marks itself. It is our own practice, not a question from the PDFs.</p>
+
+  <div class="quiz" data-answer="1" data-why="Yes. Page 9 gives the four agile value pairs from the manifesto.">
+    <p class="quiz__q">Which pair is one of the four Agile Manifesto value pairs on page 9?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Comprehensive documentation over working software</button>
+      <button class="quiz__opt">Working software over comprehensive documentation</button>
+      <button class="quiz__opt">Following a plan over responding to change</button>
+      <button class="quiz__opt">Processes and tools over individuals and interactions</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="2" data-why="Yes. Page 26 says test-driven development writes tests before code so that the requirements are clear and tests can run automatically.">
+    <p class="quiz__q">Which XP practice writes tests before the code?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Pair programming</button>
+      <button class="quiz__opt">Collective ownership</button>
+      <button class="quiz__opt">Test-first development</button>
+      <button class="quiz__opt">Sustainable pace</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. Page 35 says Scrum has an initial planning phase, series of sprint cycles, and a project closure phase.">
+    <p class="quiz__q">Which list gives the three phases of Scrum from page 35?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Initial phase, sprint cycles, project closure phase</button>
+      <button class="quiz__opt">Requirements, design, testing</button>
+      <button class="quiz__opt">Planning game, refactoring, pair programming</button>
+      <button class="quiz__opt">Alpha, beta, release</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. Page 36 defines the product owner as the person who identifies and prioritises features and reviews the backlog.">
+    <p class="quiz__q">Who identifies product features, prioritises them, and reviews the product backlog?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">ScrumMaster</button>
+      <button class="quiz__opt">Development team</button>
+      <button class="quiz__opt">Customer tester</button>
+      <button class="quiz__opt">Product owner</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <details>
+    <summary>Recall from memory: agile values, XP practices, and Scrum basics (our own practice)</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <p>Agile methods deliver working software in short increments, involve the customer, and
+        respond to change. The Agile Manifesto values individuals and interactions, working
+        software, customer collaboration, and responding to change over the items on the
+        right.</p>
+      <p>XP practices include test-first development, refactoring, pair programming, continuous
+        integration, small releases, simple design, and an on-site customer.</p>
+      <p>Scrum manages iterative development with sprints. The product owner prioritises the
+        product backlog. The ScrumMaster guides the process and protects the team. The team
+        holds a short daily Scrum and reviews the increment with stakeholders at the end of
+        each sprint.</p>
+    </div>
+  </details>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Read this next</span>
+    <p>Lesson 06 answers Question 3. It shows why these agile assumptions fail at large scale
+      and what the slides recommend.</p>
+  </div>
+
+  <div class="nav">
+    <a href="../index.html">← All lessons</a>
+    <a href="0004-process-improvement-and-cmm.html">← Previous: CMM</a>
+    <a href="0006-scaling-agile-up.html">Next: scaling agile up →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">For Question 3, you do not need to describe all of XP and Scrum.
+    Remember the small-team assumptions and move to Lesson 06.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

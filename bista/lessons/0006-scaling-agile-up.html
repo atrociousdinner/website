@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 06 — Scaling agile methods to large systems</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 06 · Question 3 · Chapter 3, pages 44–66 · high priority · about 30 minutes</p>
+    <h1>Scaling agile methods to large systems</h1>
+    <p class="standfirst">Question 3 is worth 3 marks. The slides give the definition of
+      scaling up, the problems with large systems, the changes needed, and Multi-team Scrum
+      as a practical response. Build the answer in that order.</p>
+  </header>
+
+  <h2>Scaling up and scaling out</h2>
+
+  <p>Page 45 explains why scaling is needed. Agile methods have proved successful for small
+    and medium-sized projects that a small co-located team can develop. Their success may come
+    from improved communication when everyone works together. Scaling up agile methods means
+    changing these practices to cope with larger, longer projects that have multiple
+    development teams, perhaps in different locations.</p>
+
+  <p>Page 46 gives the two exact definitions. Learn both, because the paper uses the term
+    “scaling up”.</p>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">Definitions · Ch3 p. 46</span>
+    <p><strong>Scaling up</strong> is concerned with using agile methods for developing large
+      software systems that cannot be developed by a small team.</p>
+    <p><strong>Scaling out</strong> is concerned with how agile methods can be introduced
+      across a large organisation with many years of software development experience.</p>
+  </div>
+
+  <p>Page 46 also says that scaling agile methods must maintain these agile fundamentals:</p>
+
+  <ul>
+    <li>Flexible planning.</li>
+    <li>Frequent system releases.</li>
+    <li>Continuous integration.</li>
+    <li>Test-driven development.</li>
+    <li>Good team communications.</li>
+  </ul>
+
+  <figure class="source">
+    <img class="fig" src="../assets/slides/ch3-p46-scaling-out-and-up.png" alt="Slide 46 from Chapter 3. Scaling out and scaling up. It defines scaling up as using agile methods for developing large software systems that cannot be developed by a small team. It defines scaling out as introducing agile methods across a large organisation with many years of software development experience. It lists agile fundamentals to maintain: flexible planning, frequent system releases, continuous integration, test-driven development, and good team communications.">
+    <figcaption>Exact slide image: Ch3 Agile SW Dev.pdf, page 46. This slide gives the
+      definitions used in Question 3.</figcaption>
+  </figure>
+
+  <h2>Why agile methods are hard to scale</h2>
+
+  <p>Page 47 lists three practical problems:</p>
+
+  <ul>
+    <li>The informality of agile development is incompatible with the legal approach to
+      contract definition used in large companies.</li>
+    <li>Agile methods suit new software development more than software maintenance. Yet most
+      software costs in large companies come from maintaining existing systems.</li>
+    <li>Agile methods are designed for small co-located teams. Much software development now
+      uses worldwide distributed teams.</li>
+  </ul>
+
+  <h3>Contractual issues (page 48)</h3>
+
+  <p>Most contracts for custom systems are based on a specification. A specification sets out
+    what the developer must implement for the customer. This prevents the interleaving of
+    specification and development that agile methods use. A contract that pays for developer
+    time rather than functionality would fit agile development. Many legal departments see
+    that arrangement as high risk because the delivered functionality cannot be guaranteed.</p>
+
+  <h3>Agile methods and maintenance (pages 49–50)</h3>
+
+  <p>Most organisations spend more on maintaining existing software than on new development.
+    Agile methods must therefore support maintenance as well as original development. Page 49
+    asks two questions:</p>
+
+  <ul>
+    <li>Are systems developed with agile methods maintainable, given the minimal formal
+      documentation?</li>
+    <li>Can agile methods evolve a system in response to customer change requests?</li>
+  </ul>
+
+  <p>Page 50 lists the key problems: lack of product documentation, keeping customers
+    involved, and maintaining continuity of the development team. Agile development relies on
+    the team knowing what has to be done. For long-lifetime systems, the original developers
+    will not always remain on the system.</p>
+
+  <h3>Agile and plan-driven methods together (page 51)</h3>
+
+  <p>Page 51 says most projects include elements of plan-driven and agile processes. Three
+    questions decide the balance:</p>
+
+  <ol>
+    <li>Is a very detailed specification and design needed before implementation? If yes, a
+      plan-driven approach is probably needed.</li>
+    <li>Is incremental delivery with rapid customer feedback realistic? If yes, consider agile
+      methods.</li>
+    <li>How large is the system? Agile methods work best for a small co-located team that can
+      communicate informally. Large systems need larger teams, so a plan-driven approach may
+      be needed.</li>
+  </ol>
+
+  <p>Pages 52–53 add conflicts between agile principles and organisational practice. Customer
+    involvement needs a customer who can spend time with the team and represent all
+    stakeholders. Prioritising change is hard with many stakeholders. Incremental delivery
+    can conflict with long-term business planning. Simplicity work can lose out to delivery
+    pressure. Some people do not fit the intense involvement that agile methods expect.</p>
+
+  <h2>Characteristics of large systems</h2>
+
+  <p>Page 58 gives three features of large systems:</p>
+
+  <ul>
+    <li>They are usually collections of separate, communicating systems. Separate teams
+      develop each system, often in different places and time zones.</li>
+    <li>They are brownfield systems. They include and interact with a number of existing
+      systems. Many requirements concern this interaction, so they do not lend themselves to
+      flexibility and incremental development.</li>
+    <li>When several systems are integrated, a significant part of development is system
+      configuration rather than original code development.</li>
+  </ul>
+
+  <p>Page 59 adds three more constraints:</p>
+
+  <ul>
+    <li>External rules and regulations often limit how the system can be developed.</li>
+    <li>Large systems have a long procurement and development time. It is hard to keep a
+      coherent team that knows the system over that period.</li>
+    <li>They have a diverse set of stakeholders. It is practically impossible to involve all
+      of them in development.</li>
+  </ul>
+
+  <p>Page 60 groups the factors in one figure. The factors around the large software system
+    are system of systems, brownfield development, diverse stakeholders, prolonged
+    procurement, system configuration, and regulatory constraints.</p>
+
+  <figure class="source">
+    <img class="fig" src="../assets/slides/ch3-p60-factors-large-systems.png" alt="Slide 60 from Chapter 3. Factors in large systems. A central oval labelled Large software system is surrounded by six factor ovals: System of systems, Brownfield development, Diverse stakeholders, Prolonged procurement, System configuration, and Regulatory constraints.">
+    <figcaption>Exact slide image: Ch3 Agile SW Dev.pdf, page 60. The six factors explain
+      why large systems do not fit a small-team agile model.</figcaption>
+  </figure>
+
+  <h2>IBM’s agility at scale model</h2>
+
+  <p>Page 61 shows three nested levels. The innermost level is <strong>core agile
+    development</strong>. It uses a value-driven lifecycle, self-organising teams, and a focus
+    on construction. The middle level is <strong>disciplined agile delivery</strong>. It uses
+    a risk-value driven lifecycle, self-organising teams with an appropriate governance
+    framework, and a full delivery lifecycle. The outer level is <strong>agility at
+    scale</strong>. It applies disciplined agile delivery where scaling factors exist. The
+    slide lists these factors: large team size, geographic distribution, regulatory
+    compliance, domain complexity, organisation distribution, technical complexity,
+    organisational complexity, and enterprise discipline.</p>
+
+  <figure class="source">
+    <img class="fig" src="../assets/slides/ch3-p61-agility-at-scale.png" alt="Slide 61 from Chapter 3. IBM’s agility at scale model. Three nested rings show Core agile development in the centre, Disciplined agile delivery in the middle, and Agility at scale on the outside. The outer ring lists scaling factors: large team size, geographic distribution, regulatory compliance, domain complexity, organization distribution, technical complexity, organizational complexity, and enterprise discipline.">
+    <figcaption>Exact slide image: Ch3 Agile SW Dev.pdf, page 61. The model separates core
+      agile development from disciplined delivery and large-scale agility.</figcaption>
+  </figure>
+
+  <h2>Scaling up to large systems: the changes needed</h2>
+
+  <p>Page 62 lists five points. This list is the core of the 3-mark answer:</p>
+
+  <ol>
+    <li>A completely incremental approach to requirements engineering is impossible.</li>
+    <li>There cannot be a single product owner or customer representative.</li>
+    <li>For large systems development, it is not possible to focus only on the code of the
+      system.</li>
+    <li>Cross-team communication mechanisms have to be designed and used.</li>
+    <li>Continuous integration is practically impossible. However, it is essential to
+      maintain frequent system builds and regular releases of the system.</li>
+  </ol>
+
+  <h3>Multi-team Scrum (page 63)</h3>
+
+  <p>Page 63 gives four practices for multi-team Scrum:</p>
+
+  <table>
+    <thead><tr><th>Practice</th><th>Meaning from page 63</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Role replication</strong></td>
+        <td>Each team has a Product Owner for its work component and a ScrumMaster.</td>
+      </tr>
+      <tr>
+        <td><strong>Product architects</strong></td>
+        <td>Each team chooses a product architect. The architects collaborate to design and
+          evolve the overall system architecture.</td>
+      </tr>
+      <tr>
+        <td><strong>Release alignment</strong></td>
+        <td>Align the product release dates of each team so that the teams produce a
+          demonstrable and complete system.</td>
+      </tr>
+      <tr>
+        <td><strong>Scrum of Scrums</strong></td>
+        <td>Hold a daily Scrum of Scrums. Representatives from each team meet to discuss
+          progress and plan work.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>Agile methods across organisations (page 64)</h3>
+
+  <p>Page 64 gives four organisational barriers:</p>
+
+  <ul>
+    <li>Project managers without agile experience may be unwilling to accept the risk of a new
+      approach.</li>
+    <li>Large organisations have quality procedures and standards. Their bureaucratic nature
+      may conflict with agile methods.</li>
+    <li>Agile methods work best with highly skilled team members. Large organisations have a
+      wide range of skill levels.</li>
+    <li>There may be cultural resistance, especially in organisations with a long history of
+      conventional systems engineering processes.</li>
+  </ul>
+
+  <h2>Key point</h2>
+
+  <p>Page 66 gives the conclusion. Use it to close your answer:</p>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">Key point · Ch3 p. 66</span>
+    <p>Scaling agile methods for large systems is difficult. Large systems need up-front design
+      and some documentation, and organisational practice may conflict with the informality
+      of agile approaches.</p>
+  </div>
+
+  <p>Page 66 also says that Scrum is an agile method that provides a project management
+    framework around sprints. It adds that many practical development methods mix plan-based
+    and agile development.</p>
+
+  <h2>The 3-mark answer</h2>
+
+  <div class="answer">
+    <span class="answer__label">Model answer for Question 3</span>
+    <p><strong>Scaling up</strong> means using agile methods for large software systems that
+      cannot be developed by a small team. Agile methods work well for small co-located teams
+      with informal communication, close customer involvement, and minimal documentation.
+      Large systems break these assumptions. They are often collections of separate systems
+      with distributed teams, brownfield components, regulatory constraints, long procurement
+      times, and many stakeholders.</p>
+    <p>Scaling up is difficult. A completely incremental requirements process is impossible.
+      There cannot be a single product owner. Teams cannot focus only on code. They need
+      designed cross-team communication. Continuous integration is practically impossible, so
+      teams must maintain frequent builds and regular releases. Multi-team Scrum responds with
+      role replication, product architects, release alignment, and a Scrum of Scrums.</p>
+    <p>Large systems still need up-front design and some documentation. Organisational
+      practice may also conflict with the informality of agile methods. Most practical
+      projects therefore mix plan-driven and agile elements.</p>
+  </div>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Trap: marks lost on scaling up</span>
+    <ul>
+      <li>Do not confuse scaling up with scaling out. Scaling up is about large systems.
+        Scaling out is about introducing agile across a large organisation.</li>
+      <li>Do not write that continuous integration works normally at scale. Page 62 says it is
+        practically impossible, but frequent builds and regular releases are essential.</li>
+      <li>Do not say agile is simply abandoned. Page 66 says practical methods mix plan-based
+        and agile development.</li>
+      <li>Include the conclusion: scaling is difficult and needs up-front design and some
+        documentation.</li>
+      <li>Name at least one response from page 63, such as Multi-team Scrum with a Scrum of
+        Scrums.</li>
+    </ul>
+  </div>
+
+  <h2>Check yourself</h2>
+
+  <p>These questions are our own practice. They are not from the PDFs.</p>
+
+  <details class="plain">
+    <summary><strong>Define scaling up and scaling out.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Answer</span>
+      <p>Scaling up is using agile methods for developing large software systems that cannot
+        be developed by a small team. Scaling out is introducing agile methods across a large
+        organisation with many years of software development experience.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>List the agile fundamentals that must be maintained when scaling (page 46).</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Answer</span>
+      <p>Flexible planning, frequent system releases, continuous integration, test-driven
+        development, and good team communications.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>List the six factors in large systems from the page 60 figure.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Answer</span>
+      <p>System of systems, brownfield development, diverse stakeholders, prolonged
+        procurement, system configuration, and regulatory constraints.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>What are the four Multi-team Scrum practices on page 63?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Answer</span>
+      <p>Role replication, product architects, release alignment, and Scrum of Scrums.</p>
+    </div>
+  </details>
+
+  <h2>Practice quiz <span class="chip">our own practice</span></h2>
+
+  <p>This quiz marks itself. It is our own practice, not a question from the PDFs.</p>
+
+  <div class="quiz" data-answer="1" data-why="Yes. Page 46 defines scaling up as using agile methods for large software systems that cannot be developed by a small team.">
+    <p class="quiz__q">Which sentence defines scaling up?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Introducing agile methods across a large organisation with years of experience</button>
+      <button class="quiz__opt">Using agile methods for large software systems that cannot be developed by a small team</button>
+      <button class="quiz__opt">Writing all requirements before the first sprint</button>
+      <button class="quiz__opt">Replacing plan-driven methods with agile methods in every project</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="2" data-why="Yes. Page 62 says a completely incremental approach to requirements engineering is impossible.">
+    <p class="quiz__q">According to page 62, what is impossible for large systems?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Having frequent system builds</button>
+      <button class="quiz__opt">Using product architects</button>
+      <button class="quiz__opt">A completely incremental approach to requirements engineering</button>
+      <button class="quiz__opt">Holding a Scrum of Scrums</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. Page 63 says representatives from each team meet daily to discuss progress and plan work.">
+    <p class="quiz__q">What is a Scrum of Scrums?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">A daily meeting of representatives from each team</button>
+      <button class="quiz__opt">A single Product Owner for every team</button>
+      <button class="quiz__opt">A shared release date across all products</button>
+      <button class="quiz__opt">A replacement for the sprint review</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. Page 66 concludes that scaling agile methods for large systems is difficult and needs up-front design and some documentation.">
+    <p class="quiz__q">What key conclusion does page 66 give about scaling agile methods?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">It is easy if continuous integration is used.</button>
+      <button class="quiz__opt">It removes the need for documentation.</button>
+      <button class="quiz__opt">It requires a single product owner.</button>
+      <button class="quiz__opt">It is difficult and large systems need up-front design and some documentation.</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <details>
+    <summary>Recall from memory: write the 3-mark scaling-up answer (our own practice)</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <p>Scaling up means using agile methods for large software systems that cannot be
+        developed by a small team. Agile methods work best for small co-located teams with
+        informal communication and close customer involvement. Large systems have multiple
+        distributed teams, brownfield components, regulatory constraints, long procurement,
+        and many stakeholders.</p>
+      <p>Scaling up is difficult. A fully incremental requirements process is impossible.
+        There is no single product owner. Teams cannot focus only on code. Cross-team
+        communication must be designed. Continuous integration is practically impossible, so
+        frequent builds and regular releases are essential. Multi-team Scrum uses role
+        replication, product architects, release alignment, and a Scrum of Scrums.</p>
+      <p>Large systems still need up-front design and some documentation. Practical methods
+        mix plan-based and agile approaches.</p>
+    </div>
+  </details>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Read this next</span>
+    <p>Lesson 07 covers Chapter 4 requirements engineering. It is not on this paper. Read it
+      after you can write the Q1, Q2, and Q3 answers from memory.</p>
+  </div>
+
+  <div class="nav">
+    <a href="../index.html">← All lessons</a>
+    <a href="0005-agile-xp-and-scrum.html">← Previous: agile, XP, and Scrum</a>
+    <a href="0007-requirements-engineering.html">Next: requirements engineering →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">For Question 3, write in three blocks: definition and context, large
+    system problems, and responses plus conclusion.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

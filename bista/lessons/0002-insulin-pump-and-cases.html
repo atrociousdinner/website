@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 02 — The insulin pump and its hardware architecture</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 02 · Question 1, second 2 marks · Chapter 1, pages 34–55 · high priority · about 25 minutes</p>
+    <h1>The insulin pump and its hardware architecture</h1>
+    <p class="standfirst">Question 1 asks you to describe the insulin pump H/W architecture.
+      Learn the purpose from page 37, draw the diagram from page 38, and match each block to
+      its job.</p>
+  </header>
+
+  <h2>What the insulin pump does</h2>
+
+  <p>Page 37 gives the function in four points:</p>
+
+  <ul>
+    <li>The system collects data from a blood sugar sensor.</li>
+    <li>It calculates the amount of insulin required to be injected. The calculation uses the
+      rate of change of blood sugar levels.</li>
+    <li>It sends signals to a micro-pump to deliver the correct dose of insulin.</li>
+    <li>It is a safety-critical system. Low blood sugar can lead to brain malfunctioning, coma,
+      and death. High blood sugar can lead to long-term damage to the eyes and kidneys.</li>
+  </ul>
+
+  <p>The safety point explains why the question treats this system as an engineering case
+    study. The system must always deliver the correct dose.</p>
+
+  <h2>The hardware architecture on page 38</h2>
+
+  <figure class="source">
+    <img class="fig" src="../assets/slides/ch1-p38-insulin-pump-hardware.png" alt="Slide 38 from Chapter 1. The insulin pump hardware architecture. Two outer bands are labelled Insulin reservoir at the top and Power supply at the bottom. Inside these bands are boxes labelled Needle assembly, Pump, Clock, Sensor, Controller, Alarm, Display1, and Display2. Arrows show Sensor to Controller, Clock to Controller, Controller to Pump, Controller to Alarm, Controller to Display1 and Display2, and Needle assembly to Pump. The Pump connects to the Insulin reservoir.">
+    <figcaption>Exact slide image: Ch1 Introduction.pdf, page 38. This is the figure to
+      reproduce for Question 1. The diagram has eight inner blocks and two outer bands.</figcaption>
+  </figure>
+
+  <h2>Blocks and connections</h2>
+
+  <p>Use this table to learn the diagram. The descriptions come from the figure and from page
+    37.</p>
+
+  <table>
+    <thead><tr><th>Block or band</th><th>Figure detail</th><th>Role from the slides</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Sensor</strong></td>
+        <td>Arrow from Sensor to Controller.</td>
+        <td>Collects blood sugar data. The slide calls it the blood sugar sensor.</td>
+      </tr>
+      <tr>
+        <td><strong>Clock</strong></td>
+        <td>Arrow from Clock to Controller.</td>
+        <td>Provides a clock signal to the controller.</td>
+      </tr>
+      <tr>
+        <td><strong>Controller</strong></td>
+        <td>Central block. Receives arrows from Sensor and Clock. Sends arrows to Pump, Alarm, Display1, and Display2.</td>
+        <td>Central control unit. The page 37 description says the system calculates the insulin dose from the rate of change of blood sugar.</td>
+      </tr>
+      <tr>
+        <td><strong>Pump</strong></td>
+        <td>Arrow from Controller to Pump. Two short lines connect Pump to the Insulin reservoir. The diagram also links Needle assembly to Pump.</td>
+        <td>Receives the signal from the controller and delivers the dose to the patient.</td>
+      </tr>
+      <tr>
+        <td><strong>Needle assembly</strong></td>
+        <td>The diagram draws an arrow from Needle assembly to Pump.</td>
+        <td>This is the delivery assembly shown with the pump.</td>
+      </tr>
+      <tr>
+        <td><strong>Alarm</strong></td>
+        <td>Arrow from Controller to Alarm.</td>
+        <td>Receives an output signal from the controller.</td>
+      </tr>
+      <tr>
+        <td><strong>Display1 and Display2</strong></td>
+        <td>Two arrows branch from the bottom of the Controller, one to each display.</td>
+        <td>Receive output signals from the controller.</td>
+      </tr>
+      <tr>
+        <td><strong>Insulin reservoir</strong></td>
+        <td>Outer band at the top of the diagram. The Pump connects to it.</td>
+        <td>Holds the insulin supply for the pump.</td>
+      </tr>
+      <tr>
+        <td><strong>Power supply</strong></td>
+        <td>Outer band at the bottom of the diagram around the whole hardware set.</td>
+        <td>Supplies power to the hardware.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>How to draw the diagram in the exam</h2>
+
+  <ol>
+    <li>Draw a large rectangle. Add a narrow band at the top labelled <strong>Insulin
+      reservoir</strong> and a narrow band at the bottom labelled <strong>Power supply</strong>.</li>
+    <li>Put <strong>Controller</strong> in the centre.</li>
+    <li>Put <strong>Sensor</strong> to the left of the controller and draw an arrow from Sensor
+      to Controller.</li>
+    <li>Put <strong>Clock</strong> above and to the right of the controller and draw an arrow
+      from Clock to Controller.</li>
+    <li>Put <strong>Pump</strong> above the controller and draw an arrow from Controller to
+      Pump.</li>
+    <li>Put <strong>Needle assembly</strong> to the left of the pump and draw the link shown on
+      the slide. Put the pump connection to the Insulin reservoir.</li>
+    <li>Put <strong>Alarm</strong> to the right of the controller and draw an arrow from
+      Controller to Alarm.</li>
+    <li>Put <strong>Display1</strong> and <strong>Display2</strong> below the controller and
+      draw arrows from Controller to both displays.</li>
+  </ol>
+
+  <p>Label every block exactly as the slide labels it. The slide uses “Display1” and
+    “Display2”, not “screen”.</p>
+
+  <h2>The activity model is a different diagram</h2>
+
+  <p>Page 39 presents the activity model of the insulin pump. This diagram lists processing
+    steps such as “Blood sensor”, “Analyse sensor reading”, “Compute insulin”, “Compute pump
+    commands”, and “Control insulin pump”. Question 1 asks for the <strong>H/W
+    architecture</strong>. Use the page 38 diagram for the answer. The page 39 activity model
+    helps you understand the flow.</p>
+
+  <figure class="source">
+    <img class="fig" src="../assets/slides/ch1-p39-insulin-pump-activity.png" alt="Slide 39 from Chapter 1. The activity model of the insulin pump. It shows a flow of activities from Blood sensor to Analyse sensor reading to Blood sugar to Compute insulin to Insulin log. A second chain goes from Insulin dose to Compute pump commands to Pump data to Control insulin pump to Insulin pump. A Log dose step also feeds the Insulin log.">
+    <figcaption>Exact slide image: Ch1 Introduction.pdf, page 39. This is the activity model.
+      The paper asks for the hardware architecture on page 38.</figcaption>
+  </figure>
+
+  <h2>Essential high-level requirements</h2>
+
+  <p>Page 40 lists three requirements. They explain what a correct architecture must guarantee:</p>
+
+  <ol>
+    <li>The system shall be available to deliver insulin when required.</li>
+    <li>The system shall perform reliably and deliver the correct amount of insulin to
+      counteract the current level of blood sugar.</li>
+    <li>The system must therefore be designed and implemented to ensure that the system always
+      meets these requirements.</li>
+  </ol>
+
+  <h2>The 2-mark answer</h2>
+
+  <div class="answer">
+    <span class="answer__label">Model answer for Question 1, second 2 marks</span>
+    <p>The insulin pump is a safety-critical embedded control system. It collects blood sugar
+      data from a sensor. It calculates the required insulin from the rate of change of blood
+      sugar. It sends a signal to a micro-pump to deliver the correct dose.</p>
+    <p>The hardware architecture on page 38 has a central controller. Inside the insulin
+      reservoir and power supply boundaries, it has a Sensor and a Clock that feed the
+      Controller. The Controller sends signals to the Pump, Alarm, Display1, and Display2. The
+      Pump connects to the needle assembly and the insulin reservoir.</p>
+    <p>Your labelled block diagram must include these links. Draw Sensor to Controller, Clock to
+      Controller, Controller to Pump, and Controller to Alarm. Draw Controller to Display1,
+      Controller to Display2, Needle assembly to Pump, and Pump to Insulin reservoir.</p>
+    <p>The system is safety-critical. A wrong dose can cause coma or death from low blood
+      sugar. It can also cause long-term eye and kidney damage from high blood sugar.</p>
+  </div>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Trap: marks lost on the architecture</span>
+    <ul>
+      <li>The paper asks for H/W architecture. Do not submit the page 39 activity model
+        instead of the page 38 block diagram.</li>
+      <li>Do not forget the two outer bands: Insulin reservoir and Power supply.</li>
+      <li>Draw arrows. A list of block names without connections is incomplete.</li>
+      <li>Label both displays. The slide has Display1 and Display2.</li>
+      <li>State the scientific reason for the safety-critical label. The slide names the
+        consequences of low and high blood sugar on page 37.</li>
+    </ul>
+  </div>
+
+  <h2>The rest of the case studies</h2>
+
+  <p>Pages 34–55 give four case studies. The paper asks only about the insulin pump. Read
+    these short summaries for chapter coverage.</p>
+
+  <table>
+    <thead><tr><th>Case study</th><th>What it is</th><th>Key points from the slides</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Mentcare</strong> (pp. 41–46)</td>
+        <td>A patient information system for mental health care.</td>
+        <td>Clinics use a central database and local copies. Key features: individual care
+          management, patient monitoring, and administrative reporting. Main concerns:
+          privacy, safety, and availability.</td>
+      </tr>
+      <tr>
+        <td><strong>Wilderness weather station</strong> (pp. 47–50)</td>
+        <td>A system that collects weather data in remote areas.</td>
+        <td>The weather station system collects data and sends it to a data management and
+          archiving system. A station maintenance system communicates by satellite. Extra
+          functions include fault reporting, power management, and dynamic reconfiguration.</td>
+      </tr>
+      <tr>
+        <td><strong>iLearn</strong> (pp. 51–55)</td>
+        <td>A digital learning environment for schools.</td>
+        <td>A service-oriented system with replaceable services. It has utility services,
+          application services, and configuration services. Integrated services use an API.
+          Independent services are accessed through a browser.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>Check yourself</h2>
+
+  <p>These questions are our own practice. They are not from the PDFs.</p>
+
+  <details class="plain">
+    <summary><strong>Why is the insulin pump called a safety-critical system?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Answer</span>
+      <p>Page 37 says low blood sugar can lead to brain malfunctioning, coma, and death. High
+        blood sugar can lead to long-term consequences such as eye and kidney damage. The
+        system must therefore deliver the correct dose reliably.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Name all eight inner blocks and both outer bands in the page 38 diagram.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Answer</span>
+      <p>The eight inner blocks are Needle assembly, Pump, Clock, Sensor, Controller, Alarm,
+        Display1, and Display2. The two outer bands are Insulin reservoir at the top and Power
+        supply at the bottom.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>List the connections shown on the page 38 diagram.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Answer</span>
+      <p>Sensor to Controller, Clock to Controller, Controller to Pump, and Controller to
+        Alarm. Also Controller to Display1, Controller to Display2, Needle assembly to Pump,
+        and Pump to Insulin reservoir.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>State the three essential high-level requirements from page 40.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Answer</span>
+      <p>1. The system shall be available to deliver insulin when required. 2. The system shall
+        perform reliably and deliver the correct amount of insulin to counteract the current
+        blood sugar level. 3. The system must be designed and implemented to ensure that it
+        always meets these requirements.</p>
+    </div>
+  </details>
+
+  <h2>Practice quiz <span class="chip">our own practice</span></h2>
+
+  <p>This quiz marks itself. It is our own practice, not a question from the PDFs.</p>
+
+  <div class="quiz" data-answer="1" data-why="Yes. Page 38 places all eight inner blocks inside the Insulin reservoir and Power supply bands.">
+    <p class="quiz__q">Which pair names the two outer bands in the hardware architecture diagram?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Sensor and Controller</button>
+      <button class="quiz__opt">Insulin reservoir and Power supply</button>
+      <button class="quiz__opt">Clock and Alarm</button>
+      <button class="quiz__opt">Display1 and Display2</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="2" data-why="Yes. The diagram shows arrows from the Controller to Pump, Alarm, Display1, and Display2.">
+    <p class="quiz__q">Which block sends signals directly to the Pump, Alarm, Display1, and Display2?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Sensor</button>
+      <button class="quiz__opt">Clock</button>
+      <button class="quiz__opt">Controller</button>
+      <button class="quiz__opt">Needle assembly</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. Page 37 says the system collects data from a blood sugar sensor and calculates insulin from the rate of change of blood sugar levels.">
+    <p class="quiz__q">On what basis does the insulin pump calculate the insulin dose?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">The rate of change of blood sugar levels</button>
+      <button class="quiz__opt">The patient’s heart rate</button>
+      <button class="quiz__opt">The clock time only</button>
+      <button class="quiz__opt">The last alarm event</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. Page 40 lists availability, reliable delivery of the correct dose, and a design that always meets these requirements.">
+    <p class="quiz__q">Which statement is one of the three essential high-level requirements on page 40?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">The system shall connect to the internet.</button>
+      <button class="quiz__opt">The system shall use two displays for all alarms.</button>
+      <button class="quiz__opt">The system shall record every dose for ten years.</button>
+      <button class="quiz__opt">The system shall be available to deliver insulin when required.</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <details>
+    <summary>Recall from memory: draw and explain the insulin pump H/W architecture (our own practice)</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer check</span>
+      <p>Your drawing should show the Insulin reservoir at the top and Power supply at the
+        bottom. Inside, Sensor and Clock point to the central Controller. The Controller
+        points to Pump, Alarm, Display1, and Display2. Needle assembly points to Pump. Pump
+        connects to the Insulin reservoir.</p>
+      <p>Your text should say that the system collects blood sugar data. It calculates the
+        insulin dose from the rate of change of blood sugar. It then signals a micro-pump to
+        deliver the dose. The system is safety-critical. A wrong dose can lead to coma or
+        death. High blood sugar can damage eyes and kidneys in the long term.</p>
+    </div>
+  </details>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Read this next</span>
+    <p>Question 2 moves to Chapter 2. Lesson 03 gives the process basics. Lesson 04 gives the
+      CMM answer.</p>
+  </div>
+
+  <div class="nav">
+    <a href="../index.html">← All lessons</a>
+    <a href="0001-software-and-software-engineering.html">← Previous: software and software engineering</a>
+    <a href="0003-software-processes.html">Next: software processes →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Draw the pump diagram three times from memory. The blocks and arrows
+    are worth easy marks.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

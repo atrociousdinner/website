@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COMP 401 — revision cheat sheet</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page page--ref">
+
+  <header class="lesson-head">
+    <p class="eyebrow">COMP 401 · first internal · 10 marks · <span class="noprint">print this</span></p>
+    <h1>Revision cheat sheet</h1>
+    <p class="standfirst">Definitions, diagram labels, CMM levels, and scaling points for the
+      photographed paper. No teaching here. Open the matching lesson if a line is unclear.</p>
+  </header>
+
+  <h2>0 · Paper pattern <span class="chip">50 minutes</span></h2>
+
+  <table>
+    <thead><tr><th>Q</th><th>Task</th><th class="num">Marks</th><th class="num">Time</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">1</td><td>Define software and software engineering. Describe Insulin Pump H/W architecture</td><td class="num">2 + 2</td><td class="num">20 min</td></tr>
+      <tr><td class="mono">2</td><td>Explain Capability Maturity Model (CMM) in Software Engineering.</td><td class="num">3</td><td class="num">15 min</td></tr>
+      <tr><td class="mono">3</td><td>Briefly discuss on scaling up agile method to large system.</td><td class="num">3</td><td class="num">15 min</td></tr>
+    </tbody>
+  </table>
+
+  <p>Rule of thumb: 5 minutes per mark. Q1 has two definitions and one diagram. Q2 has one
+    definition, one five-level list, and one conclusion. Q3 has one definition, one list of
+    problems, and one list of responses.</p>
+
+  <h2>1 · Question 1: definitions <span class="chip">2 marks · Ch1 pp. 7, 12, 14</span></h2>
+
+  <p><strong>Software:</strong> computer programs and associated documentation. Products may
+    be developed for a particular customer or for a general market (p. 7).</p>
+
+  <p><strong>Software engineering:</strong> an engineering discipline. It is concerned with
+    all aspects of software production. This work runs from the early stages of system
+    specification through to maintaining the system after it goes into use (pp. 7, 12). It
+    uses appropriate theories and methods within organisational and financial constraints. It
+    covers technical development, project management, and tools and methods (p. 12).</p>
+
+  <p><strong>Four fundamental activities:</strong> software specification, software
+    development, software validation, software evolution (pp. 7, 14).</p>
+
+  <p><strong>Four attributes of good software:</strong> maintainability, dependability and
+    security, efficiency, acceptability (p. 11).</p>
+
+  <p><strong>Contrasts:</strong> computer science focuses on theory and fundamentals.
+    Software engineering focuses on practical delivery of useful software. System engineering
+    covers hardware, software, and process engineering. Software engineering is part of
+    system engineering (p. 7).</p>
+
+  <h2>2 · Question 1: insulin pump architecture <span class="chip">2 marks · Ch1 pp. 37–40</span></h2>
+
+  <p><strong>Purpose:</strong> collect data from a blood sugar sensor and calculate the
+    insulin dose from the rate of change of blood sugar. Signal a micro-pump to deliver the
+    dose (p. 37). <strong>Safety-critical:</strong> low blood sugar can cause brain
+    malfunction, coma, and death. High blood sugar can cause long-term eye and kidney damage
+    (p. 37).</p>
+
+  <table>
+    <thead><tr><th>Block or band</th><th>Connection shown on p. 38</th></tr></thead>
+    <tbody>
+      <tr><td>Sensor</td><td>Arrow to Controller</td></tr>
+      <tr><td>Clock</td><td>Arrow to Controller</td></tr>
+      <tr><td>Controller</td><td>Receives from Sensor and Clock. Sends arrows to Pump, Alarm, Display1, and Display2</td></tr>
+      <tr><td>Pump</td><td>Receives from Controller. Connects to Insulin reservoir. Linked to Needle assembly</td></tr>
+      <tr><td>Needle assembly</td><td>Arrow to Pump</td></tr>
+      <tr><td>Alarm</td><td>Receives from Controller</td></tr>
+      <tr><td>Display1 and Display2</td><td>Receive arrows from Controller</td></tr>
+      <tr><td>Insulin reservoir</td><td>Top outer band. Connects to Pump</td></tr>
+      <tr><td>Power supply</td><td>Bottom outer band around the full hardware set</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>High-level requirements (p. 40):</strong> available to deliver insulin when
+    required. Reliable delivery of the correct dose for the current blood sugar level.
+    Designed and implemented to always meet these requirements.</p>
+
+  <p><strong>Do not confuse:</strong> page 38 is the H/W architecture. Page 39 is the
+    activity model.</p>
+
+  <p><strong>Other case studies:</strong> Mentcare is a mental health patient information
+    system. Its concerns are privacy, safety, and availability. The wilderness weather station
+    collects remote weather data. Its extra functions include fault reporting, power
+    management, and dynamic reconfiguration. iLearn is a service-oriented learning
+    environment with utility, application, and configuration services (pp. 41–55).</p>
+
+  <h2>3 · Question 2: process context and CMM <span class="chip">3 marks · Ch2 pp. 3–5, 47–55, 58</span></h2>
+
+  <p><strong>Software process:</strong> a structured set of activities required to develop a
+    software system. It includes specification, design and implementation, validation, and
+    evolution (p. 3). A <strong>process model</strong> is an abstract representation of a
+    process from a particular perspective (p. 3).</p>
+
+  <p><strong>Three process models:</strong> waterfall (plan-driven, separate phases),
+    incremental development (interleaved), integration and configuration (assembly from
+    reusable components) (p. 7).</p>
+
+  <p><strong>Process improvement:</strong> understand existing processes and change them to
+    increase product quality or reduce costs and development time (p. 48). <strong>Two
+    approaches:</strong> process maturity and agile (p. 49).</p>
+
+  <p><strong>Process maturity approach:</strong> improve process and project management and
+    introduce good software engineering practice. Maturity reflects how far an organisation
+    has adopted good technical and management practice (p. 49).</p>
+
+  <p><strong>CMM definition:</strong> the SEI capability maturity model. It sits in process
+    improvement. It gives five levels of process maturity.</p>
+
+  <table>
+    <thead><tr><th>Level</th><th>Name (p. 55)</th><th>Meaning (p. 55)</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>Initial</td><td>Essentially uncontrolled</td></tr>
+      <tr><td class="num">2</td><td>Repeatable</td><td>Product management procedures defined and used</td></tr>
+      <tr><td class="num">3</td><td>Defined</td><td>Process management procedures and strategies defined and used</td></tr>
+      <tr><td class="num">4</td><td>Managed</td><td>Quality management strategies defined and used</td></tr>
+      <tr><td class="num">5</td><td>Optimising</td><td>Process improvement strategies defined and used</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Slide label mismatch:</strong> the page 54 ladder uses Level 2 Managed, Level 3
+    Defined, Level 4 Quantitatively managed, Level 5 Optimizing. For the written answer, use
+    the page 55 names and meanings. If you draw page 54, copy its labels.</p>
+
+  <p><strong>Key point (p. 58):</strong> the SEI process maturity framework identifies
+    maturity levels that essentially correspond to the use of good software engineering
+    practice.</p>
+
+  <div class="answer">
+    <span class="answer__label">3-mark answer skeleton</span>
+    <ol>
+      <li>Name CMM as the SEI capability maturity model and place it in process improvement.</li>
+      <li>State the process maturity focus and definition from page 49.</li>
+      <li>List the five levels with meanings from page 55.</li>
+      <li>Close with the page 58 key point about good software engineering practice.</li>
+    </ol>
+  </div>
+
+  <h2>4 · Question 3: agile and scaling up <span class="chip">3 marks · Ch3 pp. 3–66</span></h2>
+
+  <p><strong>Agile Manifesto values (p. 9):</strong> individuals and interactions over
+    processes and tools. Working software over comprehensive documentation. Customer
+    collaboration over contract negotiation. Responding to change over following a plan.</p>
+
+  <p><strong>Five agile principles (p. 10):</strong> customer involvement, incremental
+    delivery, people not process, embrace change, maintain simplicity.</p>
+
+  <p><strong>XP practices (pp. 15–16):</strong> incremental planning, small releases, simple
+    design, test-first development, refactoring, pair programming, collective ownership,
+    continuous integration, sustainable pace, on-site customer.</p>
+
+  <p><strong>Scrum (pp. 35–37):</strong> manages iterative development. Phases: initial
+    planning, sprint cycles, project closure. Terms: development team, potentially shippable
+    increment, product backlog, product owner, daily Scrum, ScrumMaster, sprint (2–4 weeks),
+    velocity.</p>
+
+  <p><strong>Scaling up (p. 46):</strong> using agile methods for large software systems that
+    cannot be developed by a small team. <strong>Scaling out (p. 46):</strong> introducing
+    agile methods across a large organisation with many years of experience.</p>
+
+  <p><strong>Agile fundamentals to keep (p. 46):</strong> flexible planning, frequent system
+    releases, continuous integration, test-driven development, good team communications.</p>
+
+  <p><strong>Why scaling is hard (pp. 45, 47–50):</strong> agile success depends on a small
+    co-located team with good communication. Large companies have legal contracts that expect
+    a detailed specification. Agile suits new development more than maintenance. Distributed
+    teams replace co-located teams. Agile systems may lack documentation and lose the
+    original team over a long lifetime.</p>
+
+  <p><strong>Balance (p. 51):</strong> most projects mix plan-driven and agile methods. The
+    balance depends on the need for detailed design, the realism of incremental delivery, and
+    system size.</p>
+
+  <p><strong>Large-system factors (pp. 58–60):</strong> system of systems, brownfield
+    development, diverse stakeholders, prolonged procurement, system configuration,
+    regulatory constraints. Also separate distributed teams, long development time, and
+    external rules.</p>
+
+  <p><strong>Scaling up changes (p. 62):</strong></p>
+  <ol>
+    <li>A completely incremental requirements approach is impossible.</li>
+    <li>There cannot be a single product owner or customer representative.</li>
+    <li>Teams cannot focus only on code.</li>
+    <li>Cross-team communication mechanisms must be designed and used.</li>
+    <li>Continuous integration is practically impossible. Frequent system builds and regular
+      releases are essential.</li>
+  </ol>
+
+  <p><strong>Multi-team Scrum (p. 63):</strong> role replication, product architects, release
+    alignment, Scrum of Scrums.</p>
+
+  <p><strong>IBM agility at scale (p. 61):</strong> core agile development, disciplined agile
+    delivery, agility at scale. Scaling factors include large team size, geographic
+    distribution, regulatory compliance, domain complexity, organisation distribution,
+    technical complexity, organisational complexity, and enterprise discipline.</p>
+
+  <p><strong>Organisational barriers (p. 64):</strong> manager resistance, bureaucratic
+    standards, wide range of skill levels, cultural resistance.</p>
+
+  <p><strong>Key point (p. 66):</strong> scaling agile for large systems is difficult. Large
+    systems need up-front design and some documentation. Organisational practice may conflict
+    with agile informality. Many practical methods mix plan-based and agile development.</p>
+
+  <div class="answer">
+    <span class="answer__label">3-mark answer skeleton</span>
+    <ol>
+      <li>Define scaling up and contrast it with scaling out (p. 46).</li>
+      <li>Give the large-system problems: distributed teams, brownfield systems, regulation,
+        long procurement, diverse stakeholders, single product owner impossible, incremental
+        requirements impossible, continuous integration impractical (pp. 58–62).</li>
+      <li>Give responses: cross-team communication, frequent builds and regular releases,
+        Multi-team Scrum with role replication, product architects, release alignment, Scrum
+        of Scrums (pp. 62–63).</li>
+      <li>Close with the page 66 key point: scaling is difficult, needs up-front design and
+        some documentation, and mixes plan-driven and agile practice.</li>
+    </ol>
+  </div>
+
+  <h2>5 · Other chapter essentials <span class="chip">not on this paper</span></h2>
+
+  <p><strong>Waterfall (Ch2 pp. 8–10):</strong> plan-driven, separate phases, hard to change.
+    <strong>Incremental development (pp. 11–13):</strong> interleaved steps, earlier delivery
+    and feedback, less visible, structure can degrade. <strong>Integration and configuration
+    (pp. 14–18):</strong> assemble from reusable components, lower cost and risk, requirement
+    compromises and less control.</p>
+
+  <p><strong>Four process activities:</strong> specification (p. 22), design and
+    implementation (p. 23), validation (p. 27), evolution (p. 31). <strong>Testing stages:</strong>
+    component, system, customer (p. 29). <strong>Coping with change:</strong> prototyping and
+    incremental delivery (p. 36).</p>
+
+  <p><strong>Requirements (Ch4):</strong> requirements engineering establishes required
+    services and constraints (p. 3). Functional requirements describe services and behaviour.
+    Non-functional requirements constrain the system or process (p. 14). Requirements should
+    be valid, consistent, complete, realistic, and verifiable (p. 73). Requirements
+    management controls change through problem analysis, analysis and costing, and
+    implementation (p. 83).</p>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">Final recall list</span>
+    <p>Q1: two definitions plus four activities. Q1 diagram: eight inner blocks, two bands, all
+      arrows. Q2: CMM context, five levels with meanings, page 58 purpose. Q3: scaling up
+      definition, large-system factors, page 62 changes, Multi-team Scrum, page 66 conclusion.</p>
+  </div>
+
+</main>
+</body>
+</html>

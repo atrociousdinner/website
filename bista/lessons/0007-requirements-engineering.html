@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 07 — Requirements engineering essentials</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 07 · Beyond this paper · Chapter 4, pages 3–88 · low priority for the internal · about 30 minutes</p>
+    <h1>Requirements engineering essentials</h1>
+    <p class="standfirst">The photographed paper does not ask about requirements engineering.
+      This lesson covers the Chapter 4 key points for later tests and for full chapter
+      coverage.</p>
+  </header>
+
+  <h2>What requirements engineering is</h2>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">Definition · Ch4 p. 3</span>
+    <p><strong>Requirements engineering</strong> is the process of establishing the services
+      that a customer requires from a system. It also establishes the constraints under which
+      the system operates and is developed.</p>
+  </div>
+
+  <p>System requirements are the descriptions of the system services and constraints that
+    are generated during the requirements engineering process (p. 3).</p>
+
+  <p>Page 4 says a requirement can range from a high-level abstract statement of a service or
+    constraint to a detailed mathematical functional specification. Requirements serve a dual
+    function. They may be the basis for a bid for a contract, so they must be open to
+    interpretation. They may also be the basis for the contract itself, so they must be
+    defined in detail.</p>
+
+  <h3>User requirements and system requirements</h3>
+
+  <table>
+    <thead><tr><th>Type</th><th>Meaning from page 6</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>User requirements</strong></td>
+        <td>Statements in natural language plus diagrams of the services the system provides
+          and its operational constraints. Written for customers.</td>
+      </tr>
+      <tr>
+        <td><strong>System requirements</strong></td>
+        <td>A structured document with detailed descriptions of the system’s functions,
+          services, and operational constraints. Defines what must be implemented and may be
+          part of a contract.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>Page 9 defines a stakeholder as any person or organisation affected by the system in some
+    way and who has a legitimate interest. Stakeholder types include end users, system
+    managers, system owners, and external stakeholders.</p>
+
+  <p>Page 12 explains the agile view. Many agile methods argue that detailed system
+    requirements are a waste of time because requirements change quickly. The requirements
+    document is always out of date. Agile methods use incremental requirements engineering
+    and express requirements as user stories. This works for business systems but is
+    problematic for systems that need pre-delivery analysis, such as critical systems, or for
+    systems developed by several teams.</p>
+
+  <h2>Functional and non-functional requirements</h2>
+
+  <table>
+    <thead><tr><th>Type</th><th>Meaning from page 14</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Functional requirements</strong></td>
+        <td>Statements of the services the system should provide, how the system reacts to
+          particular inputs, and how it behaves in particular situations. They may state what
+          the system should not do.</td>
+      </tr>
+      <tr>
+        <td><strong>Non-functional requirements</strong></td>
+        <td>Constraints on the services or functions offered by the system, such as timing
+          constraints, process constraints, and standards. They often apply to the whole
+          system.</td>
+      </tr>
+      <tr>
+        <td><strong>Domain requirements</strong></td>
+        <td>Constraints on the system from the domain of operation.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>Page 15 adds that functional user requirements may be high-level statements of what the
+    system should do. Functional system requirements should describe services in detail.</p>
+
+  <p>Page 19 says non-functional requirements define system properties and constraints such as
+    reliability, response time, and storage requirements. Process requirements may mandate a
+    particular IDE, programming language, or development method. Non-functional requirements
+    may be more critical than functional requirements. If they are not met, the system may be
+    useless.</p>
+
+  <p>Page 22 classifies non-functional requirements:</p>
+
+  <ul>
+    <li><strong>Product requirements:</strong> the delivered product must behave in a
+      particular way, for example execution speed or reliability.</li>
+    <li><strong>Organisational requirements:</strong> consequences of organisational policies
+      and procedures, for example process standards or implementation requirements.</li>
+    <li><strong>External requirements:</strong> factors external to the system and its
+      development, for example interoperability or legislative requirements.</li>
+  </ul>
+
+  <p>Page 23 gives Mentcare examples: availability during clinic hours with downtime limits, a
+    health authority identity card for authentication, and patient privacy legislation.</p>
+
+  <p>Page 24 separates goals from verifiable requirements. A goal is a general intention such
+    as ease of use. A verifiable non-functional requirement uses a measure that can be tested
+    objectively. Goals still help developers understand user intentions.</p>
+
+  <h2>Problems with requirements</h2>
+
+  <ul>
+    <li><strong>Imprecision (page 17):</strong> ambiguous requirements can be read differently
+      by developers and users. The slide uses the word “search” in a Mentcare requirement. The
+      user means search across all appointments in all clinics. The developer means search in
+      one clinic after the user chooses a clinic.</li>
+    <li><strong>Completeness and consistency (page 18):</strong> requirements should include
+      all required facilities and have no conflicts. In practice, system complexity makes a
+      fully complete and consistent document impossible.</li>
+  </ul>
+
+  <h2>The requirements engineering process</h2>
+
+  <p>Page 29 shows the process as a spiral. Pages 31–36 describe requirements elicitation and
+    analysis. Technical staff work with customers to find out about the application domain,
+    the services the system should provide, and the operational constraints. Stakeholders may
+    include end users, managers, maintenance engineers, domain experts, and trade unions.</p>
+
+  <p>Page 36 gives four process activities:</p>
+
+  <ol>
+    <li><strong>Requirements discovery:</strong> interact with stakeholders to discover
+      requirements, including domain requirements.</li>
+    <li><strong>Requirements classification and organisation:</strong> group related
+      requirements into coherent clusters.</li>
+    <li><strong>Prioritisation and negotiation:</strong> prioritise requirements and resolve
+      conflicts.</li>
+    <li><strong>Requirements specification:</strong> document the requirements for the next
+      round of the spiral.</li>
+  </ol>
+
+  <h3>Elicitation techniques</h3>
+
+  <ul>
+    <li><strong>Interviews (page 38):</strong> formal or informal interviews with stakeholders.
+      Closed interviews use a prepared list of questions. Open interviews explore issues with
+      stakeholders. Interviewers should keep an open mind, listen, and use a prompt such as a
+      springboard question, requirements proposal, or prototype.</li>
+    <li><strong>Ethnography (page 41):</strong> a social scientist observes and analyses how
+      people actually work. People do not need to explain their work. Social and
+      organisational factors become visible. Work is usually richer and more complex than
+      simple system models suggest.</li>
+    <li><strong>Stories and scenarios (pages 45–47):</strong> real-life examples of how a
+      system can be used. A scenario is a structured user story. It should include the
+      starting situation, the normal flow of events, what can go wrong, other concurrent
+      activities, and the final state.</li>
+  </ul>
+
+  <h2>Requirements specification</h2>
+
+  <p>Page 51 defines requirements specification as writing down the user and system
+    requirements in a requirements document. User requirements must be understandable by
+    end users and customers who lack a technical background. System requirements are more
+    detailed and may include technical information. The requirements may be part of a
+    contract, so they should be as complete as possible.</p>
+
+  <p>Page 52 lists five ways to write a specification:</p>
+
+  <ul>
+    <li><strong>Natural language:</strong> numbered sentences, each expressing one requirement.</li>
+    <li><strong>Structured natural language:</strong> a standard form or template with fields.</li>
+    <li><strong>Design description languages:</strong> abstract operational models, usually for
+      interfaces.</li>
+    <li><strong>Graphical notations:</strong> models with text annotations, such as UML use
+      case and sequence diagrams.</li>
+    <li><strong>Mathematical specifications:</strong> formal notations based on sets or
+      finite-state machines. They remove ambiguity but most customers cannot check them.</li>
+  </ul>
+
+  <p>Page 55 gives guidelines for natural language requirements:</p>
+
+  <ul>
+    <li>Use a standard format for all requirements.</li>
+    <li>Use language consistently. Use “shall” for mandatory requirements and “should” for
+      desirable requirements.</li>
+    <li>Highlight key parts.</li>
+    <li>Avoid computer jargon.</li>
+    <li>Include a rationale that explains why the requirement is needed.</li>
+  </ul>
+
+  <p>Page 56 lists the problems with natural language: lack of clarity, requirements
+    confusion between functional and non-functional types, and requirements amalgamation.
+    Page 57 gives insulin pump examples. The system shall measure blood sugar and deliver
+    insulin every 10 minutes if needed. It shall run a self-test routine every minute.</p>
+
+  <p>Page 66 defines the software requirements document as the official statement of what is
+    required of the system developers. It includes a definition of user requirements and a
+    specification of system requirements. It is not a design document. It should state what
+    the system should do rather than how it should do it. Page 69 gives possible document
+    sections: preface, introduction, glossary, user requirements definition, system
+    architecture, system requirements specification, system models, system evolution,
+    appendices, and index.</p>
+
+  <h2>Requirements validation</h2>
+
+  <p>Page 72 defines validation as demonstrating that the requirements define the system the
+    customer really wants. Requirements errors are expensive. Fixing a requirements error
+    after delivery may cost up to 100 times the cost of fixing an implementation error.</p>
+
+  <p>Page 73 gives five checks:</p>
+
+  <ul>
+    <li><strong>Validity:</strong> does the system provide the functions that best support the
+      customer’s needs?</li>
+    <li><strong>Consistency:</strong> are there any requirement conflicts?</li>
+    <li><strong>Completeness:</strong> are all functions the customer requires included?</li>
+    <li><strong>Realism:</strong> can the requirements be implemented with the available budget
+      and technology?</li>
+    <li><strong>Verifiability:</strong> can the requirements be checked?</li>
+  </ul>
+
+  <p>Page 74 lists three validation techniques: requirements reviews, prototyping, and
+    test-case generation.</p>
+
+  <h2>Requirements change and management</h2>
+
+  <p>Page 78 says the business and technical environment always changes after installation.
+    New hardware, new interfaces, new priorities, and new regulations all change requirements.
+    The people who pay for a system and the people who use it are rarely the same. Customer
+    and end-user requirements can conflict.</p>
+
+  <p>Page 81 defines requirements management as the process of managing changing requirements
+    during requirements engineering and development. Teams must track individual requirements
+    and maintain links between dependent requirements so they can assess the impact of
+    change. A formal process links change proposals to system requirements.</p>
+
+  <p>Page 83 gives three steps in requirements change management:</p>
+
+  <ol>
+    <li><strong>Problem analysis and change specification:</strong> analyse the problem or
+      proposal, check validity, and feed the analysis back to the requester.</li>
+    <li><strong>Change analysis and costing:</strong> assess the effect using traceability
+      information and knowledge of the system requirements, then decide whether to proceed.</li>
+    <li><strong>Change implementation:</strong> change the requirements document and, where
+      needed, the design and implementation.</li>
+  </ol>
+
+  <h2>Key points from pages 85–88</h2>
+
+  <ul>
+    <li>Requirements set out what the system should do and define constraints on its operation
+      and implementation.</li>
+    <li>Functional requirements describe services or computations. Non-functional
+      requirements constrain the system and the development process.</li>
+    <li>The requirements engineering process is iterative. It includes elicitation,
+      specification, and validation.</li>
+    <li>Elicitation can use interviews, ethnography, user stories, and scenarios.</li>
+    <li>The software requirements document is an agreed statement of system requirements for
+      both customers and developers.</li>
+    <li>Validation checks validity, consistency, completeness, realism, and verifiability.</li>
+    <li>Requirements management controls the changes that business, organisational, and
+      technical change inevitably bring.</li>
+  </ul>
+
+  <h2>Check yourself</h2>
+
+  <p>These questions are our own practice. They are not from the PDFs.</p>
+
+  <details class="plain">
+    <summary><strong>Define requirements engineering and name the difference between user and system requirements.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Answer</span>
+      <p>Requirements engineering is the process of establishing the services a customer
+        requires from a system and the constraints under which it operates and is developed.
+        User requirements are natural language statements plus diagrams for customers. System
+        requirements are a structured, detailed document that defines what must be implemented
+        and may be part of a contract.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Give one functional and one non-functional requirement for a system.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Answer</span>
+      <p>Example functional requirement: the system shall measure blood sugar and deliver
+        insulin every 10 minutes if required. Example non-functional requirement: the system
+        shall be available during clinic hours with no more than five seconds of downtime in
+        one day. The exact wording of these examples is on page 57 and page 23.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Name the five requirements validation checks.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Answer</span>
+      <p>Validity, consistency, completeness, realism, and verifiability.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Name the three steps of requirements change management.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Answer</span>
+      <p>Problem analysis and change specification, change analysis and costing, and change
+        implementation.</p>
+    </div>
+  </details>
+
+  <h2>Practice quiz <span class="chip">our own practice</span></h2>
+
+  <p>This quiz marks itself. It is our own practice, not a question from the PDFs.</p>
+
+  <div class="quiz" data-answer="1" data-why="Yes. Page 14 says non-functional requirements are constraints on the services or functions offered by the system.">
+    <p class="quiz__q">Which type of requirement is a constraint such as a response-time limit or a required standard?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Functional requirement</button>
+      <button class="quiz__opt">Non-functional requirement</button>
+      <button class="quiz__opt">Domain requirement only</button>
+      <button class="quiz__opt">A user story only</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. Page 73 lists validity, consistency, completeness, realism, and verifiability.">
+    <p class="quiz__q">Which list gives the five requirements checks on page 73?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Correctness, speed, cost, style, security</button>
+      <button class="quiz__opt">Discovery, analysis, design, coding, testing</button>
+      <button class="quiz__opt">Interviews, ethnography, stories, scenarios, prototypes</button>
+      <button class="quiz__opt">Validity, consistency, completeness, realism, verifiability</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. Page 66 says the requirements document is not a design document and should state what the system should do rather than how.">
+    <p class="quiz__q">What should the software requirements document state?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">What the system should do, not how it should do it</button>
+      <button class="quiz__opt">The complete source design</button>
+      <button class="quiz__opt">Only the project budget</button>
+      <button class="quiz__opt">Only the programming language</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="2" data-why="Yes. Page 81 says requirements management manages changing requirements during requirements engineering and system development.">
+    <p class="quiz__q">What is requirements management?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Writing the first draft of requirements</button>
+      <button class="quiz__opt">Testing the final software against the specification</button>
+      <button class="quiz__opt">Managing changing requirements during requirements engineering and development</button>
+      <button class="quiz__opt">Choosing the programming language for the project</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <details>
+    <summary>Recall from memory: requirements engineering key points (our own practice)</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <p>Requirements engineering establishes the services a customer requires and the
+        constraints on operation and development. Functional requirements describe services
+        and behaviour. Non-functional requirements constrain the system or process. The
+        process is iterative and includes elicitation, specification, and validation.
+        Elicitation uses interviews, ethnography, stories, and scenarios. Validation checks
+        validity, consistency, completeness, realism, and verifiability. Requirements
+        management controls change through problem analysis, change analysis and costing, and
+        change implementation.</p>
+    </div>
+  </details>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Back to the paper</span>
+    <p>Lesson 07 is not part of the photographed internal paper. Return to Lesson 01, Lesson
+      02, Lesson 04, and Lesson 06 for the three paper questions.</p>
+  </div>
+
+  <div class="nav">
+    <a href="../index.html">← All lessons</a>
+    <a href="0006-scaling-agile-up.html">← Previous: scaling agile up</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+    <a href="../one_day_study_plan.md">Model answers</a>
+  </div>
+
+  <p class="footer-note">Keep this lesson for the next test. The current internal paper is
+    focused on Q1, Q2, and Q3.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>
