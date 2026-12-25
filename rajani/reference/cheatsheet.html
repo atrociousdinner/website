@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COMP 472 — revision cheat sheet</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page page--ref">
+
+  <header class="lesson-head">
+    <p class="eyebrow">COMP 472 · one-day revision · 20 marks · <span class="noprint">print this</span></p>
+    <h1>Revision cheat sheet</h1>
+    <p class="standfirst">Every high-yield definition, comparison, proof, and procedure. No
+      teaching here. If a line does not make sense, open the matching lesson.</p>
+  </header>
+
+  <h2>1 · Agents, environments, and PEAS <span class="chip">Q1 · 1 mark</span></h2>
+
+  <p><strong>Agent:</strong> anything that perceives its environment through sensors and acts
+    on it through actuators. <strong>Percept:</strong> content received by sensors.
+    <strong>Percept sequence:</strong> complete history of percepts. <strong>Agent
+    function:</strong> map from percept sequence to action. <strong>Agent program:</strong>
+    implementation of the function on an architecture. <strong>Agent = architecture +
+    program.</strong></p>
+
+  <p><strong>Rational agent:</strong> chooses the action expected to maximise the performance
+    measure given the percept sequence and prior knowledge. Rationality depends on the
+    performance measure, prior knowledge, available actions, and percept sequence.
+    Omniscience is impossible. Learning and autonomy help with partial or incorrect prior
+    knowledge.</p>
+
+  <p><strong>PEAS:</strong> Performance measure, Environment, Actuators, Sensors.</p>
+
+  <table>
+    <thead><tr><th>Environment property</th><th>Two or three values</th></tr></thead>
+    <tbody>
+      <tr><td>Observability</td><td>Fully observable, partially observable, unobservable</td></tr>
+      <tr><td>Agents</td><td>Single-agent, multi-agent (competitive or cooperative)</td></tr>
+      <tr><td>Determinism</td><td>Deterministic, nondeterministic or stochastic</td></tr>
+      <tr><td>Episodes</td><td>Episodic, sequential</td></tr>
+      <tr><td>Time</td><td>Static, dynamic, semidynamic</td></tr>
+      <tr><td>State and time</td><td>Discrete, continuous</td></tr>
+      <tr><td>Knowledge</td><td>Known, unknown</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Hardest case:</strong> partially observable, multi-agent, nondeterministic,
+    sequential, dynamic, continuous, unknown.</p>
+
+  <h2>2 · Five agent programs <span class="chip">Q1 · 6 marks</span></h2>
+
+  <table>
+    <thead><tr><th>Agent</th><th>What it uses</th><th>Strength or weakness</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td>Simple reflex</td><td>Current percept, condition-action rules</td><td>Fully observable. Loops in partial observability</td><td>Vacuum agent</td></tr>
+      <tr><td>Model-based reflex</td><td>Internal state, transition model, action effects</td><td>Handles partial observability</td><td>Robot tracking wheel slip</td></tr>
+      <tr><td>Goal-based</td><td>Model plus goal</td><td>Search and planning. Flexible, less efficient</td><td>Route planner</td></tr>
+      <tr><td>Utility-based</td><td>Model, goal, utility function</td><td>Trade-offs and uncertainty. Maximises expected utility</td><td>Taxi balancing speed and safety</td></tr>
+      <tr><td>Learning</td><td>Learning element, performance element, critic, problem generator</td><td>Improves with experience</td><td>Game player</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Learning components:</strong> learning element improves. Performance element
+    selects external actions. Critic compares with a standard. Problem generator suggests
+    exploratory actions.</p>
+
+  <h2>3 · Search problem <span class="chip">Q2 · 1 mark</span></h2>
+
+  <p>A formal description of a problem solved by searching for an action sequence from an
+    initial state to a goal state.</p>
+
+  <ol>
+    <li>State space: all states.</li>
+    <li>Initial state: start state.</li>
+    <li>Goal states and goal test: target states and the test.</li>
+    <li>Actions: legal moves in a state.</li>
+    <li>Transition model: result of an action.</li>
+    <li>Action cost function: numeric cost of an action.</li>
+  </ol>
+
+  <p><strong>Problem-solving phases:</strong> goal formulation, problem formulation, search,
+    execution. <strong>Node stores:</strong> <code>STATE</code>, <code>PARENT</code>,
+    <code>ACTION</code>, <code>PATH-COST</code>. <strong>Measures:</strong> completeness, cost
+    optimality, time, space. <strong>Symbols:</strong> b branching factor, d shallowest goal
+    depth, m maximum path length.</p>
+
+  <h2>4 · BFS vs DFS <span class="chip">Q2 · 6 marks</span></h2>
+
+  <table>
+    <thead><tr><th>Basis</th><th>BFS</th><th>DFS</th></tr></thead>
+    <tbody>
+      <tr><td>Order</td><td>Shallowest node first</td><td>Deepest node first</td></tr>
+      <tr><td>Frontier</td><td>FIFO queue</td><td>LIFO stack</td></tr>
+      <tr><td>Complete?</td><td>Yes if b finite</td><td>Finite trees only. No for cyclic or infinite</td></tr>
+      <tr><td>Optimal?</td><td>Yes if unit step cost</td><td>No</td></tr>
+      <tr><td>Time</td><td><code>O(b^d)</code></td><td><code>O(b^m)</code></td></tr>
+      <tr><td>Space</td><td><code>O(b^d)</code></td><td><code>O(bm)</code></td></tr>
+      <tr><td>Strength</td><td>Finds shallowest goal</td><td>Uses much less memory</td></tr>
+    </tbody>
+  </table>
+
+  <pre><code>Example: S → A,B; A → C,D; B → E,F; C → G1. E is goal depth 2, G1 goal depth 3.
+BFS: S, A, B, C, D, E          finds S-B-E, cost 2  (optimal)
+DFS: S, A, C, G1               finds S-A-C-G1, cost 3 (not optimal)
+b = 2, d = 2, m = 3</code></pre>
+
+  <table>
+    <thead><tr><th>Search</th><th>Order</th><th>Complete?</th><th>Optimal?</th><th>Time</th><th>Space</th></tr></thead>
+    <tbody>
+      <tr><td>UCS</td><td>Lowest <code>g(n)</code></td><td>Yes if cost ≥ ε</td><td>Yes</td><td><code>O(b^(1+⌊C*/ε⌋))</code></td><td>same</td></tr>
+      <tr><td>DLS</td><td>DFS with limit l</td><td>No if l &lt; d</td><td>No</td><td><code>O(b^l)</code></td><td><code>O(bl)</code></td></tr>
+      <tr><td>IDS</td><td>Limits 0, 1, 2, …</td><td>Yes</td><td>Yes if unit cost</td><td><code>O(b^d)</code></td><td><code>O(bd)</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2>5 · A* and the optimality proof <span class="chip">Q3 · 3 marks</span></h2>
+
+  <p><strong>Heuristic:</strong> <code>h(n)</code> estimates the cheapest cost from n to a
+    goal. <strong>Greedy:</strong> <code>f(n) = h(n)</code>. <strong>A*:</strong>
+    <code>f(n) = g(n) + h(n)</code> where <code>g(n)</code> is the cost from start to n.</p>
+
+  <p><strong>Admissible:</strong> <code>0 ≤ h(n) ≤ h*(n)</code> for every node n.
+    <code>h*(n)</code> is the true cheapest remaining cost. Admissibility forces
+    <code>h(goal) = 0</code>.</p>
+
+  <p><strong>Theorem:</strong> If a solution exists and h is admissible, A* with a goal test
+    on expansion finds an optimal solution.</p>
+
+  <div class="answer">
+    <span class="answer__label">Proof in five moves</span>
+    <ol>
+      <li>Let C* be the optimal cost. Suppose A* selects a suboptimal goal G2 with
+        <code>g(G2) &gt; C*</code>.</li>
+      <li>Some node n on an optimal path to an optimal goal G1 is still in the frontier with
+        <code>g(n) = g*(n)</code>.</li>
+      <li>By admissibility, <code>f(n) = g*(n) + h(n) ≤ g*(n) + h*(n) = C*</code>.</li>
+      <li>For G2, <code>f(G2) = g(G2) + 0 &gt; C*</code>.</li>
+      <li>So <code>f(n) &lt; f(G2)</code>. A* must select n before G2. Contradiction. The
+        first goal selected has cost C*.</li>
+    </ol>
+  </div>
+
+  <p><strong>Caveat:</strong> graph search with an admissible but inconsistent heuristic
+    needs a consistent heuristic or reopening of improved states.</p>
+
+  <h2>6 · Local search <span class="chip">Chapter 2, pages 86–110</span></h2>
+
+  <p><strong>Local search:</strong> keep current state, move to neighbour, do not store path
+    or reached table. <strong>Hill climbing:</strong> move to best neighbour, stop when none
+    is better. <strong>8-queens complete state:</strong> one queen per column, 56 successors,
+    <code>h</code> = attacking pairs.</p>
+
+  <table>
+    <thead><tr><th>Failure</th><th>Meaning</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td>Local maximum</td><td>Better than neighbours, below global maximum</td><td>Random restart</td></tr>
+      <tr><td>Plateau</td><td>Flat area, local maximum or shoulder</td><td>Keep going</td></tr>
+      <tr><td>Ridge</td><td>Sloped high area, no single move follows it</td><td>Different directions or bidirectional search</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Variants:</strong> stochastic hill climbing picks random uphill moves.
+    First-choice generates random successors until one is better. Random-restart runs from
+    many random starts. <strong>Simulated annealing</strong> accepts worse moves with
+    probability falling as temperature falls. <strong>Local beam</strong> keeps k best
+    states. <strong>Genetic algorithm</strong> combines two parents, selects by fitness,
+    mutates, and repeats.</p>
+
+  <h2>7 · Adversarial search <span class="chip">Chapter 2, pages 112–142</span></h2>
+
+  <p><strong>Two-player zero-sum game:</strong> deterministic, turn-taking, perfect
+    information, opposing utilities. Elements: <code>S0</code>, <code>To-Move</code>,
+    <code>Actions</code>, <code>Result</code>, <code>Is-Terminal</code>,
+    <code>Utility</code>.</p>
+
+  <p><strong>Minimax:</strong> terminal value = utility. MAX node = max of children. MIN node
+    = min of children. Complete if finite. Optimal against an optimal opponent. Time
+    <code>O(b^m)</code>, space <code>O(bm)</code>.</p>
+
+  <pre><code>Example: MIN values min(3,12,8)=3, min(2,4,6)=2, min(14,5,2)=2.
+Root MAX: max(3,2,2) = 3. Choose the first branch.</code></pre>
+
+  <p><strong>Alpha-beta:</strong> alpha = best MAX can already guarantee (lower bound). beta =
+    best MIN can already guarantee (upper bound). Prune when <code>α ≥ β</code>. Result is
+    unchanged. Move ordering affects pruning. Perfect ordering time
+    <code>O(b^(m/2))</code>.</p>
+
+  <h2>8 · Logic and model checking <span class="chip">Q4 · 3 marks</span></h2>
+
+  <p>A <strong>model</strong> is a truth assignment to every propositional symbol.</p>
+
+  <ul>
+    <li><strong>Entailment:</strong> <code>KB ⊨ α</code> iff every model of KB is a model of α.</li>
+    <li><strong>Validity:</strong> true in every model. Example: <code>P ∨ ¬P</code>.</li>
+    <li><strong>Satisfiability:</strong> true in at least one model. Example: <code>P ∧ Q</code>.
+      <code>P ∧ ¬P</code> is unsatisfiable.</li>
+  </ul>
+
+  <p><code>KB ⊨ α</code> iff <code>KB ∧ ¬α</code> is unsatisfiable. A counterexample is a model
+    where KB is true and α is false.</p>
+
+  <ol>
+    <li>Collect all symbols in KB and α. There are <code>2^n</code> models.</li>
+    <li>Enumerate each model.</li>
+    <li>If KB is true and α is false in a model, return false.</li>
+    <li>If no counterexample exists, return true.</li>
+  </ol>
+
+  <pre><code>KB = {P → Q, P}, α = Q
+P     Q     P → Q   (P → Q) ∧ P   Q
+F     F     T       F             F
+F     T     T       F             T
+T     F     F       F             F
+T     T     T       T             T   ← only model of KB, Q is true
+Conclusion: KB ⊨ Q.  Time O(2^n), recursive space O(n).</code></pre>
+
+  <p><strong>Common slips:</strong> validity is not satisfiability. Satisfiable means at least
+    one model. Valid means every model. Entailment is semantic: every model of KB models α.</p>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">Final recall list</span>
+    <p>Agent definition. Five agent programs. Six search components. BFS/DFS table and tree.
+      A* proof in five moves. Minimax and alpha-beta idea. Three logic definitions and the
+      model-checking loop.</p>
+  </div>
+
+</main>
+</body>
+</html>

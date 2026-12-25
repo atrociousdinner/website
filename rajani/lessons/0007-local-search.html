@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 07 — Local search and optimization</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 07 · Chapter 2, pages 86–110 · medium priority · about 25 minutes</p>
+    <h1>Local search and optimization</h1>
+    <p class="standfirst">Sometimes the path does not matter. Only the final configuration
+      matters. Local search keeps a current state and moves to a neighbour. This lesson covers
+      hill climbing, its failure modes, simulated annealing, beam search, and genetic
+      algorithms.</p>
+  </header>
+
+  <h2>The big idea first</h2>
+
+  <p>In some problems, the goal is a good final state, not a sequence of actions. The state
+    space is the set of complete configurations. The N-queens problem is the standard
+    example.</p>
+
+  <p><strong>Local search</strong> starts from a state and moves to neighbouring states. It
+    does not keep track of the path. It does not keep a table of reached states. It keeps
+    only a small amount of information.</p>
+
+  <p>The <strong>state-space landscape</strong> gives each state an elevation. If elevation
+    is an objective function, the aim is the highest peak, the global maximum. If elevation
+    is cost, the aim is the lowest valley, the global minimum. Hill climbing looks for a
+    high peak. Gradient descent looks for a low valley.</p>
+
+  <h2>Hill climbing</h2>
+
+  <p><strong>Hill climbing</strong> keeps one current state. At each iteration it moves to
+    the neighbouring state with the highest value. It stops when no neighbour is better.
+    The slides call it “climbing Everest in thick fog with amnesia.”</p>
+
+  <p>It is also called greedy local search. It grabs a good neighbour without thinking
+    ahead. It is most useful when a good heuristic is available. It does not store a search
+    tree or graph.</p>
+
+  <h2>N-Queens with local search</h2>
+
+  <p>The <strong>complete-state formulation</strong> puts all eight queens on the board, one
+    per column. The state is complete, but some queens may attack each other.</p>
+
+  <p>The initial state is chosen at random. The successors move one queen to another square
+    in the same column. Each state has <code>8 × 7 = 56</code> successors, because any of
+    the 8 queens can move to any of the other 7 squares in its column.</p>
+
+  <p>The heuristic cost <code>h</code> is the number of pairs of queens that attack each
+    other. The goal is <code>h = 0</code>.</p>
+
+  <figure>
+    <svg class="fig" viewBox="0 0 520 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A state-space landscape with a local maximum, a plateau, a ridge, and a global maximum">
+      <g stroke="currentColor" stroke-width="1" fill="none">
+        <path d="M20,190 L500,190"/>
+        <path d="M20,190 L20,20"/>
+      </g>
+      <path d="M20,180 C55,170 65,95 85,95 C110,95 118,145 140,145 C160,145 170,120 190,120 C212,120 220,145 242,145 C270,145 280,145 305,145 C330,145 340,60 365,60 C392,60 402,110 425,110 C452,110 465,35 488,35"
+            fill="none" stroke="var(--accent)" stroke-width="1.8"/>
+      <g font-family="ui-monospace,Menlo,monospace" font-size="9" fill="var(--ink-2)">
+        <text x="55" y="82">local max</text>
+        <text x="247" y="158">plateau</text>
+        <text x="330" y="50">ridge</text>
+        <text x="435" y="25">global max</text>
+      </g>
+      <g font-family="Georgia,serif" font-size="10" fill="var(--ink-3)">
+        <text x="10" y="214">objective value</text>
+        <text x="455" y="214">state space</text>
+      </g>
+    </svg>
+    <figcaption>Hill climbing can stop at a local maximum, wander on a plateau, or fail to
+      cross a ridge. Simulated annealing and random restarts help escape these traps.</figcaption>
+  </figure>
+
+  <h2>Three failure modes and their fixes</h2>
+
+  <table>
+    <thead><tr><th>Failure</th><th>What it is</th><th>Fix from the slides</th></tr></thead>
+    <tbody>
+      <tr><td>Local maximum</td><td>A peak higher than all neighbours but lower than the global maximum</td><td>Random-restart hill climbing</td></tr>
+      <tr><td>Plateau</td><td>A flat area. It can be a flat local maximum or a shoulder with a way up</td><td>Keep going when the search reaches a plateau</td></tr>
+      <tr><td>Ridge</td><td>A high area with a slope that no single move can follow directly</td><td>Move in different directions, or use bidirectional search</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Variants of hill climbing</h2>
+
+  <table>
+    <thead><tr><th>Variant</th><th>Idea</th></tr></thead>
+    <tbody>
+      <tr><td>Stochastic hill climbing</td><td>Choose at random from the uphill moves. Steeper moves can be more likely.</td></tr>
+      <tr><td>First-choice hill climbing</td><td>Generate successors at random until one is better than the current state. A cheap form of stochastic hill climbing.</td></tr>
+      <tr><td>Random-restart hill climbing</td><td>Run hill climbing from many random initial states until a goal is found.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Simulated annealing</h2>
+
+  <p><strong>Simulated annealing</strong> combines hill climbing with a random walk. It
+    allows some bad moves to escape local maxima. It gradually decreases the size and
+    frequency of those bad moves.</p>
+
+  <p>The name comes from metallurgy. Annealing heats metal or glass and then cools it
+    slowly. In the algorithm, a temperature <code>T</code> controls how often the search
+    accepts a worse state. A worse state is accepted with a probability based on the energy
+    increase <code>ΔE</code> and the temperature, commonly
+    <code>exp(−ΔE / T)</code> for a cost minimisation problem. High temperature allows many
+    bad moves. As temperature falls, the search behaves more like ordinary hill climbing.</p>
+
+  <p>If a move improves the state, accept it. If it worsens the state, accept it with a
+    small probability that shrinks over time. This lets the search leave a local maximum
+    early and settle into a good region late.</p>
+
+  <h2>Local beam search</h2>
+
+  <p><strong>Local beam search</strong> keeps the best <code>k</code> states instead of one.
+    Hill climbing is the special case <code>k = 1</code>. Best-first search is the special
+    case <code>k = ∞</code> in the slides' comparison.</p>
+
+  <ol>
+    <li>Start with <code>k</code> random states.</li>
+    <li>Generate all successors of all k states.</li>
+    <li>If any successor is a goal, stop.</li>
+    <li>Otherwise, keep the k best successors and repeat.</li>
+  </ol>
+
+  <p><strong>Stochastic beam search</strong> chooses successors with probability
+    proportional to their value instead of taking the top k deterministically.</p>
+
+  <h2>Evolutionary algorithms and genetic algorithms</h2>
+
+  <p><strong>Evolutionary algorithms</strong> use the metaphor of natural selection. A
+    population of states contains individuals. The fittest individuals produce offspring for
+    the next generation.</p>
+
+  <p>The slides list these parameters: population size, representation of each individual,
+    the mixing number (how many parents form offspring), the selection process, the
+    recombination procedure, the mutation rate, and the make-up of the next generation, such
+    as elitism or culling.</p>
+
+  <p>A <strong>genetic algorithm (GA)</strong> is a variant of stochastic beam search. It
+    combines two parent states to make successor states. It starts with <code>k</code>
+    random states, called the population. Each individual is a string over a finite
+    alphabet, often a binary string.</p>
+
+  <p>For the 8-queens example, the fitness function returns the number of non-attacking
+    pairs of queens. The probability of selection for reproduction is proportional to the
+    fitness score.</p>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Three things that lose marks</span>
+    <p><strong>Saying local search keeps a path.</strong> It keeps only the current state or
+      a small set of states. It does not store the path or the reached-state table.</p>
+    <p><strong>Confusing plateau and local maximum.</strong> A local maximum has no higher
+      neighbour. A plateau is flat. Some plateaus are shoulders that still allow progress.</p>
+    <p><strong>Calling simulated annealing pure random search.</strong> It mostly improves,
+      but it sometimes accepts worse moves, and the acceptance rate falls with temperature.</p>
+  </div>
+
+  <h2>More questions from the slides</h2>
+
+  <details class="plain">
+    <summary><strong>Why is local search suitable for 8-queens?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>The goal is a final board configuration, not a sequence of moves. A complete-state
+        formulation puts one queen in each column and moves a queen within its column. The
+        cost is the number of attacking pairs. Local search can reduce this cost without
+        storing a path.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>What is the difference between a local maximum and a global maximum?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>A local maximum is higher than every neighbour but can be lower than another peak
+        elsewhere. A global maximum is the highest state in the whole landscape.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>How does simulated annealing escape a local maximum?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>It accepts a worse neighbour with some probability. At high temperature that
+        probability is larger, so the search can leave a local peak. As temperature falls, it
+        accepts fewer bad moves and settles into a good region.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>What is the difference between local beam search and stochastic beam search?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Local beam search keeps the k best successors exactly. Stochastic beam search picks
+        successors with probability proportional to their value, so a lower-ranked state can
+        still survive.</p>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <div class="quiz" data-answer="2" data-why="Yes. A local maximum has no better neighbour, so hill climbing stops there even if a higher peak exists elsewhere.">
+    <p class="quiz__q">Why does hill climbing stop at a local maximum?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Because the goal is reached</button>
+      <button class="quiz__opt">Because the frontier is empty</button>
+      <button class="quiz__opt">Because no neighbour has a higher value</button>
+      <button class="quiz__opt">Because the heuristic is admissible</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. Simulated annealing allows worse moves with decreasing probability as temperature falls.">
+    <p class="quiz__q">Which algorithm accepts some worse moves while the temperature is high?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Simulated annealing</button>
+      <button class="quiz__opt">Plain hill climbing</button>
+      <button class="quiz__opt">Breadth-first search</button>
+      <button class="quiz__opt">Uniform-cost search</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. Each of the 8 queens can move to 7 other squares in its column, so 8 × 7 = 56 successors.">
+    <p class="quiz__q">How many successors does one complete-state 8-queens board have?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">8</button>
+      <button class="quiz__opt">16</button>
+      <button class="quiz__opt">64</button>
+      <button class="quiz__opt">56</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="1" data-why="Yes. A genetic algorithm combines two parent states to make offspring, unlike beam search variants that modify one state.">
+    <p class="quiz__q">What makes a genetic algorithm different from other beam variants?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">It always keeps one state.</button>
+      <button class="quiz__opt">It combines two parent states to form offspring.</button>
+      <button class="quiz__opt">It uses a FIFO queue.</button>
+      <button class="quiz__opt">It ignores the fitness function.</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <details>
+    <summary>Recall from memory: explain hill climbing and its three failure modes</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <p>Hill climbing keeps one current state. At each step it moves to the neighbour with
+        the highest value. It stops when no neighbour is better. It can fail at a local
+        maximum, where every neighbour is worse than the current state. It can stall on a
+        plateau, a flat region that may allow no progress or may be a shoulder. It can fail
+        at a ridge, a sloped high region that no single move can follow. Fixes include random
+        restart, continuing across a plateau, and moving in several directions or using
+        bidirectional search for ridges.</p>
+    </div>
+  </details>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Read this next</span>
+    <p>Lesson 08 covers adversarial search. Two players compete, so the agent must plan for
+      the opponent's best reply.</p>
+  </div>
+
+  <div class="nav">
+    <a href="../index.html">← All lessons</a>
+    <a href="0008-adversarial-search.html">Next: adversarial search →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Ask me to compare two local-search variants, or to walk through the
+    8-queens cost example on a small board.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

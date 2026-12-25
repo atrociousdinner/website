@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 04 — Search problems</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 04 · Question 2 · Chapter 2, pages 3–27 · high priority · about 30 minutes</p>
+    <h1>Search problems</h1>
+    <p class="standfirst">Question 2 opens with “Define a search problem.” That is one mark
+      for six components. This lesson gives those six parts, then shows how to formulate
+      the four standard problems from the slides.</p>
+  </header>
+
+  <h2>The big idea first</h2>
+
+  <p>A <strong>problem-solving agent</strong> plans ahead. It considers a sequence of actions
+    that forms a path from the current state to a goal state. The computational process that
+    finds the path is <strong>search</strong>.</p>
+
+  <p>When the correct action is not immediately obvious, the agent uses four phases:</p>
+
+  <ol>
+    <li><strong>Goal formulation:</strong> adopt the goal.</li>
+    <li><strong>Problem formulation:</strong> describe the states and actions needed to reach the goal.</li>
+    <li><strong>Search:</strong> look for an action sequence that reaches the goal.</li>
+    <li><strong>Execution:</strong> execute the solution actions one at a time.</li>
+  </ol>
+
+  <p>In a fully observable, deterministic, known environment, the solution is a fixed
+    sequence of actions.</p>
+
+  <p>The running example is a holiday in Romania. The agent is in Arad. The flight leaves
+    tomorrow from Bucharest. The goal is to be in Bucharest. The problem is to find a route
+    between cities. One solution is Arad, Sibiu, Fagaras, Bucharest.</p>
+
+  <h2>The six parts of a search problem</h2>
+
+  <table>
+    <thead><tr><th>#</th><th>Component</th><th>Meaning</th><th>Romania example</th></tr></thead>
+    <tbody>
+      <tr><td class="num">1</td><td>State space</td><td>All possible states of the environment</td><td><code>{Arad, Zerind, Sibiu, …, Bucharest, Pitesti}</code></td></tr>
+      <tr><td class="num">2</td><td>Initial state</td><td>Where the agent starts</td><td><code>Arad</code></td></tr>
+      <tr><td class="num">3</td><td>Goal states and goal test</td><td>One or more goal states and the test that recognises them</td><td>Goal is <code>Bucharest</code>. The goal test checks whether the state is Bucharest.</td></tr>
+      <tr><td class="num">4</td><td>Actions</td><td>The actions available in a state</td><td><code>ACTIONS(Arad) = {ToSibiu, ToTimisoara, ToZerind}</code></td></tr>
+      <tr><td class="num">5</td><td>Transition model</td><td>What each action does</td><td><code>RESULT(Arad, ToZerind) = Zerind</code></td></tr>
+      <tr><td class="num">6</td><td>Action cost function</td><td>The numeric cost of applying an action</td><td><code>ACTION-COST(s, a, s′)</code> = distance in miles between cities</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">One-mark answer</span>
+    <p>“A search problem is defined by a state space, an initial state, a set of goal states
+      and a goal test, a set of actions, a transition model, and an action cost function.”
+      Learn that sentence word for word. Then expand with the Romania example.</p>
+  </div>
+
+  <h2>Formulating the standard problems</h2>
+
+  <h3>Vacuum-cleaner world</h3>
+
+  <p>The world has two locations, A and B. The agent is in one of them. Each location may
+    or may not contain dirt.</p>
+
+  <table>
+    <thead><tr><th>Component</th><th>Formulation</th></tr></thead>
+    <tbody>
+      <tr><td>States</td><td>The agent is in A or B, A is dirty or clean, B is dirty or clean. There are <code>2 · 2 · 2 = 8</code> states.</td></tr>
+      <tr><td>Initial state</td><td>Any state can be chosen as the initial state.</td></tr>
+      <tr><td>Actions</td><td><code>Suck</code>, <code>Move Left</code>, <code>Move Right</code>.</td></tr>
+      <tr><td>Transition model</td><td><code>Suck</code> removes dirt from the current cell. <code>Move Left</code> and <code>Move Right</code> move the agent. Moving off the edge or sucking a clean square changes nothing.</td></tr>
+      <tr><td>Goal states</td><td>Every cell is clean.</td></tr>
+      <tr><td>Action cost</td><td>Each action costs 1.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>8-puzzle</h3>
+
+  <p>The 8-puzzle is a 3 × 3 board with eight numbered tiles and one blank space. A tile
+    next to the blank can slide into the blank. The goal is a specified arrangement.</p>
+
+  <table>
+    <thead><tr><th>Component</th><th>Formulation</th></tr></thead>
+    <tbody>
+      <tr><td>States</td><td>Every arrangement of the eight tiles and the blank on the 3 × 3 board.</td></tr>
+      <tr><td>Initial state</td><td>The starting arrangement shown in the problem.</td></tr>
+      <tr><td>Actions</td><td>Move the blank up, down, left, or right by sliding the adjacent tile into it.</td></tr>
+      <tr><td>Transition model</td><td>The selected tile swaps places with the blank.</td></tr>
+      <tr><td>Goal states</td><td>The specified goal arrangement.</td></tr>
+      <tr><td>Action cost</td><td>1 per move.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>8-queens</h3>
+
+  <p>The goal is to place eight queens on a chessboard so that no queen attacks another.
+    No two queens may share a row, column, or diagonal.</p>
+
+  <table>
+    <thead><tr><th>Component</th><th>Incremental formulation</th></tr></thead>
+    <tbody>
+      <tr><td>States</td><td>Any arrangement of 0 to 8 queens, one or none in each column.</td></tr>
+      <tr><td>Initial state</td><td>The empty board.</td></tr>
+      <tr><td>Actions</td><td>Place a queen in the next column, in any row that is not attacked.</td></tr>
+      <tr><td>Transition model</td><td>Add the queen to the board.</td></tr>
+      <tr><td>Goal states</td><td>Eight queens on the board with no attacks.</td></tr>
+      <tr><td>Action cost</td><td>1 per queen placed, or no cost if only the final state matters.</td></tr>
+    </tbody>
+  </table>
+
+  <p>Lesson 07 uses the <strong>complete-state formulation</strong>. Every state has all
+    eight queens, one per column. A move shifts one queen within its column. That form is
+    better for local search.</p>
+
+  <h2>Search trees, nodes, and performance</h2>
+
+  <p>A <strong>search algorithm</strong> takes a search problem and returns a solution or a
+    failure. It builds a <strong>search tree</strong>:</p>
+  <ul>
+    <li>The root is the initial state.</li>
+    <li>Each node corresponds to a state. Each edge corresponds to an action.</li>
+    <li><strong>Expanding</strong> a node applies every legal action and generates child nodes.</li>
+    <li>The set of unexpanded nodes is the <strong>frontier</strong>, also called the open list or fringe.</li>
+  </ul>
+
+  <p>Each node stores four fields:</p>
+  <table>
+    <thead><tr><th>Field</th><th>What it stores</th></tr></thead>
+    <tbody>
+      <tr><td><code>n.STATE</code></td><td>The state represented by the node</td></tr>
+      <tr><td><code>n.PARENT</code></td><td>The node that generated this node</td></tr>
+      <tr><td><code>n.ACTION</code></td><td>The action applied to the parent</td></tr>
+      <tr><td><code>n.PATH-COST</code></td><td>Total cost from the initial state to this node</td></tr>
+    </tbody>
+  </table>
+
+  <p>The frontier is stored in a queue. A FIFO queue gives breadth-first search. A LIFO
+    stack gives depth-first search. A priority queue orders nodes by some value. Reached
+    states can be stored in a hash table.</p>
+
+  <p>Search strategies differ in which frontier node they expand next:</p>
+  <ul>
+    <li><strong>Best-first search:</strong> expand the node with the minimum value of an evaluation function.</li>
+    <li><strong>Breadth-first search:</strong> expand the shallowest frontier node first.</li>
+    <li><strong>Depth-first search:</strong> expand the deepest frontier node first.</li>
+  </ul>
+
+  <p>Four measures judge a search algorithm:</p>
+  <ul>
+    <li><strong>Completeness:</strong> does it find a solution when one exists, and report failure correctly when none exists?</li>
+    <li><strong>Cost optimality:</strong> does it find the lowest-cost solution?</li>
+    <li><strong>Time complexity:</strong> how long does it take?</li>
+    <li><strong>Space complexity:</strong> how much memory does it use?</li>
+  </ul>
+
+  <p>Complexity uses three quantities: <strong>b</strong> is the branching factor,
+    <strong>d</strong> is the depth of the shallowest goal, and <strong>m</strong> is the
+    maximum length of any path in the state space. Time counts generated nodes. Space counts
+    the maximum number of stored nodes.</p>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Three things that lose marks</span>
+    <p><strong>Mixing the state space with the search tree.</strong> The state space is the
+      world of states. The search tree is the path history the algorithm builds over it. The
+      same state can appear in several tree nodes.</p>
+    <p><strong>Forgetting the goal test.</strong> A goal state set describes the target. The
+      goal test is the function that checks a state during search.</p>
+    <p><strong>Giving only five components.</strong> The slides list six. State space,
+      initial state, goal states and goal test, actions, transition model, and action cost.</p>
+  </div>
+
+  <h2>More questions from the slides</h2>
+
+  <details class="plain">
+    <summary><strong>Formulate the Romania problem from Arad to Bucharest.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p><strong>State space:</strong> cities including Arad, Zerind, Sibiu, Timisoara,
+        Bucharest, and Pitesti. <strong>Initial state:</strong> Arad. <strong>Goal:</strong>
+        Bucharest. <strong>Actions:</strong> drives from a city to its neighbours, for example
+        <code>ACTIONS(Arad) = {ToSibiu, ToTimisoara, ToZerind}</code>. <strong>Transition
+        model:</strong> <code>RESULT(Arad, ToZerind) = Zerind</code>. <strong>Action cost:</strong>
+        distance between the two cities in miles.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>What is a percept sequence and how is it related to a search problem?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>A percept sequence is the complete history of percepts. In a fully observable,
+        deterministic, known environment, the current state and the problem definition are
+        enough to plan a fixed action sequence. The search finds that sequence before
+        execution.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Why does a priority queue support best-first search?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>A priority queue returns the node with the minimum evaluation value. Best-first
+        search expands the node with the minimum value of its evaluation function, so the
+        queue order matches the strategy.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>What do b, d, and m mean in complexity analysis?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p><strong>b</strong> is the branching factor, the maximum number of successors of a
+        node. <strong>d</strong> is the depth of the shallowest goal node.
+        <strong>m</strong> is the maximum length of any path in the state space.</p>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <div class="quiz" data-answer="1" data-why="Yes. Goal formulation, problem formulation, search, and execution are the four phases.">
+    <p class="quiz__q">What is the correct order of the problem-solving phases?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Search, goal, problem, execution</button>
+      <button class="quiz__opt">Goal, problem, search, execution</button>
+      <button class="quiz__opt">Problem, goal, execution, search</button>
+      <button class="quiz__opt">Goal, search, problem, execution</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="2" data-why="Yes. The transition model gives the result of applying an action in a state.">
+    <p class="quiz__q">Which component gives <code>RESULT(Arad, ToZerind) = Zerind</code>?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Action cost function</button>
+      <button class="quiz__opt">Goal test</button>
+      <button class="quiz__opt">Transition model</button>
+      <button class="quiz__opt">State space</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. The vacuum world has 8 states: 2 agent positions × 2 dirt states for A × 2 dirt states for B.">
+    <p class="quiz__q">How many states does the two-square vacuum world have?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">8</button>
+      <button class="quiz__opt">4</button>
+      <button class="quiz__opt">6</button>
+      <button class="quiz__opt">16</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. Path cost is the total cost from the initial state to the node. The node also stores state, parent, and action.">
+    <p class="quiz__q">Which node field stores the total cost from the initial state to the node?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>STATE</code></button>
+      <button class="quiz__opt"><code>PARENT</code></button>
+      <button class="quiz__opt"><code>ACTION</code></button>
+      <button class="quiz__opt"><code>PATH-COST</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <details>
+    <summary>Recall from memory: define a search problem and list all six components</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <p>A search problem is a formal description of a problem that an agent solves by
+        searching for a sequence of actions from an initial state to a goal state. Its six
+        components are:</p>
+      <ol>
+        <li>The state space: the set of all possible states.</li>
+        <li>The initial state: where the agent starts.</li>
+        <li>The goal states and goal test: the target states and the test that recognises them.</li>
+        <li>The actions available in each state.</li>
+        <li>The transition model: the result of each action in a state.</li>
+        <li>The action cost function: the numeric cost of applying an action.</li>
+      </ol>
+    </div>
+  </details>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Read this next</span>
+    <p>Lesson 05 covers the uninformed search algorithms. It gives the BFS and DFS
+      comparison and the worked tree trace for Question 2.</p>
+  </div>
+
+  <div class="nav">
+    <a href="../index.html">← All lessons</a>
+    <a href="0005-uninformed-search.html">Next: uninformed search →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Ask me to check your formulation of any search problem. The six
+    components are the same every time.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

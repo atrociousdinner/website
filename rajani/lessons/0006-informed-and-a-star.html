@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 06 — Informed search and A*</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 06 · Question 3 · Chapter 2, pages 79–85 + supplement · high priority · about 40 minutes</p>
+    <h1>Informed search and A*</h1>
+    <p class="standfirst">A heuristic is a guess about the distance to the goal. A* combines
+      that guess with the cost already paid. This lesson covers best-first search, greedy
+      search, A*, and the optimality proof.</p>
+  </header>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Source gap</span>
+    <p>The supplied Chapter 2 lists A* in its contents and names it once as a special case of
+      best-first search. The PDF contains no A* section, no definition of admissibility, and
+      no proof. The A* material below is standard and follows Russell and Norvig, Chapter 3.
+      The paper asks for it directly in Question 3.</p>
+  </div>
+
+  <h2>The big idea first</h2>
+
+  <p><strong>Informed search</strong> uses problem-specific knowledge beyond the problem
+    definition. It can judge whether one non-goal state is more promising than another.</p>
+
+  <p>The main tool is a <strong>heuristic function h(n)</strong>. It estimates the cost of
+    the cheapest path from the state at node n to a goal state.</p>
+
+  <p><strong>Best-first search</strong> is the general framework. It selects a frontier node
+    by an evaluation function <code>f(n)</code> and uses a priority queue ordered by
+    <code>f</code>. The choice of <code>f</code> determines the strategy.</p>
+
+  <ul>
+    <li><strong>Greedy best-first search:</strong> <code>f(n) = h(n)</code>, so it expands the node that looks closest to the goal.</li>
+    <li><strong>A* search:</strong> <code>f(n) = g(n) + h(n)</code>, so it combines the cost paid so far with the estimated cost remaining.</li>
+  </ul>
+
+  <h2>Greedy best-first search</h2>
+
+  <p>Greedy search ignores the cost already paid. It expands the node with the smallest
+    <code>h(n)</code>. The slides describe it as choosing the node that appears closest to
+    the goal on the grounds that this will likely lead to a solution quickly.</p>
+
+  <p>It can be fast and it uses little memory on many problems, but it is not guaranteed to
+    be optimal. A locally low heuristic can lead to an expensive path. It can also get stuck
+    in infinite or cyclic spaces unless the search keeps visited states.</p>
+
+  <h2>A* search</h2>
+
+  <p>A* evaluates a node with:</p>
+  <pre><code>f(n) = g(n) + h(n)</code></pre>
+
+  <ul>
+    <li><code>g(n)</code> is the cost of the path from the start to node n.</li>
+    <li><code>h(n)</code> is the estimated cost from n to the goal.</li>
+    <li><code>f(n)</code> is the estimated total cost of a solution through n.</li>
+  </ul>
+
+  <p>A* expands the frontier node with the smallest <code>f(n)</code>. If <code>h(n)</code>
+    is admissible, A* finds an optimal solution. This is the theorem behind Question 3.</p>
+
+  <figure>
+    <svg class="fig" viewBox="0 0 520 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A small graph with two paths from S to G. A* chooses the cheaper path through B.">
+      <defs>
+        <marker id="a6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M0,1.5 L9,5 L0,8.5 z" fill="currentColor"/>
+        </marker>
+      </defs>
+      <g stroke="currentColor" stroke-width="1.1" fill="none" marker-end="url(#a6)">
+        <path d="M103.6,107.1 L221.4,52.9"/><path d="M268.9,52.2 L416.1,114.8"/>
+        <path d="M103.3,129.6 L221.7,188.4"/><path d="M269.3,190.7 L415.7,134.3"/>
+      </g>
+      <g fill="var(--paper)" stroke="currentColor" stroke-width="1.2">
+        <circle cx="80" cy="118" r="26"/>
+        <circle cx="245" cy="42" r="26"/>
+        <circle cx="245" cy="200" r="26"/>
+        <circle cx="440" cy="125" r="26"/>
+      </g>
+      <g font-family="Georgia,serif" font-size="14" fill="currentColor" text-anchor="middle">
+        <text x="80" y="123">S</text>
+        <text x="245" y="47">A</text>
+        <text x="245" y="205">B</text>
+        <text x="440" y="130">G</text>
+      </g>
+      <g font-family="ui-monospace,Menlo,monospace" font-size="9.5" fill="var(--ink-2)">
+        <text x="128" y="84">cost 1</text>
+        <text x="300" y="62">cost 5</text>
+        <text x="116" y="162">cost 2</text>
+        <text x="300" y="190">cost 2</text>
+        <text x="52" y="160" fill="var(--accent)">h=4</text>
+        <text x="217" y="88" fill="var(--accent)">h=3</text>
+        <text x="190" y="205" fill="var(--accent)">h=1</text>
+        <text x="412" y="170" fill="var(--accent)">h=0</text>
+      </g>
+      <text x="260" y="252" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" fill="var(--accent)">S-A-G costs 6. S-B-G costs 4. A* expands B because f(B) = 2 + 1 = 3.</text>
+    </svg>
+    <figcaption>Both paths start with a frontier value near 4. A* expands B because
+      <code>f(B) = g(B) + h(B) = 2 + 1 = 3</code>. The path S-B-G costs 4, which is optimal.</figcaption>
+  </figure>
+
+  <h3>Admissible heuristic</h3>
+
+  <p>A heuristic is <strong>admissible</strong> when it never overestimates the true cost to
+    the goal:</p>
+  <pre><code>0 ≤ h(n) ≤ h*(n) for every node n</code></pre>
+
+  <p>Here <code>h*(n)</code> is the true cheapest cost from n to a goal. For a goal state,
+    <code>h*(goal) = 0</code>, so admissibility forces <code>h(goal) = 0</code>.</p>
+
+  <h3>Consistency and graph search</h3>
+
+  <p>The tree-search proof only needs admissibility. With graph search, an admissible but
+    <strong>inconsistent</strong> heuristic can cause A* to discard a better path to a state
+    that it already reached. To keep optimality, use a consistent heuristic or reopen a state
+    when a cheaper path appears. Consistency requires
+    <code>h(n) ≤ c(n, n′) + h(n′)</code> for every edge from n to n′.</p>
+
+  <h2>Theorem and proof for Question 3</h2>
+
+  <div class="answer">
+    <span class="answer__label">Definitions</span>
+    <p>Let <code>g(n)</code> be the cost from the initial state to node n.
+      <code>h(n)</code> is the heuristic estimate from n to a goal.
+      <code>h*(n)</code> is the true cheapest cost from n to a goal.
+      A* uses <code>f(n) = g(n) + h(n)</code> and expands the frontier node with the lowest
+      <code>f</code>.</p>
+  </div>
+
+  <p><strong>Theorem.</strong> If a solution exists and <code>h</code> is admissible, A*
+    search with a goal test on expansion finds a solution with optimal cost.</p>
+
+  <p><strong>Proof.</strong> Let <code>C*</code> be the cost of an optimal solution. Assume
+    A* selects a goal node <code>G2</code> for expansion, and suppose its path cost is
+    <code>g(G2) &gt; C*</code>.</p>
+
+  <p>Let <code>G1</code> be an optimal goal node with cost <code>C*</code>. Before A*
+    selects G2, at least one node <code>n</code> on the optimal path to G1 is still in the
+    frontier. The root is on that path at the start. Each expansion along the optimal path
+    adds the next node on that path. Since A* selects G2 before G1, some optimal-path node
+    must remain unexpanded.</p>
+
+  <p>The optimal prefix reaches n, so <code>g(n) = g*(n)</code>. By admissibility,
+    <code>h(n) ≤ h*(n)</code>. Therefore:</p>
+
+  <pre><code>f(n) = g(n) + h(n)
+     = g*(n) + h(n)
+     ≤ g*(n) + h*(n)
+     = C*</code></pre>
+
+  <p>For G2, admissibility gives <code>h(G2) = 0</code>. Therefore:</p>
+
+  <pre><code>f(G2) = g(G2) + h(G2)
+      = g(G2)
+      &gt; C*</code></pre>
+
+  <p>Thus <code>f(n) ≤ C* &lt; f(G2)</code>. A* always selects the frontier node with the
+    smallest f value. It must select n, or another node with <code>f ≤ C*</code>, before G2.
+    This contradicts the selection of G2. Therefore the first goal node selected for
+    expansion has cost <code>C*</code>. A* finds an optimal solution.</p>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Three things that lose marks</span>
+    <p><strong>Saying A* is optimal for any heuristic.</strong> A* needs an admissible
+      heuristic for the optimality guarantee. Greedy search is not guaranteed optimal.</p>
+    <p><strong>Confusing g and h.</strong> <code>g(n)</code> is the cost already spent.
+      <code>h(n)</code> is the estimated cost remaining. <code>f(n)</code> is their sum.</p>
+    <p><strong>Skipping the frontier argument.</strong> The proof works because an
+      optimal-path frontier node has <code>f ≤ C*</code> while a suboptimal goal has
+      <code>f &gt; C*</code>. State that contradiction clearly.</p>
+  </div>
+
+  <h2>Full model answer for Question 3</h2>
+
+  <details>
+    <summary>Recall from memory: write the full 3-mark answer</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <p>A heuristic <code>h(n)</code> is admissible when
+        <code>0 ≤ h(n) ≤ h*(n)</code> for every node, where <code>h*(n)</code> is the true
+        cheapest cost from n to a goal. A* evaluates nodes with
+        <code>f(n) = g(n) + h(n)</code> and expands the frontier node with the smallest f.</p>
+      <p><strong>Theorem:</strong> if a solution exists and h is admissible, A* with a goal
+        test on expansion finds an optimal solution.</p>
+      <p><strong>Proof:</strong> Let C* be the optimal cost. Suppose A* selects a suboptimal
+        goal G2 with <code>g(G2) &gt; C*</code>. Let G1 be an optimal goal. Before G2 is
+        selected, some node n on the optimal path to G1 is still in the frontier with
+        <code>g(n) = g*(n)</code>. By admissibility, <code>f(n) = g*(n) + h(n) ≤ C*</code>.
+        For G2, <code>h(G2) = 0</code>, so <code>f(G2) = g(G2) &gt; C*</code>. Thus
+        <code>f(n) &lt; f(G2)</code>. A* must expand n before G2, a contradiction. Therefore
+        the first goal selected has cost C*, so A* is optimal.</p>
+      <p><strong>Caveat:</strong> in graph search, an admissible but inconsistent heuristic
+        needs reopening of improved states or a consistent heuristic.</p>
+    </div>
+  </details>
+
+  <h2>More questions from the slides</h2>
+
+  <details class="plain">
+    <summary><strong>What is a heuristic function, and what does f(n) = h(n) mean?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>A heuristic function <code>h(n)</code> estimates the cheapest cost from the state
+        at node n to a goal state. <code>f(n) = h(n)</code> is greedy best-first search. It
+        orders the frontier by the heuristic only and ignores the path cost already paid.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Why is greedy best-first search not optimal?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>It chooses the node with the smallest heuristic, which is only an estimate. It can
+        follow a promising-looking path with a high total cost while a less promising branch
+        has a cheaper solution. It discards the cost already paid.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Is an admissible heuristic always consistent?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>No. Every consistent heuristic is admissible, but an admissible heuristic need not
+        be consistent. Graph-search A* needs care when the heuristic is admissible but
+        inconsistent.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>In the worked graph, why does A* expand B before A?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>At S, <code>f(A) = 1 + 3 = 4</code> and <code>f(B) = 2 + 1 = 3</code>. A* expands
+        the smallest f first, so it expands B. The path through B reaches G with total cost
+        4, which is optimal.</p>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <div class="quiz" data-answer="1" data-why="Yes. A* uses f(n) = g(n) + h(n), adding the path cost already paid to the estimated remaining cost.">
+    <p class="quiz__q">Which formula does A* use to order the frontier?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>f(n) = h(n)</code></button>
+      <button class="quiz__opt"><code>f(n) = g(n) + h(n)</code></button>
+      <button class="quiz__opt"><code>f(n) = g(n)</code></button>
+      <button class="quiz__opt"><code>f(n) = g(n) × h(n)</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. Admissibility means h(n) never overestimates the true remaining cost h*(n).">
+    <p class="quiz__q">What does admissibility require of a heuristic?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">It must equal the exact remaining cost.</button>
+      <button class="quiz__opt">It must be larger than the true cost.</button>
+      <button class="quiz__opt">It must depend only on the goal state.</button>
+      <button class="quiz__opt">It never overestimates the true remaining cost.</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. Greedy best-first search uses f(n) = h(n) and can return a suboptimal path.">
+    <p class="quiz__q">Which search is greedy best-first search?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>f(n) = h(n)</code></button>
+      <button class="quiz__opt"><code>f(n) = g(n) + h(n)</code></button>
+      <button class="quiz__opt"><code>f(n) = g(n)</code></button>
+      <button class="quiz__opt"><code>f(n) = 0</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="2" data-why="Yes. The proof shows an optimal-path frontier node has f ≤ C*, while a suboptimal goal has f > C*, so A* cannot select the suboptimal goal first.">
+    <p class="quiz__q">Which fact completes the contradiction in the A* proof?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">The heuristic is always zero.</button>
+      <button class="quiz__opt">Every goal has the same cost.</button>
+      <button class="quiz__opt">A frontier node on the optimal path has f ≤ C*, while the suboptimal goal has f &gt; C*.</button>
+      <button class="quiz__opt">DFS always finds the cheapest goal.</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Read this next</span>
+    <p>Lesson 07 returns to Chapter 2 and covers local search. It matters when the path is
+      unimportant and only the final configuration matters.</p>
+  </div>
+
+  <div class="nav">
+    <a href="../index.html">← All lessons</a>
+    <a href="0007-local-search.html">Next: local search →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Ask me to re-explain the proof with a diagram or to give you a new
+    graph to run A* on.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

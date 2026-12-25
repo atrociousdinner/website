@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 05 — Uninformed search and BFS vs DFS</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 05 · Question 2 · Chapter 2, pages 28–78 · high priority · about 40 minutes</p>
+    <h1>Uninformed search and BFS vs DFS</h1>
+    <p class="standfirst">Uninformed search knows no more than the problem definition. This
+      lesson covers BFS, uniform-cost search, DFS, depth-limited search, and iterative
+      deepening. The BFS/DFS table and the small tree trace give the 6-mark comparison for
+      Question 2.</p>
+  </header>
+
+  <h2>The big idea first</h2>
+
+  <p><strong>Uninformed search</strong>, also called <strong>blind search</strong>, has no
+    extra information about states beyond the problem definition. It cannot estimate how
+    far a state is from the goal. That missing estimate is what separates it from informed
+    search in Lesson 06.</p>
+
+  <p>The five strategies in the slides are BFS, uniform-cost search, DFS, depth-limited
+    search, and iterative deepening search.</p>
+
+  <h2>Breadth-first search (BFS)</h2>
+
+  <p>BFS expands the root first. Then it expands all successors of the root. Then it expands
+    their successors, and so on. It always expands the shallowest node first. It uses a
+    <strong>FIFO queue</strong> for the frontier.</p>
+
+  <table>
+    <thead><tr><th>Property</th><th>BFS</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td>Complete?</td><td>Yes, if branching b is finite</td><td>It reaches every node level by level.</td></tr>
+      <tr><td>Optimal?</td><td>Yes if every step costs 1. Not optimal in general</td><td>It finds the fewest steps, not the lowest cost.</td></tr>
+      <tr><td>Time</td><td><code>O(b^d)</code></td><td>It generates <code>1 + b + b² + … + b^d</code> nodes.</td></tr>
+      <tr><td>Space</td><td><code>O(b^d)</code></td><td>All nodes at a level stay in memory. This is the main cost.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Uniform-cost search (UCS)</h2>
+
+  <p>Uniform-cost search expands the node with the lowest path cost <code>g(n)</code>. It
+    stores the frontier in a priority queue ordered by <code>g</code>. It is also called
+    Dijkstra's algorithm in the slides.</p>
+
+  <p>Unlike BFS, UCS applies the goal test when a node is selected for expansion, not when it
+    is first generated. A node generated early can still be an expensive path to the goal.</p>
+
+  <table>
+    <thead><tr><th>Property</th><th>UCS</th></tr></thead>
+    <tbody>
+      <tr><td>Complete?</td><td>Yes if every step cost is at least <code>ε &gt; 0</code></td></tr>
+      <tr><td>Optimal?</td><td>Yes. It expands nodes in increasing order of optimal path cost.</td></tr>
+      <tr><td>Time</td><td><code>O(b^(1 + ⌊C*/ε⌋))</code>, where C* is the optimal cost</td></tr>
+      <tr><td>Space</td><td><code>O(b^(1 + ⌊C*/ε⌋))</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Depth-first search (DFS)</h2>
+
+  <p>DFS always expands the deepest node in the frontier first. It uses a
+    <strong>LIFO stack</strong>. The slides implement it as a tree-like search without a
+    table of reached states.</p>
+
+  <table>
+    <thead><tr><th>Property</th><th>DFS</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td>Complete?</td><td>Yes for finite tree state spaces. No for cyclic or infinite state spaces</td><td>It can loop forever or follow an infinite path.</td></tr>
+      <tr><td>Optimal?</td><td>No</td><td>It returns the first solution it finds, even if the cost is higher.</td></tr>
+      <tr><td>Time</td><td><code>O(b^m)</code></td><td>It can explore the deepest path. It is terrible when m is much larger than d.</td></tr>
+      <tr><td>Space</td><td><code>O(bm)</code></td><td>It stores only the current path and its siblings.</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Backtracking search</strong> is a DFS variant that generates one successor at a
+    time. It needs only <code>O(m)</code> memory.</p>
+
+  <h2>BFS vs DFS: the tree trace</h2>
+
+  <figure>
+    <svg class="fig" viewBox="0 0 520 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A search tree where BFS finds E at depth 2 and DFS finds G1 at depth 3">
+      <defs>
+        <marker id="a5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M0,1.5 L9,5 L0,8.5 z" fill="currentColor"/>
+        </marker>
+      </defs>
+      <g stroke="currentColor" stroke-width="1" fill="none" marker-end="url(#a5)">
+        <path d="M243.5,51.3 L166.5,103.7"/><path d="M276.5,51.3 L353.5,103.7"/>
+        <path d="M138.2,131.1 L106.8,173.9"/><path d="M161.8,131.1 L193.2,173.9"/>
+        <path d="M358.2,131.1 L326.8,173.9"/><path d="M381.8,131.1 L413.2,173.9"/>
+        <path d="M86.1,207.9 L70,238"/>
+      </g>
+      <g fill="var(--paper)" stroke="currentColor" stroke-width="1.2">
+        <circle cx="260" cy="40" r="20"/><circle cx="150" cy="115" r="20"/>
+        <circle cx="370" cy="115" r="20"/><circle cx="95" cy="190" r="20"/>
+        <circle cx="205" cy="190" r="20"/><circle cx="425" cy="190" r="20"/>
+      </g>
+      <circle cx="315" cy="190" r="20" fill="var(--ok-2)" stroke="var(--ok)" stroke-width="1.2"/>
+      <g font-family="Georgia,serif" font-size="13" fill="currentColor" text-anchor="middle">
+        <text x="260" y="45">S</text><text x="150" y="120">A</text>
+        <text x="370" y="120">B</text><text x="95" y="195">C</text>
+        <text x="205" y="195">D</text><text x="315" y="195">E</text>
+        <text x="425" y="195">F</text>
+      </g>
+      <rect x="45" y="240" width="50" height="30" rx="15" fill="var(--ok-2)" stroke="currentColor" stroke-width="1"/>
+      <text x="70" y="260" text-anchor="middle" font-family="Georgia,serif" font-size="11" fill="currentColor">G1</text>
+      <g font-family="ui-monospace,Menlo,monospace" font-size="9.5" fill="var(--ink-3)">
+        <text x="108" y="255">green = goal</text>
+        <text x="108" y="269">E is depth 2, G1 is depth 3</text>
+      </g>
+      <text x="260" y="290" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" fill="var(--accent)">BFS: S → A → B → C → D → E (cost 2). DFS: S → A → C → G1 (cost 3).</text>
+    </svg>
+    <figcaption>Unit edge costs. BFS finds the shallowest goal E at depth 2. DFS
+      follows the left branch to G1 at depth 3 and misses the cheaper solution.</figcaption>
+  </figure>
+
+  <p>For this tree, <code>b = 2</code>, <code>d = 2</code>, and <code>m = 3</code>.
+    BFS visits S, A, B, C, D, E. It finds S-B-E with cost 2. DFS visits S, A, C, G1. It
+    returns S-A-C-G1 with cost 3 before it examines B.</p>
+
+  <h2>Depth-limited and iterative deepening search</h2>
+
+  <p><strong>Depth-limited search</strong> gives DFS a depth limit <code>l</code>. It treats
+    every node at depth <code>l</code> as if it had no successors.</p>
+
+  <table>
+    <thead><tr><th>Property</th><th>Depth-limited search</th></tr></thead>
+    <tbody>
+      <tr><td>Complete?</td><td>No. It fails if <code>l &lt; d</code></td></tr>
+      <tr><td>Optimal?</td><td>No</td></tr>
+      <tr><td>Time</td><td><code>O(b^l)</code></td></tr>
+      <tr><td>Space</td><td><code>O(bl)</code> on the slides</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Iterative deepening search (IDS)</strong> tries every depth limit in order:
+    0, then 1, then 2, and so on. It stops when it finds a solution or reports failure.</p>
+
+  <table>
+    <thead><tr><th>Property</th><th>IDS</th></tr></thead>
+    <tbody>
+      <tr><td>Complete?</td><td>Yes</td></tr>
+      <tr><td>Optimal?</td><td>Yes if every step costs 1</td></tr>
+      <tr><td>Time</td><td><code>O(b^d)</code> with a solution, <code>O(b^m)</code> with no solution</td></tr>
+      <tr><td>Space</td><td><code>O(bd)</code> in the usual depth-first implementation</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">A slide detail to handle with care</span>
+    <p>The slide lists IDS space as <code>O(b^d)</code> with a solution and
+      <code>O(b^m)</code> with no solution. A depth-first implementation at one limit only
+      stores one path, so the standard value is <code>O(bd)</code>. Write the standard value
+      unless your instructor asks for the slide table.</p>
+  </div>
+
+  <h2>Comparison table</h2>
+
+  <table>
+    <thead><tr><th>Algorithm</th><th>Frontier order</th><th>Complete?</th><th>Optimal?</th><th>Time</th><th>Space</th></tr></thead>
+    <tbody>
+      <tr><td>BFS</td><td>FIFO, shallowest first</td><td>Yes if b finite</td><td>Yes if unit cost</td><td><code>O(b^d)</code></td><td><code>O(b^d)</code></td></tr>
+      <tr><td>UCS</td><td>Priority by <code>g(n)</code></td><td>Yes if cost ≥ ε</td><td>Yes</td><td><code>O(b^(1+⌊C*/ε⌋))</code></td><td><code>O(b^(1+⌊C*/ε⌋))</code></td></tr>
+      <tr><td>DFS</td><td>LIFO, deepest first</td><td>Finite trees only</td><td>No</td><td><code>O(b^m)</code></td><td><code>O(bm)</code></td></tr>
+      <tr><td>DLS</td><td>LIFO with limit l</td><td>No if l &lt; d</td><td>No</td><td><code>O(b^l)</code></td><td><code>O(bl)</code></td></tr>
+      <tr><td>IDS</td><td>Depth limits 0, 1, 2, …</td><td>Yes</td><td>Yes if unit cost</td><td><code>O(b^d)</code></td><td><code>O(bd)</code></td></tr>
+    </tbody>
+  </table>
+
+  <h2>Full model answer for Question 2</h2>
+
+  <details>
+    <summary>Recall from memory: write the full 7-mark answer</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <p><strong>Definition (1 mark).</strong> A search problem is a formal description of a
+        problem that an agent solves by searching for a sequence of actions from an initial
+        state to a goal state. It has six components: state space, initial state, goal states
+        and goal test, actions, transition model, and action cost function.</p>
+      <p><strong>BFS (3 marks).</strong> BFS expands the shallowest node first with a FIFO
+        queue. It is complete if branching is finite. It is optimal when every step costs 1.
+        Time and space are <code>O(b^d)</code>. Memory is its main weakness.</p>
+      <p><strong>DFS (3 marks).</strong> DFS expands the deepest node first with a LIFO stack.
+        It is complete only for finite trees. It is not optimal. Time is
+        <code>O(b^m)</code> and space is <code>O(bm)</code>. Memory is its main strength.</p>
+      <p><strong>Example.</strong> In the tree with S above A and B, A above C and D, and B
+        above E, and C above goal G1, BFS visits S, A, B, C, D, E and finds the depth-2 goal
+        E through S-B-E at cost 2. DFS visits S, A, C, G1 and returns the depth-3 goal G1 at
+        cost 3 before it examines B. BFS is optimal here. DFS is not.</p>
+    </div>
+  </details>
+
+  <h2>More questions from the slides</h2>
+
+  <details class="plain">
+    <summary><strong>Why does UCS test the goal when it expands a node, not when it generates it?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>A node generated early may have a high path cost. A cheaper path to the same goal
+        may still be in the frontier. Testing on expansion waits until the node has the
+        lowest path cost among all frontier nodes.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Why is depth-limited search incomplete?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>It treats every node at depth l as if it has no successors. If the shallowest goal
+        lies below depth l, the search cannot reach it and reports failure even though a
+        solution exists.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Why does backtracking search use O(m) space instead of O(bm)?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>It generates only one successor at a time instead of generating and storing every
+        sibling. It only needs the current path, whose length is at most m.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>When is BFS optimal, and when is UCS needed?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>BFS is optimal when every step has the same cost, usually 1. If steps have different
+        costs, BFS can return a path with fewer steps but a higher total cost. UCS orders
+        nodes by total path cost, so it finds the lowest-cost path when every step cost is
+        at least ε &gt; 0.</p>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <div class="quiz" data-answer="1" data-why="Yes. BFS uses a FIFO queue and expands the shallowest node first.">
+    <p class="quiz__q">Which data structure and expansion order belong to BFS?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">LIFO stack, deepest first</button>
+      <button class="quiz__opt">FIFO queue, shallowest first</button>
+      <button class="quiz__opt">Priority queue by h(n)</button>
+      <button class="quiz__opt">Hash table, random first</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="2" data-why="Yes. DFS can loop in a cyclic state space and can follow an infinite path in an infinite state space.">
+    <p class="quiz__q">When is DFS not complete?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">For every finite tree</button>
+      <button class="quiz__opt">When every step costs 1</button>
+      <button class="quiz__opt">For cyclic or infinite state spaces</button>
+      <button class="quiz__opt">When branching is small</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. BFS space is O(b^d), because it stores the whole level. DFS space is O(bm).">
+    <p class="quiz__q">Which comparison is correct?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">BFS space O(b^d), DFS space O(bm)</button>
+      <button class="quiz__opt">BFS space O(bm), DFS space O(b^d)</button>
+      <button class="quiz__opt">Both use O(bd) space</button>
+      <button class="quiz__opt">Both use O(b^m) space in every case</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. Uniform-cost search expands the node with the lowest path cost g(n) using a priority queue.">
+    <p class="quiz__q">Which algorithm expands the node with the lowest path cost g(n)?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">BFS</button>
+      <button class="quiz__opt">DFS</button>
+      <button class="quiz__opt">Depth-limited search</button>
+      <button class="quiz__opt">Uniform-cost search</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Read this next</span>
+    <p>Lesson 06 adds a heuristic. It covers best-first search, greedy search, A*, and the
+      optimality proof for Question 3.</p>
+  </div>
+
+  <div class="nav">
+    <a href="../index.html">← All lessons</a>
+    <a href="0006-informed-and-a-star.html">Next: informed search and A* →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Ask me to run BFS and DFS on another small tree. The exam asks for
+    a comparison with a suitable example, so a clean trace matters.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

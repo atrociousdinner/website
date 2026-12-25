@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 09 — Logic and model checking</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 09 · Question 4 · supplement · 3 marks · about 30 minutes</p>
+    <h1>Logic and model checking</h1>
+    <p class="standfirst">A knowledge base is a set of sentences. Entailment asks what must
+      be true whenever the knowledge base is true. Model checking answers that question by
+      trying every possible world.</p>
+  </header>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Source gap</span>
+    <p>Neither Rajani chapter covers propositional logic, entailment, validity,
+      satisfiability, or model checking. The paper asks for these ideas in Question 4. This
+      lesson uses standard propositional logic from Russell and Norvig, Chapter 7.</p>
+  </div>
+
+  <h2>The vocabulary first</h2>
+
+  <p><strong>Propositional symbols</strong> are statements such as P and Q. Each one is true
+    or false. The connectives are:</p>
+
+  <table>
+    <thead><tr><th>Symbol</th><th>Name</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>¬P</code></td><td>Not</td><td>True when P is false</td></tr>
+      <tr><td><code>P ∧ Q</code></td><td>And</td><td>True when both are true</td></tr>
+      <tr><td><code>P ∨ Q</code></td><td>Or</td><td>True when at least one is true</td></tr>
+      <tr><td><code>P → Q</code></td><td>Implies</td><td>False only when P is true and Q is false</td></tr>
+      <tr><td><code>P ↔ Q</code></td><td>If and only if</td><td>True when P and Q have the same truth value</td></tr>
+    </tbody>
+  </table>
+
+  <p>A <strong>model</strong> is a truth assignment that gives true or false to every
+    propositional symbol. For two symbols P and Q, there are four models.</p>
+
+  <p>A <strong>knowledge base (KB)</strong> is a set of sentences. A model satisfies KB when
+    every sentence in KB is true in that model.</p>
+
+  <h2>Entailment, validity, and satisfiability</h2>
+
+  <table>
+    <thead><tr><th>Concept</th><th>Definition</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Logical entailment</strong></td><td><code>KB ⊨ α</code> means every model in which KB is true also makes α true.</td><td>KB = {P → Q, P}, α = Q. The only model of KB has P = true and Q = true, so KB ⊨ Q.</td></tr>
+      <tr><td><strong>Validity</strong></td><td>A sentence is valid when it is true in every model. It is a tautology.</td><td><code>P ∨ ¬P</code> is valid. <code>(P ∧ Q) → P</code> is valid.</td></tr>
+      <tr><td><strong>Satisfiability</strong></td><td>A sentence is satisfiable when it is true in at least one model.</td><td><code>P ∧ Q</code> is satisfiable. <code>P ∧ ¬P</code> is unsatisfiable.</td></tr>
+    </tbody>
+  </table>
+
+  <p>A counterexample to entailment is a model where KB is true and α is false. For example,
+    KB = {P → Q} does <em>not</em> entail Q because the model P = false, Q = false satisfies
+    P → Q but makes Q false.</p>
+
+  <p>Two useful relations:</p>
+  <pre><code>KB ⊨ α         if and only if  KB ∧ ¬α is unsatisfiable
+α is valid     if and only if  ¬α is unsatisfiable
+KB ⊨ α         if and only if  (KB → α) is valid</code></pre>
+
+  <h2>Model checking</h2>
+
+  <p><strong>Model checking</strong> tests entailment by enumerating all models. It asks:
+    is there any model where KB is true and α is false?</p>
+
+  <ol>
+    <li>Collect all propositional symbols in KB and α. If there are n symbols, there are <code>2^n</code> models.</li>
+    <li>Enumerate every truth assignment.</li>
+    <li>If a model satisfies KB and falsifies α, return <strong>false</strong>. That model is a counterexample.</li>
+    <li>If no counterexample exists, return <strong>true</strong>. KB entails α.</li>
+  </ol>
+
+  <pre><code>function MODEL-CHECK-ENTAILS(KB, α):
+    for each model m over symbols(KB, α):
+        if m satisfies KB and m does not satisfy α:
+            return false
+    return true</code></pre>
+
+  <p>In the worst case, the algorithm checks all <code>2^n</code> models. Time is
+    <code>O(2^n)</code>. A recursive truth-table search uses <code>O(n)</code> stack space.
+    The method is sound and complete because it examines every possible model.</p>
+
+  <h2>Worked truth table</h2>
+
+  <p>Let KB = {P → Q, P} and α = Q. Check every model.</p>
+
+  <table>
+    <thead><tr><th>P</th><th>Q</th><th><code>P → Q</code></th><th><code>(P → Q) ∧ P</code></th><th><code>Q</code></th></tr></thead>
+    <tbody>
+      <tr><td>False</td><td>False</td><td>True</td><td>False</td><td>False</td></tr>
+      <tr><td>False</td><td>True</td><td>True</td><td>False</td><td>True</td></tr>
+      <tr><td>True</td><td>False</td><td>False</td><td>False</td><td>False</td></tr>
+      <tr><td>True</td><td>True</td><td>True</td><td>True</td><td>True</td></tr>
+    </tbody>
+  </table>
+
+  <p>Only one row satisfies KB. In that row Q is true. No row satisfies KB and falsifies Q.
+    Therefore KB ⊨ Q.</p>
+
+  <h2>Full model answer for Question 4</h2>
+
+  <details>
+    <summary>Recall from memory: write the full 3-mark answer</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <p>A model is a truth assignment to every propositional symbol.
+        <strong>Logical entailment</strong> <code>KB ⊨ α</code> means every model that
+        satisfies KB also satisfies α. Example: KB = {P → Q, P} entails Q.</p>
+      <p><strong>Validity</strong> means a sentence is true in every model. Example:
+        <code>P ∨ ¬P</code> is valid. <strong>Satisfiability</strong> means a sentence is true
+        in at least one model. Example: <code>P ∧ Q</code> is satisfiable, while
+        <code>P ∧ ¬P</code> is unsatisfiable.</p>
+      <p><strong>Model checking:</strong> enumerate all <code>2^n</code> truth assignments
+        for the n symbols in KB and α. If any model satisfies KB and falsifies α, return
+        false and show that model as a counterexample. If no such model exists, return true.
+        This works because <code>KB ⊨ α</code> iff <code>KB ∧ ¬α</code> is unsatisfiable. The
+        worst-case time is <code>O(2^n)</code>.</p>
+    </div>
+  </details>
+
+  <h2>More questions from the slides</h2>
+
+  <details class="plain">
+    <summary><strong>Is P → Q a valid sentence?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>No. Take P = true and Q = false. Then P → Q is false. A sentence is valid only when
+        every model makes it true.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Is P ∧ ¬P satisfiable?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>No. If P is true, ¬P is false. If P is false, ¬P is true. Both cannot be true in the
+        same model, so the sentence is unsatisfiable.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Why does KB ⊨ α iff KB ∧ ¬α is unsatisfiable?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>KB entails α when no model makes KB true and α false. KB ∧ ¬α is true exactly when
+        KB is true and α is false. Therefore a model of KB ∧ ¬α is a counterexample to
+        entailment. If no counterexample exists, KB ∧ ¬α is unsatisfiable.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>What is the difference between valid and satisfiable?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Valid means true in every model. Satisfiable means true in at least one model. Every
+        valid sentence is satisfiable, but a satisfiable sentence need not be valid. For
+        example, P is satisfiable but not valid.</p>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <div class="quiz" data-answer="2" data-why="Yes. KB ⊨ α means every model of KB is a model of α. Equivalently, no model makes KB true and α false.">
+    <p class="quiz__q">What does <code>KB ⊨ α</code> mean?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">KB is true in every model.</button>
+      <button class="quiz__opt">α is true in every model.</button>
+      <button class="quiz__opt">Every model that satisfies KB also satisfies α.</button>
+      <button class="quiz__opt">KB and α are both satisfiable.</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. P ∨ ¬P is true in both possible models for P, so it is valid.">
+    <p class="quiz__q">Which sentence is valid?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>P ∨ ¬P</code></button>
+      <button class="quiz__opt"><code>P ∧ ¬P</code></button>
+      <button class="quiz__opt"><code>P → Q</code></button>
+      <button class="quiz__opt"><code>P ∧ Q</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. KB entails α iff KB ∧ ¬α is unsatisfiable. A model of KB ∧ ¬α would be a counterexample.">
+    <p class="quiz__q">KB entails α if and only if which sentence is unsatisfiable?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>KB ∨ α</code></button>
+      <button class="quiz__opt"><code>KB → α</code></button>
+      <button class="quiz__opt"><code>¬KB ∧ α</code></button>
+      <button class="quiz__opt"><code>KB ∧ ¬α</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="1" data-why="Yes. Propositional model checking enumerates 2^n truth assignments, so its worst-case time is O(2^n).">
+    <p class="quiz__q">What is the worst-case time of propositional model checking over n symbols?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>O(n)</code></button>
+      <button class="quiz__opt"><code>O(2^n)</code></button>
+      <button class="quiz__opt"><code>O(n^2)</code></button>
+      <button class="quiz__opt"><code>O(log n)</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="callout callout--why">
+    <span class="callout__label">You have reached the end of the lessons</span>
+    <p>Now attempt the full paper closed book. Use `one_day_study_plan.md` for model answers
+      and `reference/cheatsheet.html` for a final recall pass.</p>
+  </div>
+
+  <div class="nav">
+    <a href="../index.html">← All lessons</a>
+    <a href="../index.html">Study plan</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Ask me to check your truth table or to give you a new entailment
+    question with a counterexample.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

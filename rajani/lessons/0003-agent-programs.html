@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 03 — Agent programs</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 03 · Question 1 · Chapter 1, pages 82–91 · 7 marks · about 25 minutes</p>
+    <h1>Agent programs</h1>
+    <p class="standfirst">Question 1 gives one mark for the definition of an agent and six
+      marks for the kinds of agent program. This lesson gives exactly those five designs,
+      with one example and one limitation each.</p>
+  </header>
+
+  <h2>The big idea first</h2>
+
+  <p>An <strong>agent</strong> is anything that perceives its environment through sensors and
+    acts on that environment through actuators. An <strong>agent program</strong> implements
+    the agent function. It runs on an <strong>agent architecture</strong>, which is the
+    computing device with its sensors and actuators.</p>
+
+  <p>The slides write:</p>
+  <pre><code>Agent = architecture + program</code></pre>
+
+  <p>The job of AI is to design the agent program. The program maps percepts to actions.</p>
+
+  <p>Chapter 1 describes five agent programs. The first four are the basic designs. The
+    fifth, the learning agent, can improve any of them. Together they show the main
+    principles of intelligent systems: react to the current situation, model the world,
+    pursue goals, measure utility, and learn from experience.</p>
+
+  <figure>
+    <svg class="fig" viewBox="0 0 520 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A ladder of agent programs from simple reflex to learning agents">
+      <defs>
+        <marker id="a3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,1.5 L9,5 L0,8.5 z" fill="currentColor"/>
+        </marker>
+      </defs>
+      <g stroke="currentColor" stroke-width="1" fill="none">
+        <rect x="20" y="238" width="150" height="44" rx="3"/>
+        <rect x="190" y="182" width="150" height="44" rx="3"/>
+        <rect x="360" y="126" width="140" height="44" rx="3"/>
+        <rect x="190" y="70" width="150" height="44" rx="3"/>
+        <rect x="20" y="14" width="150" height="44" rx="3"/>
+      </g>
+      <g stroke="currentColor" stroke-width="1.1" fill="none" marker-end="url(#a3)">
+        <path d="M170,260 L186,260 L186,212"/>
+        <path d="M340,204 L356,204 L356,156"/>
+        <path d="M360,148 L346,148 L346,100"/>
+        <path d="M190,92 L176,92 L176,44"/>
+      </g>
+      <g font-family="Georgia,serif" font-size="11.5" fill="currentColor" text-anchor="middle">
+        <text x="95" y="255">Simple reflex</text>
+        <text x="95" y="272" font-size="9.5" fill="var(--ink-2)">current percept + rules</text>
+        <text x="265" y="199">Model-based reflex</text>
+        <text x="265" y="216" font-size="9.5" fill="var(--ink-2)">internal state + model</text>
+        <text x="430" y="143">Goal-based</text>
+        <text x="430" y="160" font-size="9.5" fill="var(--ink-2)">goal + search</text>
+        <text x="265" y="87">Utility-based</text>
+        <text x="265" y="104" font-size="9.5" fill="var(--ink-2)">utility + trade-offs</text>
+        <text x="95" y="31">Learning agent</text>
+        <text x="95" y="48" font-size="9.5" fill="var(--ink-2)">improves with experience</text>
+      </g>
+      <text x="260" y="316" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" fill="var(--accent)">Each step adds a new kind of knowledge or ability.</text>
+    </svg>
+    <figcaption>Five agent programs. A learning agent can wrap any of the four basic designs.
+      For the exam, draw a simple ladder or list and add one line per type.</figcaption>
+  </figure>
+
+  <h2>The five agent programs</h2>
+
+  <table>
+    <thead><tr><th>Agent program</th><th>What it uses</th><th>How it chooses</th><th>Weakness</th></tr></thead>
+    <tbody>
+      <tr><td>Simple reflex</td><td>Current percept only</td><td>Condition-action rules</td><td>Fails or loops in a partially observable environment</td></tr>
+      <tr><td>Model-based reflex</td><td>Internal state and a model of the world</td><td>Update state, then match rules</td><td>Needs a correct model</td></tr>
+      <tr><td>Goal-based</td><td>Model plus a goal</td><td>Search or plan for actions that reach the goal</td><td>More expensive than a reflex agent</td></tr>
+      <tr><td>Utility-based</td><td>Model, goal, and a utility function</td><td>Choose the action with the highest expected utility</td><td>Needs a good utility function</td></tr>
+      <tr><td>Learning</td><td>Performance element, learning element, critic, problem generator</td><td>Improve future behaviour from feedback</td><td>Exploration can cost performance</td></tr>
+    </tbody>
+  </table>
+
+  <h3>1 · Simple reflex agent</h3>
+  <p>A simple reflex agent acts only on the current percept. It ignores the rest of the
+    percept history. It uses condition-action rules, also called if-then rules.</p>
+  <pre><code>if car-in-front-is-braking then initiate-braking.
+if current-square-is-dirty then suck-up-the-dirt.</code></pre>
+  <p>It works when the environment is fully observable. Infinite loops are common in
+    partially observable environments. Randomizing actions can help.</p>
+  <p>The slides show two parts of the program: <code>INTERPRET-INPUT</code> turns the
+    percept into an abstract state description. <code>RULE-MATCH</code> returns the first
+    matching rule.</p>
+  <p><strong>Example:</strong> the vacuum agent that sucks when the current square is dirty
+    and moves otherwise.</p>
+
+  <h3>2 · Model-based reflex agent</h3>
+  <p>A model-based reflex agent stores the percept history in an internal state. It needs
+    two kinds of knowledge to update that state:</p>
+  <ul>
+    <li>How the world evolves independently of the agent, the <strong>transition model</strong>.</li>
+    <li>How the agent's own actions affect the world.</li>
+  </ul>
+  <p>This knowledge is called a <strong>model of the world</strong>. The model lets the agent
+    handle partial observability.</p>
+  <p><strong>Example:</strong> a delivery robot that tracks its position when a wheel slips
+    because its model predicts where it should be.</p>
+
+  <h3>3 · Goal-based agent</h3>
+  <p>A goal-based agent extends the model-based agent with a desirable situation, called a
+    <strong>goal</strong>. It acts to achieve the goal. It finds action sequences through
+    search and planning.</p>
+  <p>It is less efficient than a reflex agent, but more flexible. If the goal changes, the
+    agent can plan a new sequence.</p>
+  <p><strong>Example:</strong> a navigation agent that searches for a route from Arad to
+    Bucharest.</p>
+
+  <h3>4 · Utility-based agent</h3>
+  <p>A utility-based agent focuses on <strong>utility</strong>: how happy the new state would
+    make the agent. A utility function assesses performance. A rational agent chooses the
+    action that maximises expected utility.</p>
+  <p>Utility handles conflicting goals. For example, speed and safety pull in opposite
+    directions. It also compares goals that may succeed with different probabilities.</p>
+  <p><strong>Example:</strong> a taxi agent that trades off fast arrival, safety, fuel, and
+    comfort.</p>
+
+  <h3>5 · Learning agent</h3>
+  <p>A learning agent improves through experience. It can operate in an initially unknown
+    environment. It has four conceptual components:</p>
+  <ol>
+    <li><strong>Learning element:</strong> makes improvements.</li>
+    <li><strong>Performance element:</strong> selects external actions.</li>
+    <li><strong>Critic:</strong> gives feedback against a fixed performance standard.</li>
+    <li><strong>Problem generator:</strong> suggests actions that lead to new and informative experiences.</li>
+  </ol>
+  <p><strong>Example:</strong> a chess program that plays practice games and adjusts its
+    evaluation weights after losses.</p>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">How the 7 marks are usually split</span>
+    <p>1 mark for the definition of an agent. 6 marks for the kinds of agent program. The
+      cleanest split is one mark for each of five types, plus one mark for a correct example
+      or comparison. Write all five. The PDF lists five, so do not stop at four.</p>
+  </div>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Three things that lose marks</span>
+    <p><strong>Describing the learning agent as only one extra type.</strong> Name its four
+      components. The critic and problem generator are the parts students forget.</p>
+    <p><strong>Calling a goal-based agent utility-based.</strong> A goal agent asks “did I
+      reach the goal?” A utility agent asks “how good is this outcome compared with another?”</p>
+    <p><strong>Skipping the example.</strong> One short concrete example per type makes the
+      answer safe and easy to mark.</p>
+  </div>
+
+  <h2>Full model answer for Question 1</h2>
+
+  <details>
+    <summary>Recall from memory: write the full 7-mark answer</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <p><strong>Agent definition.</strong> An agent is anything that perceives its
+        environment through sensors and acts on that environment through actuators. A percept
+        is the content received by the sensors. The percept sequence is the complete history
+        of percepts. The agent function maps a percept sequence to an action. The agent
+        program implements the agent function on an agent architecture.</p>
+      <p><strong>1. Simple reflex agent.</strong> Acts only on the current percept using
+        condition-action rules. It works in a fully observable environment and can loop in a
+        partially observable one. Example: a vacuum agent that sucks when the square is dirty.</p>
+      <p><strong>2. Model-based reflex agent.</strong> Keeps an internal state using a
+        transition model and knowledge of how its actions affect the world. It can handle
+        partial observability. Example: a robot that tracks its position after wheel slip.</p>
+      <p><strong>3. Goal-based agent.</strong> Extends the model-based agent with a goal. It
+        searches or plans for an action sequence that reaches the goal. It is flexible but
+        less efficient. Example: a route planner.</p>
+      <p><strong>4. Utility-based agent.</strong> Uses a utility function to measure how
+        desirable a state is. It chooses the action that maximises expected utility. It
+        handles conflicting goals and uncertainty. Example: a taxi balancing speed and safety.</p>
+      <p><strong>5. Learning agent.</strong> Improves with experience. It has a learning
+        element, performance element, critic, and problem generator. It can work in an
+        initially unknown environment. Example: a game player that improves with practice.</p>
+    </div>
+  </details>
+
+  <h2>More questions from the slides</h2>
+
+  <details class="plain">
+    <summary><strong>Why do simple reflex agents fail in partially observable environments?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>The current percept does not show the full state. The same percept can arise from
+        different world states. The fixed rules can then repeat an action forever. The slides
+        suggest randomizing actions as one way to escape loops.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>What is the difference between a goal-based agent and a utility-based agent?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>A goal-based agent separates goal states from non-goal states and searches for a
+        sequence that reaches a goal. A utility-based agent compares states with a utility
+        function. Utility handles conflicting goals and trade-offs, and it compares outcomes
+        with different probabilities.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Name the four components of a learning agent and give one job for each.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <ul>
+        <li><strong>Learning element:</strong> makes improvements to the agent.</li>
+        <li><strong>Performance element:</strong> selects external actions.</li>
+        <li><strong>Critic:</strong> gives feedback against a performance standard.</li>
+        <li><strong>Problem generator:</strong> suggests exploratory actions for new experiences.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>What is the difference between the agent function and the agent program?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>The agent function is an abstract mapping from percept sequences to actions. The
+        agent program is the concrete implementation of that mapping on an architecture.</p>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <div class="quiz" data-answer="2" data-why="Yes. A model-based reflex agent keeps internal state and uses a transition model to handle partial observability.">
+    <p class="quiz__q">Which agent program adds internal state to handle partial observability?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Simple reflex agent</button>
+      <button class="quiz__opt">Goal-based agent</button>
+      <button class="quiz__opt">Model-based reflex agent</button>
+      <button class="quiz__opt">Utility-based agent</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. The critic gives feedback against a fixed performance standard. The learning element uses that feedback to improve the agent.">
+    <p class="quiz__q">Which learning-agent component compares performance with a standard?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Critic</button>
+      <button class="quiz__opt">Performance element</button>
+      <button class="quiz__opt">Problem generator</button>
+      <button class="quiz__opt">Learning element</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. A utility function handles conflicting goals such as speed and safety by placing them on one scale.">
+    <p class="quiz__q">Which agent program is best when speed and safety conflict?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Simple reflex agent</button>
+      <button class="quiz__opt">Model-based reflex agent</button>
+      <button class="quiz__opt">Goal-based agent</button>
+      <button class="quiz__opt">Utility-based agent</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="1" data-why="Yes. A simple reflex agent uses condition-action rules on the current percept only.">
+    <p class="quiz__q">Which statement describes a simple reflex agent?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">It stores the full percept history.</button>
+      <button class="quiz__opt">It acts on the current percept with condition-action rules.</button>
+      <button class="quiz__opt">It plans a sequence of actions to a goal.</button>
+      <button class="quiz__opt">It maximises expected utility.</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Read this next</span>
+    <p>Lesson 04 starts Chapter 2. It covers problem-solving agents and the six parts of a
+      search problem.</p>
+  </div>
+
+  <div class="nav">
+    <a href="../index.html">← All lessons</a>
+    <a href="0004-search-problems.html">Next: search problems →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Ask me to quiz you on the five agent programs until you can write
+    one line and one example for each from memory.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

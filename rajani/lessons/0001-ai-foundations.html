@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 01 — AI foundations and history</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 01 · Chapter 1, pages 3–48 · low priority for this paper · about 20 minutes</p>
+    <h1>AI foundations and history</h1>
+    <p class="standfirst">Four ways to define AI, one test, and a short history of repeated
+      hope and disappointment. This lesson covers the opening of Chapter 1. The paper does
+      not ask for dates, so learn the four definitions and the Turing test first.</p>
+  </header>
+
+  <h2>The big idea first</h2>
+
+  <p><strong>Intelligence</strong> is the ability to apply knowledge to perform better in an
+    environment. The slides list several mental activities that support it: learning,
+    reasoning, understanding, grasping truths, and seeing relationships and meanings.</p>
+
+  <p><strong>Artificial intelligence</strong> aims to build systems that show behaviour and
+    decision-making similar to humans. The slides define it in four ways. Two compare the
+    system to a human. Two compare it to an ideal standard of rationality. Two focus on
+    thought. Two focus on behaviour.</p>
+
+  <figure>
+    <svg class="fig" viewBox="0 0 520 280" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A two by two table of four AI definitions: thinking humanly, thinking rationally, acting humanly, and acting rationally">
+      <g stroke="currentColor" stroke-width="1" fill="none">
+        <rect x="110" y="34" width="190" height="106"/>
+        <rect x="300" y="34" width="190" height="106"/>
+        <rect x="110" y="140" width="190" height="106"/>
+        <rect x="300" y="140" width="190" height="106"/>
+      </g>
+      <g font-family="ui-monospace,Menlo,monospace" font-size="10" fill="var(--ink-3)" text-anchor="middle">
+        <text x="205" y="20">compare to human performance</text>
+        <text x="395" y="20">compare to ideal rationality</text>
+        <text x="30" y="90">THINK</text>
+        <text x="30" y="198">ACT</text>
+      </g>
+      <g font-family="Georgia,serif" font-size="12" fill="currentColor" text-anchor="middle">
+        <text x="205" y="70">Thinking humanly</text>
+        <text x="205" y="88" font-size="10" fill="var(--ink-2)">cognitive modelling</text>
+        <text x="395" y="70">Thinking rationally</text>
+        <text x="395" y="88" font-size="10" fill="var(--ink-2)">laws of thought</text>
+        <text x="205" y="178">Acting humanly</text>
+        <text x="205" y="196" font-size="10" fill="var(--ink-2)">Turing Test</text>
+        <text x="395" y="178">Acting rationally</text>
+        <text x="395" y="196" font-size="10" fill="var(--ink-2)">rational agent</text>
+      </g>
+      <text x="110" y="270" font-family="Georgia,serif" font-size="10.5" fill="var(--accent)">The rational-agent view dominates modern AI.</text>
+    </svg>
+    <figcaption>The four definitions form a 2 × 2 grid. The bottom-right cell is the view
+      used in Chapter 2: an agent acts to achieve the best expected outcome.</figcaption>
+  </figure>
+
+  <h2>The four definitions of AI</h2>
+
+  <h3>1 · Acting humanly — the Turing Test</h3>
+
+  <p>Alan Turing proposed the <strong>Turing test</strong>. A computer passes when a human
+    interrogator cannot tell whether written answers come from a computer or a person after
+    asking written questions.</p>
+
+  <p>To pass, the computer needs:</p>
+  <ul>
+    <li><strong>Natural language processing</strong> to communicate in a human language.</li>
+    <li><strong>Knowledge representation</strong> to store what it knows or hears.</li>
+    <li><strong>Automated reasoning</strong> to answer questions and draw conclusions.</li>
+    <li><strong>Machine learning</strong> to adapt to new situations and detect patterns.</li>
+  </ul>
+
+  <p>The <strong>total Turing test</strong> adds interaction with objects and people in the
+    real world. A robot also needs computer vision and speech recognition to perceive the
+    world, and robotics to manipulate objects and move.</p>
+
+  <h3>2 · Thinking humanly — the cognitive model</h3>
+
+  <p>To say a program thinks like a human, we must know how humans think. The slides give
+    three methods for studying human thought:</p>
+  <ul>
+    <li><strong>Introspection:</strong> monitoring one's own thought processes.</li>
+    <li><strong>Psychological experiments:</strong> observing behaviour under set conditions.</li>
+    <li><strong>Brain imaging:</strong> observing brain activity with CAT, PET, MRI, and similar tools.</li>
+  </ul>
+
+  <h3>3 · Thinking rationally — the laws of thought</h3>
+
+  <p>A system is rational when it does the right thing given what it knows. The
+    <strong>laws-of-thought</strong> approach treats thinking as a logical process. It draws
+    conclusions by inference from symbolic logic.</p>
+
+  <p>The emphasis is correct inference in an ideal world. Logic alone is not enough for an
+    uncertain world. Probability models uncertainty. The slides also note that rational
+    thought alone is not enough. We need a theory of rational action.</p>
+
+  <h3>4 · Acting rationally — the rational agent</h3>
+
+  <p>An <strong>agent</strong> is something that acts. The rational-agent approach combines
+    perception, action, communication, knowledge, inference, decision-making, and learning.
+    A <strong>rational agent</strong> acts to achieve the best outcome or, under uncertainty,
+    the best expected outcome.</p>
+
+  <p>The skills for the Turing test also let an agent act rationally. AI has focused on
+    building agents that do the right thing. The objective given to the agent defines the
+    right thing.</p>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">Useful quotes from the slides</span>
+    <p>“AI is the study of how to make computers do things which, at the moment, people do
+      better.” — Rich, Knight, and Nair.</p>
+    <p>“AI is Artificial Intelligence till it is achieved. After that, the acronym reduces to
+      Already Implemented.” — Rich, Knight, and Nair.</p>
+  </div>
+
+  <h2>History in one table</h2>
+
+  <p>Do not memorise every date. Know the shape: early optimism, two winters, expert
+    systems, the return of neural networks, and the current language-model wave.</p>
+
+  <table>
+    <thead><tr><th>Period</th><th>What happened</th><th>Names to remember</th></tr></thead>
+    <tbody>
+      <tr><td>1943–1950</td><td>Boolean brain model, Hebbian learning, first neural network computer, Turing test</td><td>McCulloch and Pitts, Hebb, Minsky and Edmonds, Turing</td></tr>
+      <tr><td>1956</td><td>Dartmouth workshop, Logic Theorist, General Problem Solver</td><td>McCarthy, Newell, Simon</td></tr>
+      <tr><td>1952–1969</td><td>Early success: checkers, Lisp, geometry, first-order theorem proving</td><td>Samuel, McCarthy, Robinson</td></tr>
+      <tr><td>1966–1973</td><td>First AI winter: ALPAC report, Lighthill report, Perceptrons book</td><td>Minsky and Papert</td></tr>
+      <tr><td>1969–1986</td><td>Expert systems: DENDRAL, MYCIN, XCON</td><td>Narrow practical systems</td></tr>
+      <tr><td>1987–1990s</td><td>Lisp machine collapse, second AI winter</td><td>Cheaper desktops, high maintenance cost</td></tr>
+      <tr><td>1986–present</td><td>Backpropagation, convolutional networks, probabilistic AI, big data, deep learning, language models</td><td>LeCun and many others</td></tr>
+    </tbody>
+  </table>
+
+  <p>The slides also mark a 2020–2022 AI winter linked to fewer publications, reduced
+    funding, and the COVID pandemic. They mark a 2022–present AI spring driven by language
+    translation, image recognition, game playing, and large language models.</p>
+
+  <h2>Foundations of AI</h2>
+
+  <p>AI is a melting pot. Several fields contributed ideas.</p>
+
+  <table>
+    <thead><tr><th>Field</th><th>Contribution</th><th>Example from the slides</th></tr></thead>
+    <tbody>
+      <tr><td>Philosophy</td><td>Nature of intelligence, consciousness, ethics</td><td>Aristotle's syllogism, Descartes on automata, utilitarianism, deontology</td></tr>
+      <tr><td>Mathematics</td><td>Logic, probability, computation</td><td>Boole and Frege on logic, Bayes on probability, Gödel and Turing on computation</td></tr>
+      <tr><td>Economics</td><td>Decision-making, preferences, multi-agent interaction</td><td>Expected utility, game theory, Markov decision processes</td></tr>
+      <tr><td>Neuroscience</td><td>Study of the brain and nervous system</td><td>EEG, brain–machine interfaces, fMRI, optogenetics</td></tr>
+      <tr><td>Psychology</td><td>Mind and behaviour</td><td>Behaviourism, cognitive psychology, intelligence augmentation</td></tr>
+      <tr><td>Computer engineering</td><td>Fast hardware for AI</td><td>GPU, TPU, wafer-scale engine, quantum computing</td></tr>
+      <tr><td>Control theory</td><td>Feedback and self-regulating systems</td><td>Water clock, steam governor, thermostat, Ashby's homeostat</td></tr>
+      <tr><td>Linguistics</td><td>Language structure and use</td><td>Chomsky's syntax, computational linguistics, NLP</td></tr>
+    </tbody>
+  </table>
+
+  <p>A <strong>syllogism</strong> is a deductive template with two premises and a conclusion.
+    The classic slides example is: Every man is mortal. Socrates is a man. Therefore,
+    Socrates is mortal.</p>
+
+  <h2>Techniques and applications</h2>
+
+  <p>The slides list these AI techniques: search and optimization, logic, probabilistic
+    methods, supervised and unsupervised learning, reinforcement learning, artificial neural
+    networks, and deep learning.</p>
+
+  <p>The application slides show virtual assistants, autonomous vehicles, face and object
+    recognition, game playing, machine translation, recommendation systems, and generative
+    AI.</p>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Three things that lose marks</span>
+    <p><strong>Mixing the two Turing tests.</strong> The standard test checks written
+      conversation. The total test adds vision and physical action.</p>
+    <p><strong>Calling the rational agent a human imitation.</strong> A rational agent aims
+      at the best expected outcome. It does not need to act like a human.</p>
+    <p><strong>Writing a history essay.</strong> If a question asks for a definition or the
+      rational-agent view, answer that idea. Dates are support, not the answer.</p>
+  </div>
+
+  <h2>More questions from the slides</h2>
+
+  <details class="plain">
+    <summary><strong>What is intelligence? Name the mental activities in the slides.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Intelligence is the ability to apply knowledge to perform better in an environment.
+        The mental activities are learning, reasoning, understanding, grasping truths, and
+        seeing relationships and meanings.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Why is the rational-agent approach more general than the laws-of-thought approach?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>The laws-of-thought approach focuses on correct inference in a symbolic logic. The
+        rational-agent approach focuses on action that achieves the best outcome or the best
+        expected outcome. This covers perception, uncertainty, goals, learning, and action.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>State the principles of utilitarianism and deontology from the philosophy slides.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p><strong>Utilitarianism</strong> says we should act to produce the greatest good for
+        the greatest number. <strong>Deontology</strong> says the morality of an action
+        depends on whether the action follows a rule or principle, not on its consequences.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Which foundation contributes game theory and Markov decision processes?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Economics. Game theory analyses interdependent decisions by multiple players.
+        Operations research studies sequential rational decisions. Richard Bellman formalised
+        Markov decision processes.</p>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <div class="quiz" data-answer="2" data-why="Yes. The Turing test checks written conversation. The total Turing test adds vision and physical action.">
+    <p class="quiz__q">Which extra abilities does the total Turing test require beyond the standard Turing test?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Only faster arithmetic</button>
+      <button class="quiz__opt">Only a larger memory</button>
+      <button class="quiz__opt">Computer vision, speech recognition, and robotics</button>
+      <button class="quiz__opt">Only a natural language parser</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="1" data-why="Yes. Aristotle formalised rational thought with syllogistic reasoning.">
+    <p class="quiz__q">Who formalised rational thought through syllogistic reasoning?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">René Descartes</button>
+      <button class="quiz__opt">Aristotle</button>
+      <button class="quiz__opt">George Boole</button>
+      <button class="quiz__opt">Noam Chomsky</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. Acting rationally selects the action with the best expected outcome. It does not require human-like behaviour.">
+    <p class="quiz__q">Which definition of AI does the rational-agent approach use?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Thinking like a human</button>
+      <button class="quiz__opt">Acting like a human</button>
+      <button class="quiz__opt">Thinking with pure logic</button>
+      <button class="quiz__opt">Acting rationally</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. The Lighthill report in 1973 reduced British government support and helped start the first AI winter.">
+    <p class="quiz__q">Which event helped start the first AI winter?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">The Lighthill report</button>
+      <button class="quiz__opt">The invention of Lisp</button>
+      <button class="quiz__opt">The Logic Theorist</button>
+      <button class="quiz__opt">The Dartmouth workshop</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <details>
+    <summary>Recall from memory: write the four definitions of AI</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <ol>
+        <li><strong>Acting humanly:</strong> pass the Turing test using natural language
+          processing, knowledge representation, automated reasoning, and machine learning.
+          The total Turing test adds computer vision, speech recognition, and robotics.</li>
+        <li><strong>Thinking humanly:</strong> model human cognition through introspection,
+          psychological experiments, and brain imaging.</li>
+        <li><strong>Thinking rationally:</strong> model thought as logical inference under
+          the laws of thought. Probability handles uncertainty.</li>
+        <li><strong>Acting rationally:</strong> build a rational agent that chooses the action
+          with the best expected outcome, given its percepts and knowledge.</li>
+      </ol>
+    </div>
+  </details>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Read this next</span>
+    <p>The agent material starts on page 49. Lesson 02 covers the definition of an agent,
+      rationality, PEAS, and task environments. That material feeds Question 1 directly.</p>
+  </div>
+
+  <div class="nav">
+    <a href="../index.html">← All lessons</a>
+    <a href="0002-agents-and-environments.html">Next: agents and environments →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Ask me follow-up questions. I can explain any definition with a
+    different example or quiz you on the four cells.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

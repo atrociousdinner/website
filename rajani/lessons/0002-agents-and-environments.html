@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 02 — Agents and environments</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 02 · Chapter 1, pages 49–81 · high priority · about 30 minutes</p>
+    <h1>Agents and environments</h1>
+    <p class="standfirst">An agent sees, thinks, and acts. This lesson gives the exact
+      vocabulary for Question 1, then covers performance, rationality, PEAS, and the
+      properties that describe a task environment.</p>
+  </header>
+
+  <h2>The big idea first</h2>
+
+  <p>The slides define an <strong>agent</strong> as anything that can be viewed as perceiving
+    its environment through <strong>sensors</strong> and acting on that environment through
+    <strong>actuators</strong>.</p>
+
+  <p>That one sentence is the first mark of Question 1. Everything else explains how the
+    seeing and acting work.</p>
+
+  <figure>
+    <svg class="fig" viewBox="0 0 520 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="An agent receives percepts from the environment through sensors and sends actions through actuators">
+      <defs>
+        <marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,1.5 L9,5 L0,8.5 z" fill="currentColor"/>
+        </marker>
+      </defs>
+      <rect x="185" y="18" width="150" height="48" rx="4" stroke="currentColor" stroke-width="1" fill="none"/>
+      <text x="260" y="40" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="currentColor">Environment</text>
+      <text x="260" y="55" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="var(--ink-3)">world</text>
+      <rect x="385" y="120" width="115" height="48" rx="4" stroke="currentColor" stroke-width="1" fill="none"/>
+      <text x="442" y="140" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="currentColor">Sensors</text>
+      <text x="442" y="155" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="var(--ink-3)">percepts</text>
+      <rect x="190" y="114" width="150" height="60" rx="4" stroke="currentColor" stroke-width="1" fill="var(--paper-2)"/>
+      <text x="265" y="140" text-anchor="middle" font-family="Georgia,serif" font-size="13" fill="currentColor">Agent</text>
+      <text x="265" y="157" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="var(--ink-2)">program + architecture</text>
+      <rect x="20" y="120" width="115" height="48" rx="4" stroke="currentColor" stroke-width="1" fill="none"/>
+      <text x="77" y="140" text-anchor="middle" font-family="Georgia,serif" font-size="12" fill="currentColor">Actuators</text>
+      <text x="77" y="155" text-anchor="middle" font-family="ui-monospace,Menlo,monospace" font-size="9" fill="var(--ink-3)">actions</text>
+      <path d="M335,42 C385,42 442,65 442,114" stroke="currentColor" stroke-width="1.2" fill="none" marker-end="url(#a2)"/>
+      <path d="M385,144 L346,144" stroke="currentColor" stroke-width="1.2" fill="none" marker-end="url(#a2)"/>
+      <path d="M190,144 L141,144" stroke="currentColor" stroke-width="1.2" fill="none" marker-end="url(#a2)"/>
+      <path d="M78,120 C78,45 120,42 179,42" stroke="currentColor" stroke-width="1.2" fill="none" marker-end="url(#a2)"/>
+      <text x="414" y="78" font-family="Georgia,serif" font-size="10" fill="var(--accent)">percepts</text>
+      <text x="100" y="86" font-family="Georgia,serif" font-size="10" fill="var(--accent)">actions</text>
+      <text x="260" y="206" text-anchor="middle" font-family="Georgia,serif" font-size="11" fill="var(--ink-3)">Percept: current input. Percept sequence: full history. Agent function: mapping from history to action.</text>
+      <text x="260" y="228" text-anchor="middle" font-family="Georgia,serif" font-size="11" fill="var(--accent)">The agent program implements the agent function.</text>
+    </svg>
+    <figcaption>Draw the agent, sensors, actuators, and environment. Label the percept
+      sequence and the action as the two directions of the loop.</figcaption>
+  </figure>
+
+  <h2>Agents, environments, and the vacuum world</h2>
+
+  <table>
+    <thead><tr><th>Term</th><th>Meaning</th><th>Vacuum example</th></tr></thead>
+    <tbody>
+      <tr><td>Percept</td><td>The content an agent's sensors perceive</td><td><code>[A, dirty]</code>: in square A, and A is dirty</td></tr>
+      <tr><td>Percept sequence</td><td>Complete history of everything perceived</td><td>The list of all past square and dirt readings</td></tr>
+      <tr><td>Agent function</td><td>Mapping from percept sequence to an action</td><td>If dirty, suck; otherwise, move</td></tr>
+      <tr><td>Agent program</td><td>Concrete implementation of the agent function</td><td>The code that runs on the vacuum controller</td></tr>
+      <tr><td>Actions</td><td>What the actuator can do</td><td>Move left, move right, suck, do nothing</td></tr>
+    </tbody>
+  </table>
+
+  <p>The vacuum world has two squares, A and B. Each square may be dirty or clean. The
+    slides state that the state count is <code>2 · 2 · 2 = 8</code>: the agent is in A or B,
+    A may be dirty or clean, and B may be dirty or clean.</p>
+
+  <h2>Performance, rationality, and autonomy</h2>
+
+  <p><strong>Performance measures</strong> evaluate an agent's behaviour by its
+    consequences. This is the consequentialist view. The slides say to design the measure
+    around what you actually want in the environment, not around how you think the agent
+    should behave.</p>
+
+  <p><strong>Rationality</strong> at any moment depends on four things:</p>
+  <ol>
+    <li>The performance measure that defines success.</li>
+    <li>The agent's prior knowledge of the environment.</li>
+    <li>The actions the agent can perform.</li>
+    <li>The agent's percept sequence so far.</li>
+  </ol>
+
+  <p>A rational agent selects the action expected to maximise its performance measure, given
+    the percept sequence and built-in knowledge.</p>
+
+  <p><strong>Omniscience</strong> is impossible. An omniscient agent would know the actual
+    outcome of every action before acting. Rationality depends only on the percept sequence
+    so far. In the slides example, a person crosses the Champs-Élysées while a cargo door
+    falls from an aeroplane. The choice was rational given the available evidence. It was
+    not omniscient.</p>
+
+  <p><strong>Information gathering</strong> changes future percepts. It is part of
+    rationality. A rational agent also learns from what it perceives and becomes
+    <strong>autonomous</strong>. Autonomy lets it compensate for partial or incorrect prior
+    knowledge.</p>
+
+  <h2>PEAS: describing a task environment</h2>
+
+  <p>A task environment is the problem for which a rational agent is the solution. Describe
+    it with <strong>PEAS</strong>: <strong>P</strong>erformance measure,
+    <strong>E</strong>nvironment, <strong>A</strong>ctuators, <strong>S</strong>ensors.</p>
+
+  <table>
+    <thead><tr><th>Agent</th><th>Performance</th><th>Environment</th><th>Actuators</th><th>Sensors</th></tr></thead>
+    <tbody>
+      <tr><td>Medical diagnosis</td><td>Healthy patient, reduced cost</td><td>Patient, hospital, staff</td><td>Display questions, tests, diagnoses, treatments, referrals</td><td>Keyboard entry of symptoms, findings, answers</td></tr>
+      <tr><td>Interactive English tutor</td><td>Student's test score</td><td>Students, testing agency</td><td>Display exercises, suggestions, corrections</td><td>Keyboard entry</td></tr>
+      <tr><td>Part-picking robot</td><td>Percentage of parts in correct bins</td><td>Conveyor belt, bins</td><td>Jointed arm and hand</td><td>Camera, joint angle sensors</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">Exam wording</span>
+    <p>“The task environment is defined by the performance measure, the environment, the
+      actuators, and the sensors.” Name all four parts in that order. One mark often sits on
+      the acronym alone.</p>
+  </div>
+
+  <h2>Properties of task environments</h2>
+
+  <table>
+    <thead><tr><th>Property</th><th>Values</th><th>Meaning and example</th></tr></thead>
+    <tbody>
+      <tr><td>Observability</td><td>Fully observable / partially observable / unobservable</td><td>Fully observable gives enough information for the best decision, such as tic-tac-toe. Partially observable hides parts of the state, such as playing cards. The agent needs memory. Unobservable gives no sensors at all.</td></tr>
+      <tr><td>Agents</td><td>Single-agent / multi-agent</td><td>Single-agent works alone, such as a crossword solver. Multi-agent has more than one agent, such as chess or taxi driving. Multi-agent can be competitive or cooperative.</td></tr>
+      <tr><td>Determinism</td><td>Deterministic / nondeterministic (stochastic)</td><td>Deterministic next state follows completely from the current state and action, such as vacuum world. Stochastic next state is not determined, such as taxi driving or poker.</td></tr>
+      <tr><td>Episodes</td><td>Episodic / sequential</td><td>Episodic experience splits into independent episodes, such as checking parts on a line. Sequential decisions affect future decisions, such as chess or taxi driving.</td></tr>
+      <tr><td>Time</td><td>Static / dynamic / semidynamic</td><td>Static does not change during deliberation, such as crosswords. Dynamic changes during deliberation, such as taxi driving. Semidynamic does not change, but the score changes, such as chess with a clock.</td></tr>
+      <tr><td>State and time</td><td>Discrete / continuous</td><td>Discrete has distinct states, percepts, and actions, such as chess. Continuous has smooth values, such as taxi position and speed.</td></tr>
+      <tr><td>Knowledge</td><td>Known / unknown</td><td>Known gives outcomes for all actions, such as solitaire. Unknown requires the agent to learn how the environment works, such as a new video game.</td></tr>
+    </tbody>
+  </table>
+
+  <p>The hardest environment is <strong>partially observable, multi-agent,
+    nondeterministic, sequential, dynamic, continuous, and unknown</strong>.</p>
+
+  <table>
+    <thead><tr><th>Task</th><th>Observable</th><th>Agents</th><th>Deterministic</th><th>Episodic</th><th>Static</th><th>Discrete</th></tr></thead>
+    <tbody>
+      <tr><td>Crossword puzzle</td><td>Fully</td><td>Single</td><td>Deterministic</td><td>Sequential</td><td>Static</td><td>Discrete</td></tr>
+      <tr><td>Chess with a clock</td><td>Fully</td><td>Multi</td><td>Deterministic</td><td>Sequential</td><td>Semidynamic</td><td>Discrete</td></tr>
+      <tr><td>Poker</td><td>Partially</td><td>Multi</td><td>Stochastic</td><td>Sequential</td><td>Static</td><td>Discrete</td></tr>
+      <tr><td>Image analysis</td><td>Fully</td><td>Single</td><td>Deterministic</td><td>Episodic</td><td>Semidynamic</td><td>Continuous</td></tr>
+      <tr><td>Taxi driving</td><td>Partially</td><td>Multi</td><td>Stochastic</td><td>Sequential</td><td>Dynamic</td><td>Continuous</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Three things that lose marks</span>
+    <p><strong>Confusing the agent function with the agent program.</strong> The function is
+      the abstract mapping from percept sequences to actions. The program is the concrete
+      implementation.</p>
+    <p><strong>Calling a rational agent omniscient.</strong> Omniscience is impossible.
+      Rationality uses the percept history and prior knowledge.</p>
+    <p><strong>Mixing static with semidynamic.</strong> A chess clock changes the score, not
+      the board. That is semidynamic. Taxi traffic changes the world itself, so it is
+      dynamic.</p>
+  </div>
+
+  <h2>More questions from the slides</h2>
+
+  <details class="plain">
+    <summary><strong>Give the PEAS description for a part-picking robot.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <ul>
+        <li><strong>Performance measure:</strong> percentage of parts in the correct bins.</li>
+        <li><strong>Environment:</strong> conveyor belt with parts and bins.</li>
+        <li><strong>Actuators:</strong> jointed arm and hand.</li>
+        <li><strong>Sensors:</strong> camera and joint angle sensors.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Why was crossing the street rational even though the person was hit by a falling door?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Rationality depends on the percept sequence to date, not on the actual outcome.
+        There was no traffic nearby and no other danger was visible. Crossing was the best
+        choice given the available information. The falling door was not knowable from the
+        percepts.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Classify taxi driving on all seven environment properties.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Partially observable, multi-agent, stochastic, sequential, dynamic, continuous, and
+        unknown.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>How many states does the two-square vacuum world have, and why?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Eight states. The agent can be in two squares (2 choices). Each of the two squares
+        can be dirty or clean (2 choices each). Therefore <code>2 · 2 · 2 = 8</code>.</p>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <div class="quiz" data-answer="1" data-why="Yes. The agent function maps percept sequences to actions. The agent program implements that mapping.">
+    <p class="quiz__q">Which statement matches the slides?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">The agent program is an abstract mapping. The agent function is the code.</button>
+      <button class="quiz__opt">The agent function is an abstract mapping. The agent program implements it.</button>
+      <button class="quiz__opt">The agent program and the agent function are unrelated.</button>
+      <button class="quiz__opt">The agent function is a physical sensor.</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="2" data-why="Yes. Full observability means the agent receives enough information at each point to make the optimal decision.">
+    <p class="quiz__q">Which description fits a fully observable environment?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">The agent needs memory to track hidden parts of the state.</button>
+      <button class="quiz__opt">The agent has no sensors.</button>
+      <button class="quiz__opt">The agent receives enough information for the optimal decision.</button>
+      <button class="quiz__opt">The next state is never determined.</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. A chess clock does not change the board, but the score changes as time passes. That is semidynamic.">
+    <p class="quiz__q">Why is chess with a clock semidynamic?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">The board does not change during thought, but the score does.</button>
+      <button class="quiz__opt">The board changes while the player thinks.</button>
+      <button class="quiz__opt">The game is partially observable.</button>
+      <button class="quiz__opt">The game is stochastic.</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. Rational choice depends on the performance measure, prior knowledge, available actions, and percept sequence to date.">
+    <p class="quiz__q">Which set lists the four things that rational choice depends on?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Speed, memory, cost, and accuracy</button>
+      <button class="quiz__opt">Sensors, actuators, rules, and goals</button>
+      <button class="quiz__opt">Logic, probability, learning, and search</button>
+      <button class="quiz__opt">Performance measure, prior knowledge, actions, and percept sequence</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <details>
+    <summary>Recall from memory: write the agent definition and the four rationality inputs</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <p>An agent is anything that perceives its environment through sensors and acts on that
+        environment through actuators. A percept is the content received by the sensors. The
+        percept sequence is the complete history of percepts. The agent function maps a
+        percept sequence to an action. The agent program implements that function on an
+        architecture.</p>
+      <p>Rational choice depends on the performance measure, prior knowledge of the
+        environment, available actions, and the percept sequence to date. A rational agent
+        selects the action expected to maximise its performance measure.</p>
+    </div>
+  </details>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Read this next</span>
+    <p>Lesson 03 turns the definition into the five agent programs. That is the second half
+      of Question 1 and the 6-mark part of the answer.</p>
+  </div>
+
+  <div class="nav">
+    <a href="../index.html">← All lessons</a>
+    <a href="0003-agent-programs.html">Next: agent programs →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Ask me to re-explain a property with a new example, or to quiz you
+    on the environment table until it is automatic.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>
