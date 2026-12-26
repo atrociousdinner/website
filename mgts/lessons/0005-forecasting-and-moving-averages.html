@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 05 — Forecasting and moving-average calculations</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 05 · Numerical question · Unit III pages 17–20 and 24–25 · high priority · about 35 minutes</p>
+    <h1>Forecasting and moving-average calculations</h1>
+    <p class="standfirst">The numerical carries 10 marks. It asks for two 2017 forecasts
+      from four sales values. Learn the two formulas. Show every substitution. State the unit
+      from the paper.</p>
+  </header>
+
+  <h2>The question and the data</h2>
+
+  <p>The paper gives this data and these two tasks:</p>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">Question wording from the paper</span>
+    <p>“Sales of a product (in thousands of dollars) for 2013 [to] 2016 are:
+      $4000, $5000, $8000, $10000.”</p>
+    <p>(a) Forecast sales for 2017 using a four-year moving average.</p>
+    <p>(b) Forecast sales for 2017 using weighted moving average with weights 0.50, 0.30,
+      0.15, and 0.05.</p>
+  </div>
+
+  <p>The paper prints the years “2013 2016” without a visible dash. The meaning is the
+    four-year range 2013 to 2016. Use the four printed figures as the working values.</p>
+
+  <table>
+    <thead><tr><th>Year</th><th class="num">Sales value from the paper</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">2013</td><td class="num">4000</td></tr>
+      <tr><td class="mono">2014</td><td class="num">5000</td></tr>
+      <tr><td class="mono">2015</td><td class="num">8000</td></tr>
+      <tr><td class="mono">2016</td><td class="num">10000</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Unit note from the paper</span>
+    <p>The paper labels the series “in thousands of dollars”. It also prints a dollar sign
+      before each raw value. This lesson keeps the four printed figures and reports each
+      result in thousands of dollars. If your instructor treats the printed figures as plain
+      dollars, write $6,750 and $8,350. In both cases, show the same working.</p>
+  </div>
+
+  <h2>What forecasting means</h2>
+
+  <p>Unit III page 17 defines forecasting as predicting the future. Forecasting estimates the
+    future environment. It predicts possible outcomes if a plan runs. It addresses
+    uncertainty in markets and technology. Planning decides what to do and answers “What
+    should the organization do?” Planning uses forecasts.</p>
+
+  <table>
+    <thead><tr><th>Aspect</th><th>Forecasting</th><th>Planning</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Focus</strong></td><td>What will happen</td><td>What we should do</td></tr>
+      <tr><td><strong>Purpose</strong></td><td>Predict results</td><td>Set strategies and actions</td></tr>
+      <tr><td><strong>Time orientation</strong></td><td>Future assumptions</td><td>Future decisions</td></tr>
+    </tbody>
+  </table>
+
+  <p>Page 18 gives that comparison. Page 20 adds the most important assumption: the future
+    sales level. This one assumption affects production volume, hiring or layoffs, new
+    facilities and equipment, the sales force and advertising budget, and inventory and
+    funding needs. Page 20 gives three rules: do not rely on a single forecast, prepare
+    alternative strategies, and plan for uncertainty.</p>
+
+  <h2>Simple moving average</h2>
+
+  <p>Unit III page 24 defines the simple moving average. It calculates the average of the
+    most recent data points to forecast the next period. It gives equal weight to all
+    periods.</p>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">Formula · Unit III p. 24</span>
+    <p>For an <em>n</em>-year simple moving average:</p>
+    <p><strong>Forecast for next year = sum of the last <em>n</em> actual values ÷ <em>n</em></strong></p>
+  </div>
+
+  <figure class="source">
+    <img class="fig" src="../assets/slides/unit3-p24-simple-moving-average.png" alt="Slide 24 from Unit III, titled Quantitative techniques of forecasting, section 1 Simple Moving Average. It says the method calculates the average of the most recent data points, such as the last 3 or 6 months, to forecast the next period. It gives equal weight to all periods. A table shows actual sales from January to May and a June forecast of (120 + 150 + 140 + 160 + 170) divided by 5 equals 148.">
+    <figcaption>Exact slide image: Unit III Planning &amp; Forecasting.pdf, page 24.
+      The slide example uses five months and divides by 5. The paper asks for four years, so
+      divide by 4.</figcaption>
+  </figure>
+
+  <h3>Worked part (a): four-year moving average for 2017</h3>
+
+  <p>The four most recent years are 2013, 2014, 2015, and 2016. Use all four values and
+    divide by 4.</p>
+
+  <pre>F(2017) = (4000 + 5000 + 8000 + 10000) / 4
+        = 27000 / 4
+        = 6750</pre>
+
+  <p><strong>Answer (a): 6750 thousand dollars.</strong> The same answer is $6,750,000 if
+    one converts thousands of dollars to dollars.</p>
+
+  <h2>Weighted moving average</h2>
+
+  <p>Unit III page 25 defines the weighted moving average. It is similar to the simple
+    moving average. It assigns different weights to data points. It usually gives higher
+    weights to more recent data, so the forecast reacts faster to recent changes.</p>
+
+  <figure class="source">
+    <img class="fig" src="../assets/slides/unit3-p25-weighted-moving-average.png" alt="Slide 25 from Unit III, titled Quantitative techniques of forecasting, section 2 Weighted Moving Average. It says the method assigns different and usually higher weights to more recent data points to make the forecast more responsive to recent changes. A three-period example with weights 0.2, 0.3, and 0.5 forecasts June from March, April, and May sales. The calculation is 0.2 times 140 plus 0.3 times 160 plus 0.5 times 170, which equals 28 plus 48 plus 85, or 161.">
+    <figcaption>Exact slide image: Unit III Planning &amp; Forecasting.pdf, page 25.
+      The slide puts the largest weight 0.5 on the most recent period, May, for the June
+      forecast.</figcaption>
+  </figure>
+
+  <p>The slide gives the weighting rule. Apply the largest weight 0.50 to the most recent
+    year, 2016. Then apply 0.30 to 2015, 0.15 to 2014, and 0.05 to 2013. The weights add to
+    1.00.</p>
+
+  <table>
+    <thead><tr><th>Year</th><th class="num">Sales</th><th class="num">Weight</th><th class="num">Sales × weight</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">2013</td><td class="num">4000</td><td class="num">0.05</td><td class="num">200</td></tr>
+      <tr><td class="mono">2014</td><td class="num">5000</td><td class="num">0.15</td><td class="num">750</td></tr>
+      <tr><td class="mono">2015</td><td class="num">8000</td><td class="num">0.30</td><td class="num">2400</td></tr>
+      <tr><td class="mono">2016</td><td class="num">10000</td><td class="num">0.50</td><td class="num">5000</td></tr>
+      <tr><td><strong>Total</strong></td><td class="num"></td><td class="num"><strong>1.00</strong></td><td class="num"><strong>8350</strong></td></tr>
+    </tbody>
+  </table>
+
+  <h3>Worked part (b): weighted moving average for 2017</h3>
+
+  <pre>F(2017) = 0.50(10000) + 0.30(8000) + 0.15(5000) + 0.05(4000)
+        = 5000 + 2400 + 750 + 200
+        = 8350</pre>
+
+  <p><strong>Answer (b): 8350 thousand dollars.</strong> The same answer is $8,350,000 if
+    one converts thousands of dollars to dollars. The weighted forecast is higher than the
+    simple forecast because the largest weight goes to 2016, the most recent and largest
+    value.</p>
+
+  <h2>The 10-mark answer</h2>
+
+  <div class="answer">
+    <span class="answer__label">Model answer for the numerical</span>
+    <p><strong>Given:</strong> sales for 2013, 2014, 2015, and 2016 are 4000, 5000, 8000,
+      and 10000 in thousands of dollars.</p>
+    <p><strong>(a) Four-year moving average forecast for 2017:</strong></p>
+    <p>F(2017) = (4000 + 5000 + 8000 + 10000) ÷ 4 = 27000 ÷ 4 = <strong>6750 thousand
+      dollars</strong>.</p>
+    <p><strong>(b) Weighted moving average forecast for 2017:</strong></p>
+    <p>Apply the weights in order from the most recent year to the oldest year. This follows
+      the Unit III page 25 rule that recent data gets the higher weight.</p>
+    <p>F(2017) = 0.50 × 10000 + 0.30 × 8000 + 0.15 × 5000 + 0.05 × 4000</p>
+    <p>= 5000 + 2400 + 750 + 200 = <strong>8350 thousand dollars</strong>.</p>
+    <p>The four-year simple moving average forecast for 2017 is <strong>6750 thousand
+      dollars</strong>. The weighted moving average forecast is <strong>8350 thousand
+      dollars</strong>.</p>
+  </div>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Traps in the numerical</span>
+    <ul>
+      <li>Use the last four years for a four-year average. Divide by 4, not by 3 or 5.</li>
+      <li>Put the largest weight 0.50 on the most recent year, 2016. The slide rule gives
+        higher weight to recent data.</li>
+      <li>Do not divide the weighted sum by 4. The weights already add to 1.00.</li>
+      <li>Show each product and the sum. A correct final number without working loses
+        method marks.</li>
+      <li>Keep the unit from the paper. Write “thousand dollars” in the final line.</li>
+      <li>Check that each forecast lies between the lowest and highest data values. Both
+        6750 and 8350 lie between 4000 and 10000.</li>
+    </ul>
+  </div>
+
+  <h2>Practice with new numbers</h2>
+
+  <p>A small firm has sales of 200, 240, 260, and 300 units for 2019 to 2022. Forecast
+    2023 with a four-year moving average and with a weighted moving average using weights
+    0.50, 0.30, 0.15, and 0.05 from most recent to oldest. The answer is in the check-yourself
+    box below. Try it before you open the box.</p>
+
+  <details class="plain">
+    <summary><strong>Show the worked answer for the new sales data.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Answer</span>
+      <p>Simple moving average: (200 + 240 + 260 + 300) ÷ 4 = 1000 ÷ 4 = 250 units.</p>
+      <p>Weighted moving average: 0.50 × 300 + 0.30 × 260 + 0.15 × 240 + 0.05 × 200 =
+        150 + 78 + 36 + 10 = 274 units.</p>
+      <p>The weighted forecast is closer to the recent 2022 value, as the slide rule
+        predicts.</p>
+    </div>
+  </details>
+
+  <h2>Check yourself</h2>
+
+  <p>These questions are our own practice. They are not from the PDFs.</p>
+
+  <details class="plain">
+    <summary><strong>Why does the weighted moving average give a higher forecast than the simple moving average here?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Answer</span>
+      <p>Sales rise over the four years. The weighted method gives weight 0.50 to 2016, the
+        most recent and largest value. The simple method gives equal weight 0.25 to each
+        year. The extra weight on the high recent value raises the forecast to 8350.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>What is the sum of the four weights, and why does this matter?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Answer</span>
+      <p>0.50 + 0.30 + 0.15 + 0.05 = 1.00. The weighted average already includes the
+        division by the total weight. Do not divide the weighted sum by 4.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>State the difference between planning and forecasting from Unit III page 18.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Answer</span>
+      <p>Forecasting asks what will happen and predicts results. Planning asks what we
+        should do and sets strategies and actions. Forecasting uses future assumptions.
+        Planning makes future decisions.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Which assumption does Unit III page 20 call the most important, and what does it affect?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Answer</span>
+      <p>The future sales level. It affects production volume, hiring or layoffs, new
+        facilities and equipment, the sales force and advertising budget, and inventory and
+        funding needs.</p>
+    </div>
+  </details>
+
+  <h2>Practice quiz <span class="chip">our own practice</span></h2>
+
+  <p>This quiz marks itself. It is our own practice, not a question from the PDFs.</p>
+
+  <div class="quiz" data-answer="2" data-why="Yes. Sum the four values 4000, 5000, 8000, and 10000 to get 27000. Divide by 4 to get 6750.">
+    <p class="quiz__q">What is the four-year simple moving average forecast for 2017?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">8000</button>
+      <button class="quiz__opt">5400</button>
+      <button class="quiz__opt">6750</button>
+      <button class="quiz__opt">27000</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. The slide rule puts the largest weight on the most recent period. Apply 0.50 to 2016.">
+    <p class="quiz__q">Which year gets the weight 0.50 in part (b)?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">2016</button>
+      <button class="quiz__opt">2015</button>
+      <button class="quiz__opt">2014</button>
+      <button class="quiz__opt">2013</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. 0.50 x 10000 = 5000, 0.30 x 8000 = 2400, 0.15 x 5000 = 750, and 0.05 x 4000 = 200. The sum is 8350.">
+    <p class="quiz__q">What is the weighted moving average forecast for 2017?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">6750</button>
+      <button class="quiz__opt">7200</button>
+      <button class="quiz__opt">8000</button>
+      <button class="quiz__opt">8350</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="1" data-why="Yes. A simple moving average gives equal weight to all periods used in the average.">
+    <p class="quiz__q">Which statement matches the simple moving average on Unit III page 24?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">It gives the largest weight to the newest value.</button>
+      <button class="quiz__opt">It gives equal weight to all periods.</button>
+      <button class="quiz__opt">It ignores recent data points.</button>
+      <button class="quiz__opt">It uses a smoothing constant between 0 and 1.</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <details>
+    <summary>Recall from memory: write the full numerical solution (our own practice)</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <p>(a) F(2017) = (4000 + 5000 + 8000 + 10000) ÷ 4 = 27000 ÷ 4 = 6750 thousand
+        dollars.</p>
+      <p>(b) F(2017) = 0.50(10000) + 0.30(8000) + 0.15(5000) + 0.05(4000) = 5000 + 2400 +
+        750 + 200 = 8350 thousand dollars.</p>
+      <p>Working source: Unit III pages 24–25. The largest weight goes to the most recent
+        year.</p>
+    </div>
+  </details>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Read this next</span>
+    <p>Lesson 06 covers the rest of Unit III: strategic planning, goals, MBO, forecasting
+      methods, and technological forecasting.</p>
+  </div>
+
+  <div class="nav">
+    <a href="../index.html">← All lessons</a>
+    <a href="0004-decision-making-process.html">← Previous: decision-making process</a>
+    <a href="0006-strategic-planning-and-forecasting-methods.html">Next: strategic planning and forecasting methods →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Redo both calculations on blank paper with the formulas closed. Then
+    state the unit. Method marks come from the formula, the substitution, and the final
+    line.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>
