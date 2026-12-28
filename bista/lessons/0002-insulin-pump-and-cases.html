@@ -13,13 +13,13 @@
     <p class="eyebrow">Lesson 02 · Question 1, second 2 marks · Chapter 1, pages 34–55 · high priority · about 25 minutes</p>
     <h1>The insulin pump and its hardware architecture</h1>
     <p class="standfirst">Question 1 asks you to describe the insulin pump H/W architecture.
-      Learn the purpose from page 37, draw the diagram from page 38, and match each block to
-      its job.</p>
+      Learn its purpose (page 37) and draw the diagram (page 38). Then match each block to its
+      job.</p>
   </header>
 
   <h2>What the insulin pump does</h2>
 
-  <p>Page 37 gives the function in four points:</p>
+  <p>Four key points describe the insulin pump (page 37):</p>
 
   <ul>
     <li>The system collects data from a blood sugar sensor.</li>
@@ -43,16 +43,16 @@
 
   <h2>Blocks and connections</h2>
 
-  <p>Use this table to learn the diagram. The descriptions come from the figure and from page
+  <p>Use this table to learn the diagram. The descriptions come from the diagram and page
     37.</p>
 
   <table>
-    <thead><tr><th>Block or band</th><th>Figure detail</th><th>Role from the slides</th></tr></thead>
+    <thead><tr><th>Block or band</th><th>Diagram detail</th><th>Role</th></tr></thead>
     <tbody>
       <tr>
         <td><strong>Sensor</strong></td>
         <td>Arrow from Sensor to Controller.</td>
-        <td>Collects blood sugar data. The slide calls it the blood sugar sensor.</td>
+        <td>Collects blood sugar data. It is also called the blood sugar sensor.</td>
       </tr>
       <tr>
         <td><strong>Clock</strong></td>
@@ -62,7 +62,7 @@
       <tr>
         <td><strong>Controller</strong></td>
         <td>Central block. Receives arrows from Sensor and Clock. Sends arrows to Pump, Alarm, Display1, and Display2.</td>
-        <td>Central control unit. The page 37 description says the system calculates the insulin dose from the rate of change of blood sugar.</td>
+        <td>Central control unit. It calculates the insulin dose from the rate of change of blood sugar (page 37).</td>
       </tr>
       <tr>
         <td><strong>Pump</strong></td>
@@ -109,24 +109,24 @@
       from Clock to Controller.</li>
     <li>Put <strong>Pump</strong> above the controller and draw an arrow from Controller to
       Pump.</li>
-    <li>Put <strong>Needle assembly</strong> to the left of the pump and draw the link shown on
-      the slide. Put the pump connection to the Insulin reservoir.</li>
+    <li>Put <strong>Needle assembly</strong> to the left of the pump and draw the link shown in
+      the diagram. Put the pump connection to the Insulin reservoir.</li>
     <li>Put <strong>Alarm</strong> to the right of the controller and draw an arrow from
       Controller to Alarm.</li>
     <li>Put <strong>Display1</strong> and <strong>Display2</strong> below the controller and
       draw arrows from Controller to both displays.</li>
   </ol>
 
-  <p>Label every block exactly as the slide labels it. The slide uses “Display1” and
-    “Display2”, not “screen”.</p>
+  <p>Label every block exactly as the diagram labels it. Use “Display1” and “Display2”, not
+    “screen” (page 38).</p>
 
   <h2>The activity model is a different diagram</h2>
 
-  <p>Page 39 presents the activity model of the insulin pump. This diagram lists processing
-    steps such as “Blood sensor”, “Analyse sensor reading”, “Compute insulin”, “Compute pump
-    commands”, and “Control insulin pump”. Question 1 asks for the <strong>H/W
-    architecture</strong>. Use the page 38 diagram for the answer. The page 39 activity model
-    helps you understand the flow.</p>
+  <p>The activity model of the insulin pump shows processing steps (page 39). Examples are
+    “Blood sensor”, “Analyse sensor reading”, “Compute insulin”, “Compute pump commands”, and
+    “Control insulin pump”. Question 1 asks for the <strong>H/W architecture</strong>. Use the
+    hardware architecture diagram for the answer (page 38). This activity model helps you
+    understand the flow.</p>
 
   <figure class="source">
     <img class="fig" src="../assets/slides/ch1-p39-insulin-pump-activity.png" alt="Slide 39 from Chapter 1. The activity model of the insulin pump. It shows a flow of activities from Blood sensor to Analyse sensor reading to Blood sugar to Compute insulin to Insulin log. A second chain goes from Insulin dose to Compute pump commands to Pump data to Control insulin pump to Insulin pump. A Log dose step also feeds the Insulin log.">
@@ -136,7 +136,7 @@
 
   <h2>Essential high-level requirements</h2>
 
-  <p>Page 40 lists three requirements. They explain what a correct architecture must guarantee:</p>
+  <p>Three high-level requirements explain what a correct architecture must guarantee (page 40):</p>
 
   <ol>
     <li>The system shall be available to deliver insulin when required.</li>
@@ -153,10 +153,10 @@
     <p>The insulin pump is a safety-critical embedded control system. It collects blood sugar
       data from a sensor. It calculates the required insulin from the rate of change of blood
       sugar. It sends a signal to a micro-pump to deliver the correct dose.</p>
-    <p>The hardware architecture on page 38 has a central controller. Inside the insulin
-      reservoir and power supply boundaries, it has a Sensor and a Clock that feed the
-      Controller. The Controller sends signals to the Pump, Alarm, Display1, and Display2. The
-      Pump connects to the needle assembly and the insulin reservoir.</p>
+    <p>The hardware architecture has a central controller (page 38). Inside the insulin
+      reservoir and power supply boundaries, a Sensor and a Clock feed the Controller. The
+      Controller sends signals to the Pump, Alarm, Display1, and Display2. The Pump connects to
+      the needle assembly and the insulin reservoir.</p>
     <p>Your labelled block diagram must include these links. Draw Sensor to Controller, Clock to
       Controller, Controller to Pump, and Controller to Alarm. Draw Controller to Display1,
       Controller to Display2, Needle assembly to Pump, and Pump to Insulin reservoir.</p>
@@ -167,23 +167,23 @@
   <div class="callout callout--trap">
     <span class="callout__label">Trap: marks lost on the architecture</span>
     <ul>
-      <li>The paper asks for H/W architecture. Do not submit the page 39 activity model
-        instead of the page 38 block diagram.</li>
+      <li>The paper asks for H/W architecture. Do not submit the activity model instead of
+        the hardware block diagram (pages 38–39).</li>
       <li>Do not forget the two outer bands: Insulin reservoir and Power supply.</li>
       <li>Draw arrows. A list of block names without connections is incomplete.</li>
-      <li>Label both displays. The slide has Display1 and Display2.</li>
-      <li>State the scientific reason for the safety-critical label. The slide names the
-        consequences of low and high blood sugar on page 37.</li>
+      <li>Label both displays. Use Display1 and Display2.</li>
+      <li>State the scientific reason for the safety-critical label. Give the consequences of
+        low and high blood sugar (page 37).</li>
     </ul>
   </div>
 
   <h2>The rest of the case studies</h2>
 
-  <p>Pages 34–55 give four case studies. The paper asks only about the insulin pump. Read
-    these short summaries for chapter coverage.</p>
+  <p>Four case studies appear on pages 34–55. The paper asks only about the insulin pump.
+    Read these short summaries for chapter coverage.</p>
 
   <table>
-    <thead><tr><th>Case study</th><th>What it is</th><th>Key points from the slides</th></tr></thead>
+    <thead><tr><th>Case study</th><th>What it is</th><th>Key points</th></tr></thead>
     <tbody>
       <tr>
         <td><strong>Mentcare</strong> (pp. 41–46)</td>
@@ -217,7 +217,7 @@
     <summary><strong>Why is the insulin pump called a safety-critical system?</strong></summary>
     <div class="answer">
       <span class="answer__label">Answer</span>
-      <p>Page 37 says low blood sugar can lead to brain malfunctioning, coma, and death. High
+      <p>Low blood sugar can lead to brain malfunctioning, coma, and death (page 37). High
         blood sugar can lead to long-term consequences such as eye and kidney damage. The
         system must therefore deliver the correct dose reliably.</p>
     </div>
