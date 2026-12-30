@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 18 — Propositional logic puzzles</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 18 · Extra propositional logic practice · high priority · about 45 minutes</p>
+    <h1>Propositional logic puzzles</h1>
+    <p class="standfirst">Eight puzzles apply truth tables, CNF, and resolution refutation.
+      Each puzzle gives a full worked answer. Attempt the puzzle on paper before you open the
+      answer.</p>
+  </header>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Notation and method</span>
+    <p><code>¬</code> means not, <code>∧</code> means and, <code>∨</code> means or,
+      <code>⇒</code> means implies, <code>⇔</code> means if and only if, and
+      <code>⊕</code> means exactly one of two.</p>
+    <p>Write the clues as sentences before you calculate. A truth table finds the models or
+      a counterexample. A resolution proof adds the negated goal, converts to CNF, and
+      derives the empty clause <code>□</code>.</p>
+  </div>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Three common errors</span>
+    <p><strong>A missing at-most-one clause.</strong> “Exactly one” needs at least one true
+      and enough clauses to stop two true values.</p>
+    <p><strong>A dropped negation.</strong> “Not mythical” is <code>¬y</code>. “Mortal” is
+      <code>¬i</code> when <code>i</code> means immortal.</p>
+    <p><strong>A proof of the wrong direction.</strong> Resolution refutes
+      <code>KB ∧ ¬α</code>. It does not add <code>α</code> and derive the empty clause.</p>
+  </div>
+
+  <h2>Puzzle 1 — The three doors</h2>
+
+  <p>There are three doors: red, blue, and green. Exactly one door leads to freedom.</p>
+
+  <ul>
+    <li>Red door: “Freedom is behind this door.”</li>
+    <li>Blue door: “Freedom is not behind this door.”</li>
+    <li>Green door: “Freedom is not behind the blue door.”</li>
+  </ul>
+
+  <p>At least one statement is true, and at least one statement is false.</p>
+
+  <p><strong>Task:</strong> Convert the knowledge base to CNF and prove
+    <code>g</code> by resolution.</p>
+
+  <details class="plain">
+    <summary><strong>Answer to Puzzle 1</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Let <code>r</code>, <code>b</code>, and <code>g</code> mean that freedom is behind
+        the red, blue, and green door. Red says <code>r</code>. Blue and Green both say
+        <code>¬b</code>.</p>
+      <ul>
+        <li><code>R1</code>: exactly one door leads to freedom.</li>
+        <li><code>R2</code>: at least one statement is true, <code>r ∨ ¬b</code>.</li>
+        <li><code>R3</code>: at least one statement is false, <code>¬r ∨ b</code>.</li>
+        <li><code>KB = R1 ∧ R2 ∧ R3</code>.</li>
+      </ul>
+
+      <table class="compact wide">
+        <thead><tr><th>r</th><th>b</th><th>g</th><th>R1</th><th>R2</th><th>R3</th><th>KB</th></tr></thead>
+        <tbody>
+          <tr><td>T</td><td>T</td><td>T</td><td>F</td><td>T</td><td>T</td><td>F</td></tr>
+          <tr><td>T</td><td>T</td><td>F</td><td>F</td><td>T</td><td>T</td><td>F</td></tr>
+          <tr><td>T</td><td>F</td><td>T</td><td>F</td><td>T</td><td>F</td><td>F</td></tr>
+          <tr><td>T</td><td>F</td><td>F</td><td>T</td><td>T</td><td>F</td><td>F</td></tr>
+          <tr><td>F</td><td>T</td><td>T</td><td>F</td><td>F</td><td>T</td><td>F</td></tr>
+          <tr><td>F</td><td>T</td><td>F</td><td>T</td><td>F</td><td>T</td><td>F</td></tr>
+          <tr><td><strong>F</strong></td><td><strong>F</strong></td><td><strong>T</strong></td><td><strong>T</strong></td><td><strong>T</strong></td><td><strong>T</strong></td><td><strong>T</strong></td></tr>
+          <tr><td>F</td><td>F</td><td>F</td><td>F</td><td>T</td><td>T</td><td>F</td></tr>
+        </tbody>
+      </table>
+
+      <p>CNF clauses:</p>
+      <pre><code>At least one door:        (r ∨ b ∨ g)
+At most one door:         (¬r ∨ ¬b), (¬r ∨ ¬g), (¬b ∨ ¬g)
+At least one sign true:   (r ∨ ¬b)
+At least one sign false:  (¬r ∨ b)</code></pre>
+
+      <p>Add the negated goal <code>¬g</code>:</p>
+      <pre><code>1. (r ∨ b ∨ g) with ¬g         gives (r ∨ b)
+2. (r ∨ b) with (¬r ∨ b)       gives b
+3. b with (r ∨ ¬b)             gives r
+4. r with (¬r ∨ ¬b)            gives ¬b
+5. b with ¬b                   gives □</code></pre>
+
+      <p>The empty clause proves <code>KB ⊨ g</code>. The green door leads to freedom.</p>
+    </div>
+  </details>
+
+  <h2>Puzzle 2 — Three statues</h2>
+
+  <p>A key is in the mouth of exactly one statue: wolf, bear, or lizard. Each statue has two
+    inscriptions.</p>
+
+  <ul>
+    <li>Wolf: “I do not have the key.” / “The bear has it.”</li>
+    <li>Bear: “The wolf does not have it.” / “The lizard has it.”</li>
+    <li>Lizard: “I do not have it.” / “The wolf has it.”</li>
+  </ul>
+
+  <p>One statue has two true inscriptions, one statue has two false inscriptions, and one
+    statue has one true and one false inscription. Where is the key?</p>
+
+  <details class="plain">
+    <summary><strong>Answer to Puzzle 2</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Let <code>w</code>, <code>b</code>, and <code>l</code> mean that the wolf, bear,
+        and lizard have the key. Test each possible key location.</p>
+
+      <table class="compact wide">
+        <thead><tr><th>Key with</th><th>Wolf pair</th><th>Bear pair</th><th>Lizard pair</th><th>Result</th></tr></thead>
+        <tbody>
+          <tr><td>Wolf</td><td>F, F</td><td>F, F</td><td>T, T</td><td>Two all-false statues. No.</td></tr>
+          <tr><td>Bear</td><td>T, T</td><td>T, F</td><td>T, F</td><td>No all-false statue. No.</td></tr>
+          <tr><td><strong>Lizard</strong></td><td>T, F</td><td>T, T</td><td>F, F</td><td><strong>One mixed, one all-true, one all-false.</strong></td></tr>
+        </tbody>
+      </table>
+
+      <p><strong>CNF and resolution.</strong> Under exactly one key, one statue always has two
+        true inscriptions. The clue about one all-false statue is the useful one.</p>
+      <pre><code>Exactly one key:          (w ∨ b ∨ l), (¬w ∨ ¬b), (¬w ∨ ¬l), (¬b ∨ ¬l)
+At least one all-false:  (w ∨ l)
+At most one all-false:   ¬w</code></pre>
+      <p>The clause <code>¬w</code> appears because a key with the wolf makes both the wolf
+        and the bear have two false inscriptions. Add <code>¬l</code>:</p>
+      <pre><code>1. ¬l with (w ∨ l)       gives w
+2. w with ¬w             gives □</code></pre>
+      <p>The lizard has the key.</p>
+    </div>
+  </details>
+
+  <h2>Puzzle 3 — Who ate the salt?</h2>
+
+  <p>Exactly one of the Caterpillar (<code>c</code>), Bill the Lizard (<code>b</code>), and
+    the Cheshire Cat (<code>k</code>) ate the salt.</p>
+
+  <ul>
+    <li>Caterpillar: “Bill ate it.”</li>
+    <li>Bill: “That is true.”</li>
+    <li>Cat: “I never ate it.”</li>
+  </ul>
+
+  <p>At least one told the truth, and at least one lied. Who did it?</p>
+
+  <details class="plain">
+    <summary><strong>Answer to Puzzle 3</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>The three statements are <code>b</code>, <code>b</code>, and <code>¬k</code>.</p>
+
+      <table class="compact wide">
+        <thead><tr><th>Culprit</th><th>Statement values</th><th>At least one true</th><th>At least one false</th><th>Valid?</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Caterpillar</strong></td><td>F, F, T</td><td>T</td><td>T</td><td><strong>Yes</strong></td></tr>
+          <tr><td>Bill</td><td>T, T, T</td><td>T</td><td>F</td><td>No</td></tr>
+          <tr><td>Cheshire Cat</td><td>F, F, F</td><td>F</td><td>T</td><td>No</td></tr>
+        </tbody>
+      </table>
+
+      <p><strong>CNF and resolution.</strong> Let <code>R2</code> be at least one true and
+        <code>R3</code> be at least one false.</p>
+      <pre><code>Exactly one culprit:     (c ∨ b ∨ k), (¬c ∨ ¬b), (¬c ∨ ¬k), (¬b ∨ ¬k)
+R2:                      (b ∨ ¬k)
+R3:                      (¬b ∨ k)</code></pre>
+      <p>Add <code>¬c</code>:</p>
+      <pre><code>1. ¬c with (c ∨ b ∨ k)       gives (b ∨ k)
+2. (b ∨ k) with (¬b ∨ k)     gives k
+3. k with (b ∨ ¬k)           gives b
+4. b with (¬b ∨ ¬k)          gives ¬k
+5. ¬k with k                 gives □</code></pre>
+      <p>The Caterpillar ate the salt. The “exactly one” clauses clear the other two.</p>
+    </div>
+  </details>
+
+  <h2>Puzzle 4 — The unicorn</h2>
+
+  <p>Use these four sentences:</p>
+  <ol>
+    <li>If the unicorn is mythical, it is immortal.</li>
+    <li>If it is not mythical, it is a mortal mammal.</li>
+    <li>If it is immortal or a mammal, it is horned.</li>
+    <li>If it is horned, it is magical.</li>
+  </ol>
+
+  <p>Can you prove that it is (a) mythical, (b) horned, or (c) magical?</p>
+
+  <details class="plain">
+    <summary><strong>Answer to Puzzle 4</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Let <code>y</code> mean mythical, <code>i</code> immortal, <code>m</code> mammal,
+        <code>h</code> horned, and <code>g</code> magical. “Mortal” is <code>¬i</code>.</p>
+      <pre><code>R1: y ⇒ i
+R2: ¬y ⇒ (¬i ∧ m)
+R3: (i ∨ m) ⇒ h
+R4: h ⇒ g
+KB = R1 ∧ R2 ∧ R3 ∧ R4</code></pre>
+
+      <p>CNF clauses:</p>
+      <pre><code>(¬y ∨ i)
+(y ∨ ¬i), (y ∨ m)
+(¬i ∨ h), (¬m ∨ h)
+(¬h ∨ g)</code></pre>
+
+      <p><strong>Proof of horned.</strong> Add <code>¬h</code>:</p>
+      <pre><code>1. ¬h with (¬i ∨ h)       gives ¬i
+2. ¬h with (¬m ∨ h)       gives ¬m
+3. ¬i with (¬y ∨ i)       gives ¬y
+4. ¬m with (y ∨ m)        gives y
+5. y with ¬y              gives □</code></pre>
+
+      <p><strong>Proof of magical.</strong> Add <code>¬g</code>. Resolve with
+        <code>(¬h ∨ g)</code> to get <code>¬h</code>. The proof above then gives
+        <code>□</code>.</p>
+
+      <p><strong>Mythical is undecided.</strong> Both values of <code>y</code> have a
+        model. You do not need all 32 truth-table rows.</p>
+      <table class="compact wide">
+        <thead><tr><th>y</th><th>i</th><th>m</th><th>h</th><th>g</th><th>Model of KB?</th></tr></thead>
+        <tbody>
+          <tr><td>T</td><td>T</td><td>F</td><td>T</td><td>T</td><td>Yes</td></tr>
+          <tr><td>F</td><td>F</td><td>T</td><td>T</td><td>T</td><td>Yes</td></tr>
+        </tbody>
+      </table>
+
+      <p><strong>Answers:</strong> (a) mythical is not proved or disproved, (b) horned is
+        proved, and (c) magical is proved.</p>
+    </div>
+  </details>
+
+  <h2>Puzzle 5 — Lady or tiger</h2>
+
+  <p>Each of two rooms holds either a lady or a tiger.</p>
+
+  <ul>
+    <li>Sign 1: “This room has a lady and the other has a tiger.”</li>
+    <li>Sign 2: “One room has a lady and one has a tiger.”</li>
+  </ul>
+
+  <p>Exactly one sign is true. Where is the lady?</p>
+
+  <details class="plain">
+    <summary><strong>Answer to Puzzle 5</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Let <code>p</code> mean room 1 has a lady and <code>q</code> mean room 2 has a
+        lady. Sign 1 is <code>S1 = p ∧ ¬q</code>. Sign 2 is
+        <code>S2 = p ⊕ q</code>.</p>
+
+      <table class="compact wide">
+        <thead><tr><th>p</th><th>q</th><th>S1</th><th>S2</th><th>Exactly one true?</th></tr></thead>
+        <tbody>
+          <tr><td>T</td><td>T</td><td>F</td><td>F</td><td>No</td></tr>
+          <tr><td>T</td><td>F</td><td>T</td><td>T</td><td>No</td></tr>
+          <tr><td><strong>F</strong></td><td><strong>T</strong></td><td><strong>F</strong></td><td><strong>T</strong></td><td><strong>Yes</strong></td></tr>
+          <tr><td>F</td><td>F</td><td>F</td><td>F</td><td>No</td></tr>
+        </tbody>
+      </table>
+
+      <p><strong>CNF and resolution.</strong> At least one sign is true and at least one is
+        false. This means exactly one sign is true.</p>
+      <pre><code>At least one sign true:   (p ∨ q), (¬p ∨ ¬q)
+At most one sign true:    (¬p ∨ q)</code></pre>
+
+      <p>Prove <code>q</code>. Add <code>¬q</code>:</p>
+      <pre><code>1. ¬q with (p ∨ q)        gives p
+2. p with (¬p ∨ q)        gives q
+3. q with ¬q              gives □</code></pre>
+
+      <p>Prove <code>¬p</code>. Add <code>p</code>:</p>
+      <pre><code>1. p with (¬p ∨ q)        gives q
+2. q with (¬p ∨ ¬q)       gives ¬p
+3. ¬p with p              gives □</code></pre>
+
+      <p>Room 1 has the tiger. Room 2 has the lady.</p>
+    </div>
+  </details>
+
+  <h2>Puzzle 6 — Knights and knaves</h2>
+
+  <p>Knights always tell the truth. Knaves always lie. A says, “B and I are both knaves.”
+    What are A and B?</p>
+
+  <details class="plain">
+    <summary><strong>Answer to Puzzle 6</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Let <code>a</code> mean A is a knight and <code>b</code> mean B is a knight. A's
+        statement is <code>¬a ∧ ¬b</code>. A is a knight exactly when the statement is
+        true:</p>
+      <pre><code>a ⇔ (¬a ∧ ¬b)</code></pre>
+
+      <table class="compact wide">
+        <thead><tr><th>a</th><th>b</th><th>¬a ∧ ¬b</th><th>a ⇔ (¬a ∧ ¬b)</th></tr></thead>
+        <tbody>
+          <tr><td>T</td><td>T</td><td>F</td><td>F</td></tr>
+          <tr><td>T</td><td>F</td><td>F</td><td>F</td></tr>
+          <tr><td><strong>F</strong></td><td><strong>T</strong></td><td><strong>F</strong></td><td><strong>T</strong></td></tr>
+          <tr><td>F</td><td>F</td><td>T</td><td>F</td></tr>
+        </tbody>
+      </table>
+
+      <p>CNF clauses:</p>
+      <pre><code>¬a, (¬a ∨ ¬b), (a ∨ b)</code></pre>
+      <p>The clause <code>¬a</code> already proves that A is a knave. Prove <code>b</code> by
+        adding <code>¬b</code>:</p>
+      <pre><code>1. ¬b with (a ∨ b)       gives a
+2. a with ¬a             gives □</code></pre>
+
+      <p>A is a knave. B is a knight.</p>
+    </div>
+  </details>
+
+  <h2>Puzzle 7 — The inner sanctum</h2>
+
+  <p>There are four doors X, Y, Z, and W. At least one door is good. Eight people are each
+    a knight or a knave. They say:</p>
+
+  <ul>
+    <li>A: “X is good.”</li>
+    <li>B: “Y or Z is good.”</li>
+    <li>C: “A and B are both knights.”</li>
+    <li>D: “X and Y are both good.”</li>
+    <li>E: “X and Z are both good.”</li>
+    <li>F: “D or E is a knight.”</li>
+    <li>G: “If C is a knight, so is F.”</li>
+    <li>H: “If G and I are knights, so is A.” In this sentence, “I” means H.</li>
+  </ul>
+
+  <p>Which door should you choose?</p>
+
+  <details class="plain">
+    <summary><strong>Answer to Puzzle 7</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Let lowercase <code>x</code>, <code>y</code>, <code>z</code>, and <code>w</code>
+        mean that doors X, Y, Z, and W are good. Let uppercase <code>A</code> to
+        <code>H</code> mean that the person is a knight. Each speaker is a knight exactly
+        when the statement is true.</p>
+      <pre><code>A ⇔ x
+B ⇔ (y ∨ z)
+C ⇔ (A ∧ B)
+D ⇔ (x ∧ y)
+E ⇔ (x ∧ z)
+F ⇔ (D ∨ E)
+G ⇔ (C ⇒ F)
+H ⇔ ((G ∧ H) ⇒ A)
+At least one good door: x ∨ y ∨ z ∨ w</code></pre>
+
+      <p>The statement of H is special. Its CNF clauses are <code>H</code> and
+        <code>(¬H ∨ ¬G ∨ A)</code>. Thus H is a knight. With H true, the remaining
+        condition is <code>G ⇒ A</code>.</p>
+
+      <table>
+        <thead><tr><th>Relation</th><th>CNF clauses</th></tr></thead>
+        <tbody>
+          <tr><td>A ⇔ x</td><td><code>(¬A ∨ x), (A ∨ ¬x)</code></td></tr>
+          <tr><td>B ⇔ (y ∨ z)</td><td><code>(¬B ∨ y ∨ z), (B ∨ ¬y), (B ∨ ¬z)</code></td></tr>
+          <tr><td>C ⇔ (A ∧ B)</td><td><code>(¬C ∨ A), (¬C ∨ B), (C ∨ ¬A ∨ ¬B)</code></td></tr>
+          <tr><td>D ⇔ (x ∧ y)</td><td><code>(¬D ∨ x), (¬D ∨ y), (D ∨ ¬x ∨ ¬y)</code></td></tr>
+          <tr><td>E ⇔ (x ∧ z)</td><td><code>(¬E ∨ x), (¬E ∨ z), (E ∨ ¬x ∨ ¬z)</code></td></tr>
+          <tr><td>F ⇔ (D ∨ E)</td><td><code>(¬F ∨ D ∨ E), (F ∨ ¬D), (F ∨ ¬E)</code></td></tr>
+          <tr><td>G ⇔ (C ⇒ F)</td><td><code>(¬G ∨ ¬C ∨ F), (G ∨ C), (G ∨ ¬F)</code></td></tr>
+          <tr><td>H ⇔ ((G ∧ H) ⇒ A)</td><td><code>H, (¬H ∨ ¬G ∨ A)</code></td></tr>
+        </tbody>
+      </table>
+
+      <p>Prove <code>x</code>. Add <code>¬x</code>:</p>
+      <pre><code>1. ¬x with (¬A ∨ x)                 gives ¬A
+2. H with (¬H ∨ ¬G ∨ A)             gives (¬G ∨ A)
+3. (¬G ∨ A) with ¬A                 gives ¬G
+4. ¬G with (G ∨ C)                  gives C
+5. C with (¬C ∨ A)                  gives A
+6. A with ¬A                        gives □</code></pre>
+
+      <p>The empty clause proves <code>KB ⊨ x</code>. Choose door X. The clues do not decide
+        whether Y, Z, or W is good.</p>
+    </div>
+  </details>
+
+  <h2>Puzzle 8 — Resolution drill</h2>
+
+  <p>Use this knowledge base:</p>
+  <pre><code>P ⇒ Q
+Q ⇒ R
+P ∨ R</code></pre>
+
+  <p>Prove <code>R</code> by resolution.</p>
+
+  <details class="plain">
+    <summary><strong>Answer to Puzzle 8</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Truth table for the knowledge base:</p>
+
+      <table class="compact wide">
+        <thead><tr><th>P</th><th>Q</th><th>R</th><th>P ⇒ Q</th><th>Q ⇒ R</th><th>P ∨ R</th><th>KB</th></tr></thead>
+        <tbody>
+          <tr><td><strong>T</strong></td><td><strong>T</strong></td><td><strong>T</strong></td><td><strong>T</strong></td><td><strong>T</strong></td><td><strong>T</strong></td><td><strong>T</strong></td></tr>
+          <tr><td>T</td><td>T</td><td>F</td><td>T</td><td>F</td><td>T</td><td>F</td></tr>
+          <tr><td>T</td><td>F</td><td>T</td><td>F</td><td>T</td><td>T</td><td>F</td></tr>
+          <tr><td>T</td><td>F</td><td>F</td><td>F</td><td>T</td><td>T</td><td>F</td></tr>
+          <tr><td><strong>F</strong></td><td><strong>T</strong></td><td><strong>T</strong></td><td><strong>T</strong></td><td><strong>T</strong></td><td><strong>T</strong></td><td><strong>T</strong></td></tr>
+          <tr><td>F</td><td>T</td><td>F</td><td>T</td><td>F</td><td>F</td><td>F</td></tr>
+          <tr><td><strong>F</strong></td><td><strong>F</strong></td><td><strong>T</strong></td><td><strong>T</strong></td><td><strong>T</strong></td><td><strong>T</strong></td><td><strong>T</strong></td></tr>
+          <tr><td>F</td><td>F</td><td>F</td><td>T</td><td>T</td><td>F</td><td>F</td></tr>
+        </tbody>
+      </table>
+
+      <p>CNF clauses: <code>(¬P ∨ Q)</code>, <code>(¬Q ∨ R)</code>,
+        <code>(P ∨ R)</code>. Add <code>¬R</code>:</p>
+      <pre><code>1. ¬R with (P ∨ R)        gives P
+2. P with (¬P ∨ Q)        gives Q
+3. Q with (¬Q ∨ R)        gives R
+4. R with ¬R              gives □</code></pre>
+
+      <p>The empty clause proves <code>KB ⊨ R</code>.</p>
+    </div>
+  </details>
+
+  <h2>Recall</h2>
+
+  <details>
+    <summary>Recall from memory: the eight puzzle answers</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <ol>
+        <li><strong>Three doors:</strong> the green door leads to freedom. Only
+          <code>r = F, b = F, g = T</code> gives exactly one door and a mix of true and
+          false signs.</li>
+        <li><strong>Three statues:</strong> the lizard has the key. Its case gives one mixed,
+          one all-true, and one all-false statue.</li>
+        <li><strong>Salt:</strong> the Caterpillar ate the salt. Bill and the Cat have only
+          all-true or all-false statement patterns in their cases.</li>
+        <li><strong>Unicorn:</strong> horned and magical are proved. Mythical is not proved
+          or disproved because both values have a model.</li>
+        <li><strong>Lady or tiger:</strong> room 1 has the tiger and room 2 has the lady.
+          Sign 2 is true and Sign 1 is false.</li>
+        <li><strong>Knights and knaves:</strong> A is a knave and B is a knight.</li>
+        <li><strong>Inner sanctum:</strong> choose door X. H must be a knight, and the
+          consistency condition <code>G ⇒ A</code> then forces X.</li>
+        <li><strong>Resolution drill:</strong> <code>KB ⊨ R</code> because
+          <code>KB ∧ ¬R</code> derives the empty clause.</li>
+      </ol>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <div class="quiz" data-answer="2" data-why="Yes. Only r = F, b = F, g = T satisfies exactly one door and the mix of true and false signs.">
+    <p class="quiz__q">In the three-door puzzle, which door leads to freedom?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Red door</button>
+      <button class="quiz__opt">Blue door</button>
+      <button class="quiz__opt">Green door</button>
+      <button class="quiz__opt">No door can be proved</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. The Caterpillar case gives one true and two false statements. The other two cases fail the truth count.">
+    <p class="quiz__q">In the salt puzzle, who ate the salt?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Caterpillar</button>
+      <button class="quiz__opt">Bill the Lizard</button>
+      <button class="quiz__opt">Cheshire Cat</button>
+      <button class="quiz__opt">The clues do not decide</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. The KB has models with the unicorn mythical and models with it not mythical. Horned and magical hold in every model.">
+    <p class="quiz__q">In the unicorn puzzle, which claim is not entailed?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">It is horned.</button>
+      <button class="quiz__opt">It is magical.</button>
+      <button class="quiz__opt">It is both horned and magical.</button>
+      <button class="quiz__opt">It is mythical.</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="1" data-why="Yes. If both were knaves, A's claim would be true. The only consistent case is A a knave and B a knight.">
+    <p class="quiz__q">In the knights and knaves puzzle, what are A and B?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Both are knights.</button>
+      <button class="quiz__opt">A is a knave and B is a knight.</button>
+      <button class="quiz__opt">A is a knight and B is a knave.</button>
+      <button class="quiz__opt">Both are knaves.</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="nav">
+    <a href="0017.html">← Lesson 17</a>
+    <a href="../index.html">All lessons</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Ask me to mark your written translation or resolution proof and point
+    out the first missing step.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

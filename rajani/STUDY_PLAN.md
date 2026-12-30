@@ -176,4 +176,5 @@ The three PDFs are the primary source for Chapters 1, 2, and 3. Lessons 01–05,
 because the supplied Chapter 2 does not contain it. Lesson 09 uses standard propositional
 logic from Russell and Norvig because neither original supplied chapter contains logic. The
 Chapter 3 class-notes slides are filled in lessons 14, 15, and 16. Lesson 17 answers the two
-first internal exam question pages. `RESOURCES.md` lists the external references.
+first internal exam question pages. Lesson 18 turns the supplied propositional logic
+practice set into eight worked puzzles. `RESOURCES.md` lists the external references.

@@ -57,6 +57,9 @@
 - The Markdown exam files preserve an entry arrow and the root `A`, but not the lower tree
   labels. Do not invent the original BFS to M or DFS to N sequence. Lesson 17 gives the
   method and an illustrative tree until a clear diagram or edge list arrives.
+- The supplied `propositional_logic_practice(1).md` becomes Lesson 18. Keep the eight
+  puzzles with worked truth-table and resolution answers. Clarify H's self-reference in the
+  inner sanctum puzzle and compact the two large truth tables into case analyses and models.
 
 ## What exists
 
@@ -82,12 +85,14 @@
 | `lessons/0015.html` | Exam-style exercise set for Chapter 3 with worked answers. Filled class notes. |
 | `lessons/0016.html` | Terms, predicates, quantifiers, and translation patterns. Filled class notes. |
 | `lessons/0017.html` | Worked answers for both first internal exam question pages. |
+| `lessons/0018.html` | Eight propositional logic puzzles with truth-table, CNF, and resolution answers. |
 | `reference/cheatsheet.html` | Printable one-page-per-topic revision sheet. |
 | `assets/course.css` | Shared light, dark, and print styling. |
 | `assets/quiz.js` | Instant-feedback multiple-choice quiz widget. |
 | `learning-records/0001-paper-template-and-chapter-gaps.md` | Why the plan adds two gap lessons. |
 | `learning-records/0002-chapter-3-logic-scope.md` | Chapter 3 scope, class-notes rule, and citation style. |
 | `learning-records/0003-first-internal-exam-answers.md` | Exam question coverage and the missing tree diagram limit. |
+| `learning-records/0004-propositional-practice-set.md` | How the supplied propositional practice set became Lesson 18. |
 
 Each lesson has a plain explanation, worked examples, exam traps, slide-style questions,
 practice quizzes, and a final recall box.

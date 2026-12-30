@@ -40,12 +40,14 @@
 
 ## Practice
 
-- The practice questions inside `lessons/0001` to `0017`. Each lesson includes worked answers.
+- The practice questions inside `lessons/0001` to `0018`. Each lesson includes worked answers.
 - The self-marking quizzes in each lesson. Try the question before reading the feedback.
 - `one_day_study_plan.md` for full model answers to the photographed paper.
 - `reference/cheatsheet.html` for closed-book recall practice.
 - Chapter 3 exercise set in `lessons/0015.html`.
 - First internal exam answers in `lessons/0017.html`.
+- Propositional logic puzzle practice in `lessons/0018.html`. The source set is
+  `propositional_logic_practice(1).md`.
 - AIMA exercises for Chapter 3 search, Chapter 7 propositional logic, and Chapter 8 first-order logic.
 
 ## Wisdom (Communities)
