@@ -151,6 +151,7 @@ Write each checkpoint on blank paper before opening any notes.
 - Trace selection, crossover, and mutation on a small 8-queens genetic algorithm population.
 - Define a two-player zero-sum game and the minimax value.
 - Compute minimax values on a small game tree.
+- Evaluate the worked minimax tree: B = 3, C = 2, D = 2, and A = 3. Choose action a1.
 - Explain alpha-beta pruning, alpha, beta, and why pruning does not change the result.
 
 ### Pass 4 — Logic gap

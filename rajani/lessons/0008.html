@@ -57,49 +57,143 @@
   <h2>Optimal decisions and minimax</h2>
 
   <p>MAX wants a sequence that leads to a win. MIN responds with the move that is worst for
-    MAX. MAX therefore needs a <strong>contingent strategy</strong>. It specifies MAX's move
-    in the initial state, then MAX's reply to every possible MIN response, and so on.</p>
+    MAX. MAX therefore needs a <strong>contingent strategy</strong>. The strategy gives
+    MAX's first move. It also gives MAX's reply to every possible MIN move after that.</p>
 
   <p>The <strong>minimax value</strong> of a node is the utility for MAX if both players play
-    optimally from that node to the end. The value of a terminal state is its utility. At a
-    MAX node, take the maximum of the children. At a MIN node, take the minimum.</p>
+    optimally from that node to the end. A terminal state has its utility as its value.</p>
+
+  <ul>
+    <li>At a MAX node, take the maximum of the children.</li>
+    <li>At a MIN node, take the minimum of the children.</li>
+  </ul>
 
   <figure>
-    <svg class="fig" viewBox="0 0 520 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A minimax tree with MAX at the root, three MIN nodes, and leaf values. The root value is 3.">
+    <svg class="fig" viewBox="0 0 640 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Minimax tree. MAX root A has value 3. MIN node B has leaves 3, 12, and 8 and backs up to 3. MIN node C has leaves 2, 4, and 6 and backs up to 2. MIN node D has leaves 14, 5, and 2 and backs up to 2. Actions a1, a2, and a3 go from A to B, C, and D.">
       <defs>
         <marker id="a8" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
           <path d="M0,1.5 L9,5 L0,8.5 z" fill="currentColor"/>
         </marker>
       </defs>
       <g stroke="currentColor" stroke-width="1" fill="none" marker-end="url(#a8)">
-        <path d="M242.0,54.6 L156.4,114.5"/><path d="M260,64 L260,106"/><path d="M278.0,54.6 L363.6,114.5"/>
-        <path d="M131.0,143.8 L102.2,200.7"/><path d="M140,146 L140,199"/><path d="M149.0,143.8 L177.8,200.7"/>
-        <path d="M251.8,144.2 L226.6,200.4"/><path d="M260,146 L260,199"/><path d="M268.2,144.2 L293.4,200.4"/>
-        <path d="M371.0,143.8 L342.2,200.7"/><path d="M380,146 L380,199"/><path d="M389.0,143.8 L417.8,200.7"/>
+        <path d="M300,72 L150,149"/>
+        <path d="M320,84 L320,138"/>
+        <path d="M340,72 L490,149"/>
+        <path d="M122,175 L79,247"/>
+        <path d="M132.5,178 L132.5,245"/>
+        <path d="M143,175 L186,247"/>
+        <path d="M310,175 L267,247"/>
+        <path d="M320,178 L320,245"/>
+        <path d="M330,175 L373,247"/>
+        <path d="M497,175 L454,247"/>
+        <path d="M507.5,178 L507.5,245"/>
+        <path d="M518,175 L561,247"/>
       </g>
       <g fill="var(--paper)" stroke="currentColor" stroke-width="1.1">
-        <circle cx="260" cy="42" r="22"/>
-        <circle cx="140" cy="126" r="20"/><circle cx="260" cy="126" r="20"/><circle cx="380" cy="126" r="20"/>
-        <circle cx="95" cy="215" r="16"/><circle cx="140" cy="215" r="16"/><circle cx="185" cy="215" r="16"/>
-        <circle cx="220" cy="215" r="16"/><circle cx="260" cy="215" r="16"/><circle cx="300" cy="215" r="16"/>
-        <circle cx="335" cy="215" r="16"/><circle cx="380" cy="215" r="16"/><circle cx="425" cy="215" r="16"/>
+        <circle cx="320" cy="62" r="22"/>
+        <circle cx="132.5" cy="158" r="20"/>
+        <circle cx="320" cy="158" r="20"/>
+        <circle cx="507.5" cy="158" r="20"/>
+        <circle cx="70" cy="262" r="17"/>
+        <circle cx="132.5" cy="262" r="17"/>
+        <circle cx="195" cy="262" r="17"/>
+        <circle cx="257.5" cy="262" r="17"/>
+        <circle cx="320" cy="262" r="17"/>
+        <circle cx="382.5" cy="262" r="17"/>
+        <circle cx="445" cy="262" r="17"/>
+        <circle cx="507.5" cy="262" r="17"/>
+        <circle cx="570" cy="262" r="17"/>
       </g>
       <g font-family="Georgia,serif" font-size="13" fill="currentColor" text-anchor="middle">
-        <text x="260" y="47">3</text>
-        <text x="140" y="131">3</text><text x="260" y="131">2</text><text x="380" y="131">2</text>
-        <text x="95" y="220">3</text><text x="140" y="220">12</text><text x="185" y="220">8</text>
-        <text x="220" y="220">2</text><text x="260" y="220">4</text><text x="300" y="220">6</text>
-        <text x="335" y="220">14</text><text x="380" y="220">5</text><text x="425" y="220">2</text>
+        <text x="320" y="67">3</text>
+        <text x="132.5" y="163">3</text>
+        <text x="320" y="163">2</text>
+        <text x="507.5" y="163">2</text>
+        <text x="70" y="267">3</text>
+        <text x="132.5" y="267">12</text>
+        <text x="195" y="267">8</text>
+        <text x="257.5" y="267">2</text>
+        <text x="320" y="267">4</text>
+        <text x="382.5" y="267">6</text>
+        <text x="445" y="267">14</text>
+        <text x="507.5" y="267">5</text>
+        <text x="570" y="267">2</text>
+        <text x="320" y="34">A</text>
+        <text x="132.5" y="129">B</text>
+        <text x="320" y="129">C</text>
+        <text x="507.5" y="129">D</text>
       </g>
-      <g font-family="ui-monospace,Menlo,monospace" font-size="9" fill="var(--ink-3)" text-anchor="end">
-        <text x="228" y="46">MAX</text>
-        <text x="110" y="130">MIN</text><text x="230" y="130">MIN</text><text x="350" y="130">MIN</text>
+      <g font-family="ui-monospace,Menlo,monospace" font-size="9" fill="var(--ink-3)">
+        <text x="24" y="67">MAX</text>
+        <text x="24" y="163">MIN</text>
+        <text x="220" y="105">a1</text>
+        <text x="330" y="108">a2</text>
+        <text x="418" y="105">a3</text>
       </g>
-      <text x="260" y="272" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" fill="var(--accent)">MIN: min(3,12,8)=3, min(2,4,6)=2, min(14,5,2)=2. MAX: max(3,2,2)=3.</text>
+      <g font-family="Georgia,serif" font-size="10" fill="var(--accent)" text-anchor="middle">
+        <text x="320" y="308">MIN: B = min(3, 12, 8) = 3, C = min(2, 4, 6) = 2, D = min(14, 5, 2) = 2.</text>
+        <text x="320" y="326">MAX: A = max(3, 2, 2) = 3.</text>
+      </g>
     </svg>
-    <figcaption>Worked minimax example. MAX chooses the first branch because it leads to
-      the highest minimax value, 3.</figcaption>
+    <figcaption>Worked minimax example. The root A is a MAX node. Its children B, C, and D
+      are MIN nodes. The leaves hold the terminal utilities for MAX.</figcaption>
   </figure>
+
+  <h3>Step-by-step evaluation of the minimax tree</h3>
+
+  <p>The tree has three levels: MAX at A, MIN at B, C, and D, and terminal leaves with
+    utilities. Minimax works from the leaves back to the root.</p>
+
+  <ol>
+    <li><strong>Read the terminal values.</strong> Under B the leaves are 3, 12, and 8.
+      Under C they are 2, 4, and 6. Under D they are 14, 5, and 2. These values are
+      utilities for MAX.</li>
+    <li><strong>Evaluate MIN node B.</strong> MIN chooses the move that is worst for MAX.
+      Thus <code>B = min(3, 12, 8) = 3</code>. MIN selects the branch with utility 3.</li>
+    <li><strong>Evaluate MIN node C.</strong> MIN can keep MAX at 2 or less. Thus
+      <code>C = min(2, 4, 6) = 2</code>. MIN selects the branch with utility 2.</li>
+    <li><strong>Evaluate MIN node D.</strong> Two leaves have high values, 14 and 5. MIN
+      still picks the lowest one. Thus <code>D = min(14, 5, 2) = 2</code>.</li>
+    <li><strong>Evaluate MAX root A.</strong> MAX compares the values of the three actions:
+      <code>max(3, 2, 2) = 3</code>. MAX chooses action <code>a1</code> to node B, because
+      B has the highest minimax value.</li>
+  </ol>
+
+  <p>If MAX chooses <code>a2</code>, MIN can force value 2. If MAX chooses <code>a3</code>,
+    MIN can also force value 2. If MAX chooses <code>a1</code>, MIN can hold the result to
+    3, but MIN cannot make it lower. Thus the optimal first move is <code>a1</code>, and the
+    game value is 3 under optimal play.</p>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Why this is a minimax result</span>
+    <p>MAX does not choose the largest leaf in the tree. The largest leaf is 14 under D.
+      MIN would never choose 14, because MIN can choose 2 instead. MAX must judge each branch
+      by the value MIN will allow. That is why the root value is 3, not 14.</p>
+  </div>
+
+  <h3>How to write the 4-mark answer</h3>
+
+  <p>For a full-mark answer, show these four parts:</p>
+  <ol>
+    <li>State that the root is MAX and the next level is MIN.</li>
+    <li>Compute each MIN value: <code>B = 3</code>, <code>C = 2</code>, and
+      <code>D = 2</code>.</li>
+    <li>Compute the MAX value at the root: <code>max(3, 2, 2) = 3</code>.</li>
+    <li>Name the chosen action and the outcome under optimal play: choose
+      <code>a1</code>, value 3.</li>
+  </ol>
+
+  <details class="plain">
+    <summary><strong>Model 4-mark answer</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Answer</span>
+      <p>Node A is MAX. Nodes B, C, and D are MIN. Evaluate each MIN node with the minimum
+        of its leaves. B = min(3, 12, 8) = 3, C = min(2, 4, 6) = 2, and
+        D = min(14, 5, 2) = 2. The minimax value at A is max(3, 2, 2) = 3. MAX chooses
+        action a1 to B because it guarantees the highest value. Under optimal play, MIN
+        then chooses the branch with value 3, so the final utility for MAX is 3.</p>
+    </div>
+  </details>
 
   <h2>The minimax algorithm</h2>
 
@@ -193,7 +287,17 @@
     <div class="answer">
       <span class="answer__label">Solution</span>
       <p>The three MIN values are 3, 2, and 2. The root is a MAX node, so its value is
-        <code>max(3, 2, 2) = 3</code>. MAX selects the branch with value 3.</p>
+        <code>max(3, 2, 2) = 3</code>. MAX selects action <code>a1</code> to node B.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Why does MAX choose a1 when node D contains a leaf with value 14?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>MIN controls node D. MIN compares 14, 5, and 2 and chooses 2. Thus node D backs up
+        to 2. MAX compares the backed-up values 3, 2, and 2. Action <code>a1</code> gives
+        the highest guaranteed value, so MAX chooses <code>a1</code>.</p>
     </div>
   </details>
 
@@ -208,6 +312,17 @@
   </details>
 
   <h2>Practice</h2>
+
+  <div class="quiz" data-answer="2" data-why="Yes. MIN at D would choose 2, not 14. Node D backs up to 2, so MAX compares 3, 2, and 2 and chooses a1.">
+    <p class="quiz__q">Why does MAX choose a1 at the root when node D has a leaf with value 14?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Because MAX cannot see leaf 14</button>
+      <button class="quiz__opt">Because D is a MAX node</button>
+      <button class="quiz__opt">Because MIN at D would choose 2, so D backs up as 2</button>
+      <button class="quiz__opt">Because a1 has the largest leaf value</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
 
   <div class="quiz" data-answer="1" data-why="Yes. A MAX node takes the maximum of its children. A MIN node takes the minimum.">
     <p class="quiz__q">How are minimax values propagated?</p>
@@ -262,7 +377,9 @@
         for MAX if both play optimally. A terminal node has its utility value. A MAX node
         takes the maximum of its children. A MIN node takes the minimum. Minimax explores the
         game tree depth first. It is optimal against an optimal opponent and costs
-        <code>O(b^m)</code> time and <code>O(bm)</code> space.</p>
+        <code>O(b^m)</code> time and <code>O(bm)</code> space. In the worked tree, the MIN
+        nodes back up to 3, 2, and 2. The MAX root backs up to 3, so MAX chooses
+        <code>a1</code>.</p>
       <p>Alpha-beta pruning adds alpha, the best value MAX can already guarantee, and beta,
         the best value MIN can already guarantee. It prunes a branch when
         <code>α ≥ β</code>. Pruning never changes the final result. Good move ordering improves

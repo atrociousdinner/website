@@ -64,6 +64,9 @@
 - Lesson 07 includes the full 8-queens genetic algorithm worked example from the chapter:
   representation, fitness, selection, crossover, and mutation. It embeds the chapter figure
   as `assets/ga-8-queens.png`.
+- Lesson 08 gives a deeper worked minimax tree with nodes A, B, C, and D and actions
+  a1, a2, and a3. It includes a step-by-step evaluation, a 4-mark model answer, and a
+  practice question on why MAX chooses a1 over the 14 leaf under D.
 
 ## What exists
 
