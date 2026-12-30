@@ -62,7 +62,8 @@
   puzzles with worked truth-table and resolution answers. Clarify H's self-reference in the
   inner sanctum puzzle and compact the two large truth tables into case analyses and models.
 - Lesson 07 includes the full 8-queens genetic algorithm worked example from the chapter:
-  representation, fitness, selection, crossover, and mutation.
+  representation, fitness, selection, crossover, and mutation. It embeds the chapter figure
+  as `assets/ga-8-queens.png`.
 
 ## What exists
 
