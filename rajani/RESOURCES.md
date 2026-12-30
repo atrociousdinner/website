@@ -44,8 +44,8 @@
 - The self-marking quizzes in each lesson. Try the question before reading the feedback.
 - `one_day_study_plan.md` for full model answers to the photographed paper.
 - `reference/cheatsheet.html` for closed-book recall practice.
-- Chapter 3 exercise set in `lessons/0015-chapter-3-exercises.html`.
-- First internal exam answers in `lessons/0017-first-internal-exam.html`.
+- Chapter 3 exercise set in `lessons/0015.html`.
+- First internal exam answers in `lessons/0017.html`.
 - AIMA exercises for Chapter 3 search, Chapter 7 propositional logic, and Chapter 8 first-order logic.
 
 ## Wisdom (Communities)

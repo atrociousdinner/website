@@ -19,7 +19,7 @@
 
 The paper has two long chapter questions and two short theory questions. Questions 1 and 2 come straight from the Rajani chapters. Questions 3 and 4 are standard artificial-intelligence material from outside the supplied chapters.
 
-Chapter 2 lists A* in its contents and names it as a special case of best-first search. The PDF has no A* section, no admissibility definition, and no proof. It ends after alpha-beta pruning. Chapter 1 has no logic or model-checking material. Use `lessons/0006-informed-and-a-star.html` and `lessons/0009-logic-and-model-checking.html` for those two gaps.
+Chapter 2 lists A* in its contents and names it as a special case of best-first search. The PDF has no A* section, no admissibility definition, and no proof. It ends after alpha-beta pruning. Chapter 1 has no logic or model-checking material. Use `lessons/0006.html` and `lessons/0009.html` for those two gaps.
 
 ## 2. Full chapter map
 

@@ -65,23 +65,23 @@
 | `STUDY_PLAN.md` | Full-day plan, chapter map, checkpoints, and priority rules. |
 | `index.html` | Landing page with paper map, study plan, and lesson links. |
 | `one_day_study_plan.md` | Full model answers for the four questions in the photographed paper. |
-| `lessons/0001-ai-foundations.html` | Four definitions of AI, Turing test, history, foundations. |
-| `lessons/0002-agents-and-environments.html` | Agents, percepts, rationality, PEAS, environment properties. |
-| `lessons/0003-agent-programs.html` | Five agent programs. Question 1 answer. |
-| `lessons/0004-search-problems.html` | Problem-solving agents and six search-problem components. |
-| `lessons/0005-uninformed-search.html` | BFS, UCS, DFS, DLS, IDS, and BFS/DFS comparison. Question 2. |
-| `lessons/0006-informed-and-a-star.html` | Best-first, greedy, A*, admissibility, optimality proof. Question 3. |
-| `lessons/0007-local-search.html` | Hill climbing, simulated annealing, beam search, genetic algorithms. |
-| `lessons/0008-adversarial-search.html` | Zero-sum games, minimax, alpha-beta pruning. |
-| `lessons/0009-logic-and-model-checking.html` | Entailment, validity, satisfiability, model checking. Question 4. |
-| `lessons/0010-logical-agents-and-wumpus-world.html` | Logical agents, Wumpus world PEAS, exploration trace, knowledge representation. |
-| `lessons/0011-logic-models-and-entailment.html` | Logic, models, entailment, Wumpus 8-model table, soundness, completeness. |
-| `lessons/0012-propositional-logic-and-model-checking.html` | Propositional syntax, connectives, truth table, Wumpus sentences, model checking. |
-| `lessons/0013-theorem-proving-and-inference-rules.html` | Equivalence, validity, satisfiability, deduction theorem, refutation, inference rules. |
-| `lessons/0014-resolution-horn-clauses-and-chaining.html` | CNF, resolution, Horn clauses, forward and backward chaining, AND-OR graph. Filled class notes. |
-| `lessons/0015-chapter-3-exercises.html` | Exam-style exercise set for Chapter 3 with worked answers. Filled class notes. |
-| `lessons/0016-first-order-logic.html` | Terms, predicates, quantifiers, and translation patterns. Filled class notes. |
-| `lessons/0017-first-internal-exam.html` | Worked answers for both first internal exam question pages. |
+| `lessons/0001.html` | Four definitions of AI, Turing test, history, foundations. |
+| `lessons/0002.html` | Agents, percepts, rationality, PEAS, environment properties. |
+| `lessons/0003.html` | Five agent programs. Question 1 answer. |
+| `lessons/0004.html` | Problem-solving agents and six search-problem components. |
+| `lessons/0005.html` | BFS, UCS, DFS, DLS, IDS, and BFS/DFS comparison. Question 2. |
+| `lessons/0006.html` | Best-first, greedy, A*, admissibility, optimality proof. Question 3. |
+| `lessons/0007.html` | Hill climbing, simulated annealing, beam search, genetic algorithms. |
+| `lessons/0008.html` | Zero-sum games, minimax, alpha-beta pruning. |
+| `lessons/0009.html` | Entailment, validity, satisfiability, model checking. Question 4. |
+| `lessons/0010.html` | Logical agents, Wumpus world PEAS, exploration trace, knowledge representation. |
+| `lessons/0011.html` | Logic, models, entailment, Wumpus 8-model table, soundness, completeness. |
+| `lessons/0012.html` | Propositional syntax, connectives, truth table, Wumpus sentences, model checking. |
+| `lessons/0013.html` | Equivalence, validity, satisfiability, deduction theorem, refutation, inference rules. |
+| `lessons/0014.html` | CNF, resolution, Horn clauses, forward and backward chaining, AND-OR graph. Filled class notes. |
+| `lessons/0015.html` | Exam-style exercise set for Chapter 3 with worked answers. Filled class notes. |
+| `lessons/0016.html` | Terms, predicates, quantifiers, and translation patterns. Filled class notes. |
+| `lessons/0017.html` | Worked answers for both first internal exam question pages. |
 | `reference/cheatsheet.html` | Printable one-page-per-topic revision sheet. |
 | `assets/course.css` | Shared light, dark, and print styling. |
 | `assets/quiz.js` | Instant-feedback multiple-choice quiz widget. |
