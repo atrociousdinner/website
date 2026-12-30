@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 10 — Logical agents and the Wumpus world</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 10 · Chapter 3, slides 1–19 · high priority · about 25 minutes</p>
+    <h1>Logical agents and the Wumpus world</h1>
+    <p class="standfirst">A logical agent keeps sentences about the world. It uses those
+      sentences to infer facts it cannot see. The Wumpus world shows how this works step by
+      step.</p>
+  </header>
+
+  <div class="callout callout--why">
+    <span class="callout__label">The big idea</span>
+    <p>An agent needs more than a current percept. It needs a body of knowledge and a way to
+      draw new conclusions from that knowledge. Logic gives an exact language for both.</p>
+  </div>
+
+  <h2>Why logic for agents?</h2>
+
+  <p><strong>Knowledge</strong> is a set of facts and skills that an agent gains through
+    education and experience. An intelligent agent draws conclusions from observations,
+    beliefs, and other knowledge.</p>
+
+  <p><strong>Logical AI</strong> represents the agent's world, goals, and current situation
+    with sentences in logic. The agent decides what to do by inferring that an action or a
+    course of action reaches the goal.</p>
+
+  <p>A <strong>knowledge-based agent</strong> uses reasoning over an internal representation
+    of knowledge to choose actions. The reasoning step is the key idea.</p>
+
+  <h2>The Wumpus world</h2>
+
+  <p>The Wumpus world is a cave with rooms that passageways connect. A beast called the
+    <strong>wumpus</strong> eats anyone who enters its room. The agent has one arrow and can
+    shoot the wumpus. Some rooms contain bottomless pits. One room contains a heap of
+    <strong>gold</strong>. The agent dies if it falls into a pit or meets the wumpus. The goal
+    is to collect the gold and climb out of the cave.</p>
+
+  <table>
+    <thead><tr><th>PEAS part</th><th>Contents</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Performance measure</strong></td>
+        <td>+1000 for climbing out with the gold. −1000 for death. −1 for each action. −10 for using the arrow.</td>
+      </tr>
+      <tr>
+        <td><strong>Environment</strong></td>
+        <td>A 4 × 4 grid of rooms. The agent starts in [1,1] and faces right. The gold and the wumpus start in random squares other than [1,1]. Each other square is a pit with probability 0.2.</td>
+      </tr>
+      <tr>
+        <td><strong>Actuators</strong></td>
+        <td>Turn left by 90°. Turn right by 90°. Move forward. Grab the gold in the same square. Shoot an arrow in the facing direction. Climb out from [1,1].</td>
+      </tr>
+      <tr>
+        <td><strong>Sensors</strong></td>
+        <td>Stench, breeze, glitter, bump, and scream. The agent receives them as a list such as <code>[Stench, Breeze, None, None, None]</code>.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>A <strong>stench</strong> appears in the wumpus room and in each directly adjacent room.
+    A <strong>breeze</strong> appears in each room directly adjacent to a pit. A
+    <strong>glitter</strong> appears in the gold room. A <strong>bump</strong> appears when
+    the agent walks into a wall. A <strong>scream</strong> appears when the wumpus dies
+    anywhere in the cave.</p>
+
+  <h3>Environment properties</h3>
+
+  <table>
+    <thead><tr><th>Property</th><th>Answer</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr><td>Fully observable?</td><td>No</td><td>The agent perceives only its current room. It does not see its location, the wumpus health, or its arrow supply.</td></tr>
+      <tr><td>Deterministic?</td><td>Yes</td><td>Each action has an exact outcome.</td></tr>
+      <tr><td>Episodic?</td><td>No</td><td>The world is sequential. The reward can arrive after many actions.</td></tr>
+      <tr><td>Static?</td><td>Yes</td><td>The wumpus and the pits do not move.</td></tr>
+      <tr><td>Discrete?</td><td>Yes</td><td>The rooms, directions, and actions are discrete.</td></tr>
+      <tr><td>Single-agent?</td><td>Yes</td><td>The wumpus is part of the environment, not a second planner.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Exploring the Wumpus world</h2>
+
+  <figure>
+    <svg class="fig" viewBox="0 0 700 390" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A four by four Wumpus grid. The agent starts at 1,1. It finds a breeze at 2,1, a stench at 1,2, infers the wumpus at 1,3, and finds glitter at 2,3.">
+      <g stroke="currentColor" stroke-width="1" fill="none">
+        <rect x="90" y="30" width="320" height="320"/>
+        <path d="M170,30 V350 M250,30 V350 M330,30 V350"/>
+        <path d="M90,110 H410 M90,190 H410 M90,270 H410"/>
+      </g>
+      <g font-family="ui-monospace,Menlo,monospace" font-size="9" fill="var(--ink-3)" text-anchor="middle">
+        <text x="130" y="362">1</text><text x="210" y="362">2</text>
+        <text x="290" y="362">3</text><text x="370" y="362">4</text>
+        <text x="80" y="354">y=1</text>
+        <text x="80" y="274">y=2</text>
+        <text x="80" y="194">y=3</text>
+        <text x="80" y="114">y=4</text>
+      </g>
+      <g font-family="Georgia,serif" font-size="12" fill="currentColor" text-anchor="middle">
+        <text x="130" y="322">A</text>
+        <text x="210" y="322">B</text>
+        <text x="290" y="322">P</text>
+        <text x="130" y="242">S</text>
+        <text x="210" y="242">OK</text>
+        <text x="130" y="162">W</text>
+        <text x="210" y="162">G</text>
+      </g>
+      <g font-family="Georgia,serif" font-size="10" fill="var(--ink-2)">
+        <text x="430" y="60">A  start at [1,1]</text>
+        <text x="430" y="88">B  breeze at [2,1]</text>
+        <text x="430" y="116">S  stench at [1,2]</text>
+        <text x="430" y="144">W  wumpus at [1,3]</text>
+        <text x="430" y="172">P  pit at [3,1]</text>
+        <text x="430" y="200">G  gold at [2,3]</text>
+      </g>
+    </svg>
+    <figcaption>The agent learns from local percepts. It infers the wumpus and the pit before it
+      enters those rooms. The letters show conclusions that follow from the observations.</figcaption>
+  </figure>
+
+  <h3>The trace, step by step</h3>
+
+  <ol>
+    <li><strong>Start at [1,1].</strong> The percept is <code>[None, None, None, None, None]</code>.
+      The agent concludes that [1,2] and [2,1] contain no danger. They are OK.</li>
+    <li><strong>Move to [2,1].</strong> The agent perceives a breeze, called B. A pit must be in
+      [2,2] or [3,1], or in both. Mark those rooms as possible pits.</li>
+    <li><strong>Return to [1,1] and move to [1,2].</strong> The agent perceives a stench. A
+      wumpus must be nearby. The adjacent rooms are [1,1], [1,3], and [2,2].</li>
+    <li><strong>Locate the wumpus.</strong> The wumpus cannot be in [1,1], because the agent was
+      already there and perceived no stench. The wumpus cannot be in [2,2], because [2,1] is
+      adjacent to [2,2] and [2,1] had no stench. Therefore the wumpus is in [1,3].</li>
+    <li><strong>Prove [2,2] safe.</strong> The agent perceives no breeze in [1,2]. If [2,2] held
+      a pit, [1,2] would have a breeze. Therefore [2,2] has no pit. Together with the previous
+      step, [2,2] has no wumpus either. The agent can move there.</li>
+    <li><strong>Move to [2,3].</strong> The agent detects glitter. It grabs the gold and returns
+      home.</li>
+  </ol>
+
+  <p>Each conclusion is guaranteed to be correct when the available information is correct.
+    This is a fundamental property of logical reasoning.</p>
+
+  <details class="plain">
+    <summary><strong>Slide question: Where is the wumpus?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>The stench is perceived in [1,2]. The adjacent rooms are [1,1], [1,3], and [2,2].
+        The wumpus is not in [1,1], because the agent visited [1,1] with no stench. The wumpus
+        is not in [2,2], because [2,1] is adjacent to [2,2] and had no stench. Therefore the
+        wumpus is in [1,3].</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Slide question: Why is [2,2] safe?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>The agent perceived only a stench in [1,2], with no breeze. A pit in [2,2] would cause
+        a breeze in [1,2], so [2,2] has no pit. The wumpus is in [1,3], so [2,2] has no wumpus.
+        The room is safe.</p>
+    </div>
+  </details>
+
+  <h2>Knowledge-based agents and representation</h2>
+
+  <p>A <strong>knowledge-based agent</strong> uses a collection of knowledge to perform tasks
+    and make decisions. The knowledge lives in a <strong>knowledge base (KB)</strong>. A KB is
+    a set of sentences in a knowledge representation language. It can contain background
+    knowledge at the start.</p>
+
+  <p>The agent uses <strong>reasoning</strong> and <strong>inference</strong> to derive new
+    sentences from old sentences. Inference lets the agent interpret, apply, and use its
+    knowledge. This ability lets the agent act autonomously in complex environments.</p>
+
+  <p><strong>Knowledge representation</strong> is the process of storing information in a
+    structured form that humans and machines can understand. It organizes knowledge for
+    reasoning, problem solving, and decisions. The objective is a computer-tractable form of
+    knowledge.</p>
+
+  <p>A knowledge representation language has two parts:</p>
+  <ul>
+    <li><strong>Syntax</strong> defines the well-formed sentences. In arithmetic,
+      <code>x + y = 4</code> is well formed. <code>x4y+=</code> is not.</li>
+    <li><strong>Semantics</strong> defines the truth or meaning of a sentence in a world. In
+      arithmetic, <code>x + y = 4</code> is true when x is 2 and y is 2. It is false when x is
+      1 and y is 1.</li>
+  </ul>
+
+  <p>Knowledge representation techniques include logic, semantic nets, production rules,
+    frames, and scripts. This chapter uses logic.</p>
+
+  <h2>Recall</h2>
+
+  <details>
+    <summary>Recall from memory: the Wumpus PEAS and the safety argument for [2,2]</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <p><strong>PEAS:</strong> Performance measure: +1000 for gold and exit, −1000 for death,
+        −1 per action, −10 for the arrow. Environment: 4 × 4 grid, start at [1,1] facing right,
+        random gold and wumpus, pits with probability 0.2. Actuators: turn left, turn right,
+        move forward, grab, shoot, climb out. Sensors: stench, breeze, glitter, bump, scream.</p>
+      <p><strong>[2,2] is safe:</strong> [1,2] showed a stench but no breeze. A pit in [2,2]
+        would cause a breeze in [1,2], so [2,2] has no pit. [2,1] showed no stench. A wumpus in
+        [2,2] would cause a stench in [2,1], so [2,2] has no wumpus. The agent also proved that
+        the wumpus is in [1,3].</p>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <div class="quiz" data-answer="1" data-why="Yes. The agent perceives only the current room, so the environment is not fully observable.">
+    <p class="quiz__q">Why is the Wumpus world not fully observable?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">The wumpus moves between rooms.</button>
+      <button class="quiz__opt">The agent perceives only its current room.</button>
+      <button class="quiz__opt">The pits change position after each move.</button>
+      <button class="quiz__opt">The gold location is always known.</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="2" data-why="Yes. A breeze means a pit lies in a directly adjacent room.">
+    <p class="quiz__q">What does the agent conclude from a breeze in a room?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">The wumpus is in an adjacent room.</button>
+      <button class="quiz__opt">The gold is in the same room.</button>
+      <button class="quiz__opt">A pit is in an adjacent room.</button>
+      <button class="quiz__opt">The room is safe to leave.</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. The wumpus is inferred to be in [1,3], and [2,2] is safe because [1,2] had no breeze.">
+    <p class="quiz__q">Where does the agent infer the wumpus is?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">[1,3]</button>
+      <button class="quiz__opt">[2,2]</button>
+      <button class="quiz__opt">[3,1]</button>
+      <button class="quiz__opt">[2,3]</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. Syntax defines the well-formed sentences. Semantics defines their truth in a world.">
+    <p class="quiz__q">What does semantics define in a logical language?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">The set of legal sentence forms</button>
+      <button class="quiz__opt">The order of logical operators</button>
+      <button class="quiz__opt">The number of possible models</button>
+      <button class="quiz__opt">The truth of a sentence in a world</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="nav">
+    <a href="../index.html">← All lessons</a>
+    <a href="0011-logic-models-and-entailment.html">Next: logic, models, and entailment →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Ask me to draw the Wumpus grid again or to walk through another
+    safe-room argument.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 15 — Chapter 3 exercises</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 15 · Chapter 3, slide 56 plus class notes · high priority · about 35 minutes</p>
+    <h1>Chapter 3 exercises</h1>
+    <p class="standfirst">Slide 56 points to class notes for exercises. This lesson supplies a
+      full set of exam-style questions for slides 1 to 55. Attempt each question before you
+      open the answer.</p>
+  </header>
+
+  <div class="callout callout--why">
+    <span class="callout__label">How to use this set</span>
+    <p>Close your notes. Attempt each question on blank paper. Then open the answer and mark
+      every missing definition, symbol, or step. Marking your own gaps is the main gain here.</p>
+  </div>
+
+  <h2>Question 1 — Definitions</h2>
+
+  <p>Define each term in one or two sentences: (a) logical entailment, (b) sound inference
+    algorithm, (c) complete inference algorithm, (d) valid sentence, (e) satisfiable sentence.</p>
+
+  <details class="plain">
+    <summary><strong>Answer to Question 1</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <ul>
+        <li><strong>Entailment:</strong> <code>α ⊨ β</code> means every model in which α is
+          true also makes β true. Equivalently, <code>M(α) ⊆ M(β)</code>.</li>
+        <li><strong>Sound:</strong> the algorithm derives only entailed sentences. It
+          preserves truth.</li>
+        <li><strong>Complete:</strong> the algorithm can derive every entailed sentence.</li>
+        <li><strong>Valid:</strong> true in every model. It is also called a tautology.
+          Example: <code>P ∨ ¬P</code>.</li>
+        <li><strong>Satisfiable:</strong> true in at least one model. Example: <code>P ∧ Q</code>.</li>
+      </ul>
+    </div>
+  </details>
+
+  <h2>Question 2 — Wumpus world</h2>
+
+  <p>The agent starts at [1,1] with percept <code>[None, None, None, None, None]</code>. It
+    moves to [2,1] and perceives a breeze. It returns to [1,1], moves to [1,2], and perceives
+    a stench with no breeze.</p>
+  <ol type="a">
+    <li>Why is the wumpus in [1,3]?</li>
+    <li>Why is [2,2] safe?</li>
+    <li>Write the propositional rule for a breeze in [1,1] and for a breeze in [2,1].</li>
+    <li>The KB uses seven symbols and has three satisfying models. How many total models
+      exist, and what does that say about <code>¬P1,2</code>?</li>
+  </ol>
+
+  <details class="plain">
+    <summary><strong>Answer to Question 2</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <ol type="a">
+        <li>The stench in [1,2] puts the wumpus in [1,1], [1,3], or [2,2]. The start room
+          [1,1] had no stench, so the wumpus is not there. Room [2,1] had no stench, and
+          [2,2] is adjacent to [2,1], so the wumpus is not in [2,2]. The only remaining room
+          is [1,3].</li>
+        <li>Room [1,2] had no breeze. A pit in [2,2] would cause a breeze in [1,2]. Therefore
+          [2,2] has no pit. The wumpus is in [1,3], so [2,2] also has no wumpus. The room is
+          safe.</li>
+        <li><code>B1,1 ⇔ (P1,2 ∨ P2,1)</code> and
+          <code>B2,1 ⇔ (P1,1 ∨ P2,2 ∨ P3,1)</code>.</li>
+        <li>Seven symbols give <code>2⁷ = 128</code> models. The KB is true in three of them.
+          <code>P1,2</code> is false in all three, so <code>KB ⊨ ¬P1,2</code>. There is no pit
+          in [1,2].</li>
+      </ol>
+    </div>
+  </details>
+
+  <h2>Question 3 — Validity and satisfiability</h2>
+
+  <p>Classify each sentence as valid, satisfiable but not valid, or unsatisfiable. Give a
+    model or a counterexample for each one.</p>
+  <pre><code>(a) P ∧ ¬P
+(b) (P ⇒ Q) ∨ (Q ⇒ P)
+(c) P ∧ (P ⇒ Q) ∧ ¬Q
+(d) (P ∨ Q) ∧ (¬P ∨ Q)</code></pre>
+
+  <details class="plain">
+    <summary><strong>Answer to Question 3</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <ol type="a">
+        <li><strong>Unsatisfiable.</strong> P and ¬P cannot both be true in one model.</li>
+        <li><strong>Valid.</strong> If P is false, <code>P ⇒ Q</code> is true. If P is true and
+          Q is false, <code>Q ⇒ P</code> is true. Other rows make both true.</li>
+        <li><strong>Unsatisfiable.</strong> P and <code>P ⇒ Q</code> force Q to be true, which
+          contradicts <code>¬Q</code>.</li>
+        <li><strong>Satisfiable but not valid.</strong> P = true, Q = true satisfies it.
+          P = false, Q = false makes <code>P ∨ Q</code> false, so the sentence is false in
+          that model.</li>
+      </ol>
+    </div>
+  </details>
+
+  <h2>Question 4 — Inference rules</h2>
+
+  <p>Give the rule and the conclusion for each proof step.</p>
+  <ol type="a">
+    <li>From <code>P ⇒ Q</code>, <code>Q ⇒ R</code>, and <code>P</code>, prove <code>R</code>.</li>
+    <li>From <code>P ∨ Q</code>, <code>¬P</code>, and <code>Q ⇒ R</code>, prove <code>R</code>.</li>
+    <li>From <code>¬Q</code> and <code>P ⇒ Q</code>, prove <code>¬P</code>.</li>
+    <li>From <code>P</code>, prove <code>P ∨ Q</code>.</li>
+  </ol>
+
+  <details class="plain">
+    <summary><strong>Answer to Question 4</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <ol type="a">
+        <li>Modus ponens on <code>P ⇒ Q</code> and <code>P</code> gives <code>Q</code>. Modus
+          ponens on <code>Q ⇒ R</code> and <code>Q</code> gives <code>R</code>. Hypothetical
+          syllogism also gives <code>P ⇒ R</code> directly, then modus ponens gives R.</li>
+        <li>Disjunctive syllogism on <code>P ∨ Q</code> and <code>¬P</code> gives
+          <code>Q</code>. Modus ponens on <code>Q ⇒ R</code> and <code>Q</code> gives
+          <code>R</code>.</li>
+        <li>Modus tollens on <code>P ⇒ Q</code> and <code>¬Q</code> gives <code>¬P</code>.</li>
+        <li>Disjunction introduction gives <code>P ∨ Q</code> from <code>P</code>.</li>
+      </ol>
+    </div>
+  </details>
+
+  <h2>Question 5 — CNF and resolution refutation</h2>
+
+  <p>Let <code>KB = {P ⇒ Q, Q ⇒ R, P}</code>. Prove <code>KB ⊨ R</code> by resolution
+    refutation. Show the CNF clauses, the negated goal, and each resolution step.</p>
+
+  <details class="plain">
+    <summary><strong>Answer to Question 5</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Convert each sentence to CNF:</p>
+      <pre><code>P ⇒ Q      becomes  ¬P ∨ Q
+Q ⇒ R      becomes  ¬Q ∨ R
+P          stays    P</code></pre>
+      <p>Add the negated goal <code>¬R</code>. Now resolve:</p>
+      <pre><code>1. ¬P ∨ Q
+2. ¬Q ∨ R
+3. P
+4. ¬R          negated goal
+5. ¬Q          resolve 2 and 4
+6. ¬P          resolve 1 and 5
+7. □           resolve 3 and 6</code></pre>
+      <p>The empty clause shows that <code>KB ∧ ¬R</code> is unsatisfiable. Therefore
+        <code>KB ⊨ R</code>.</p>
+    </div>
+  </details>
+
+  <h2>Question 6 — Horn clauses and chaining</h2>
+
+  <p>Consider this KB:</p>
+  <pre><code>P ⇒ Q
+R ∧ Q ⇒ S
+P
+R</code></pre>
+  <ol type="a">
+    <li>Convert each sentence to a clause. Mark each clause as a definite clause, goal clause,
+      fact, or non-Horn clause.</li>
+    <li>Run forward chaining for the query <code>S</code>. List each new fact.</li>
+    <li>Run backward chaining for the query <code>S</code>. Show the order of subgoals.</li>
+  </ol>
+
+  <details class="plain">
+    <summary><strong>Answer to Question 6</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <ol type="a">
+        <li><code>¬P ∨ Q</code> is a definite clause. <code>¬R ∨ ¬Q ∨ S</code> is a definite
+          clause. <code>P</code> and <code>R</code> are facts. All four are Horn clauses. The
+          KB is a definite-clause KB.</li>
+        <li>Start with facts P and R. Rule <code>P ⇒ Q</code> fires and adds Q. Rule
+          <code>R ∧ Q ⇒ S</code> now has both premises, so it adds S. The query S is found.</li>
+        <li>Prove S by <code>R ∧ Q ⇒ S</code>. Prove R: R is a fact, so done. Prove Q by
+          <code>P ⇒ Q</code>. Prove P: P is a fact, so done. Q is proved, then S is proved.</li>
+      </ol>
+    </div>
+  </details>
+
+  <h2>Question 7 — Equivalence simplification</h2>
+
+  <p>Use the standard equivalences to show that <code>¬(P ⇒ Q) ≡ P ∧ ¬Q</code>.</p>
+
+  <details class="plain">
+    <summary><strong>Answer to Question 7</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <pre><code>¬(P ⇒ Q)
+≡ ¬(¬P ∨ Q)           implication elimination
+≡ ¬(¬P) ∧ ¬Q          De Morgan
+≡ P ∧ ¬Q              double-negation elimination</code></pre>
+    </div>
+  </details>
+
+  <h2>Question 8 — Short theory</h2>
+
+  <p>(a) State the deduction theorem. (b) Explain proof by refutation in one or two
+    sentences. (c) Why is model checking expensive for large n? (d) Why is resolution
+    refutation-complete for propositional logic?</p>
+
+  <details class="plain">
+    <summary><strong>Answer to Question 8</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <ol type="a">
+        <li><code>α ⊨ β</code> if and only if <code>(α ⇒ β)</code> is valid.</li>
+        <li>To prove <code>KB ⊨ α</code>, add <code>¬α</code> to the KB and show that the
+          result is unsatisfiable. A contradiction proves that α follows from KB.</li>
+        <li>With n symbols there are <code>2^n</code> models. The algorithm checks each model
+          in the worst case, so time is <code>O(2^n)</code>.</li>
+        <li>Resolution can derive the empty clause from any unsatisfiable set of clauses. If
+          <code>KB ⊨ α</code>, then <code>KB ∧ ¬α</code> is unsatisfiable, so resolution
+          derives the empty clause.</li>
+      </ol>
+    </div>
+  </details>
+
+  <h2>Recall</h2>
+
+  <details>
+    <summary>Recall from memory: the six ideas that Chapter 3 tests</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <ol>
+        <li>Wumpus PEAS and the safe-room argument.</li>
+        <li>Entailment, soundness, and completeness.</li>
+        <li>Truth table for the five connectives.</li>
+        <li>Model checking and <code>O(2^n)</code> cost.</li>
+        <li>Validity, satisfiability, deduction theorem, and refutation.</li>
+        <li>CNF, resolution, Horn clauses, forward chaining, and backward chaining.</li>
+      </ol>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <div class="quiz" data-answer="1" data-why="Yes. KB ⊨ α iff KB ∧ ¬α is unsatisfiable. Resolution derives the empty clause from that set.">
+    <p class="quiz__q">Resolution proves <code>KB ⊨ α</code> by deriving the empty clause from which set?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>KB ∨ α</code></button>
+      <button class="quiz__opt"><code>KB ∧ ¬α</code></button>
+      <button class="quiz__opt"><code>¬KB ∧ α</code></button>
+      <button class="quiz__opt"><code>KB ⇒ α</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. Backward chaining is goal-directed and works from the query through rule premises.">
+    <p class="quiz__q">Which method is goal-directed?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Forward chaining</button>
+      <button class="quiz__opt">Model checking</button>
+      <button class="quiz__opt">Truth-table checking</button>
+      <button class="quiz__opt">Backward chaining</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. Validity means true in every model. The deduction theorem links entailment to a valid implication.">
+    <p class="quiz__q">The deduction theorem links entailment to which concept?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Validity</button>
+      <button class="quiz__opt">Satisfiability</button>
+      <button class="quiz__opt">Completeness</button>
+      <button class="quiz__opt">Soundness</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="2" data-why="Yes. A clause with exactly one positive literal is a definite clause. All definite clauses are Horn clauses.">
+    <p class="quiz__q">Which term describes <code>¬A ∨ ¬B ∨ C</code>?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Goal clause</button>
+      <button class="quiz__opt">Fact</button>
+      <button class="quiz__opt">Definite clause</button>
+      <button class="quiz__opt">Empty clause</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="nav">
+    <a href="0014-resolution-horn-clauses-and-chaining.html">← Lesson 14</a>
+    <a href="0016-first-order-logic.html">Next: first-order logic →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Ask me to mark one of your written answers and point out the missing
+    step.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 12 — Propositional logic and model checking</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 12 · Chapter 3, slides 31–41 · high priority · about 30 minutes</p>
+    <h1>Propositional logic and model checking</h1>
+    <p class="standfirst">Propositional logic uses symbols for facts and connectives to build
+      sentences. A truth table gives every sentence an exact meaning. Model checking tests
+      entailment by examining all truth assignments.</p>
+  </header>
+
+  <h2>Propositional logic symbols</h2>
+
+  <p><strong>Propositional logic</strong> is the simplest logic. Its <strong>atomic
+    sentences</strong> are single proposition symbols. A symbol stands for a proposition that
+    is true or false.</p>
+
+  <p>Proposition symbols start with an uppercase letter. They can contain other letters or
+    subscripts. Examples are <code>P</code>, <code>Q</code>, <code>R</code>,
+    <code>W1,3</code>, and <code>North</code>.</p>
+
+  <p><strong>Complex sentences</strong> combine simpler sentences with parentheses and logical
+    connectives.</p>
+
+  <h3>The five connectives</h3>
+
+  <table>
+    <thead><tr><th>Symbol</th><th>Name</th><th>Sentence form and parts</th></tr></thead>
+    <tbody>
+      <tr><td><code>¬</code></td><td>Not</td><td><code>¬P</code> is the negation of P.</td></tr>
+      <tr><td><code>∧</code></td><td>And</td><td><code>P ∧ Q</code> is a conjunction. P and Q are its conjuncts.</td></tr>
+      <tr><td><code>∨</code></td><td>Or</td><td><code>P ∨ Q</code> is a disjunction. P and Q are its disjuncts.</td></tr>
+      <tr><td><code>⇒</code></td><td>Implies</td><td><code>P ⇒ Q</code> is an implication. P is the premise or antecedent. Q is the conclusion or consequent. It is also called a rule or an if–then statement.</td></tr>
+      <tr><td><code>⇔</code></td><td>If and only if</td><td><code>P ⇔ Q</code> is a biconditional. It is also written <code>P ≡ Q</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Syntax rules</h3>
+
+  <pre><code>Sentence        → AtomicSentence | ComplexSentence
+AtomicSentence  → True | False | P | Q | R | ...
+ComplexSentence → ( Sentence ) | [ Sentence ]
+                | ¬ Sentence
+                | Sentence ∧ Sentence
+                | Sentence ∨ Sentence
+                | Sentence ⇒ Sentence
+                | Sentence ⇔ Sentence</code></pre>
+
+  <p>Operator precedence from highest to lowest is <code>¬</code>, <code>∧</code>,
+    <code>∨</code>, <code>⇒</code>, <code>⇔</code>. Parentheses override the order.</p>
+
+  <h3>Semantics and truth tables</h3>
+
+  <p>The semantics of propositional logic tell how to compute the truth value of a sentence
+    in a model. A model gives true or false for each proposition symbol. For two symbols P and
+    Q, one model is <code>{P = true, Q = false}</code>.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th><code>P</code></th><th><code>Q</code></th><th><code>¬P</code></th>
+        <th><code>P ∧ Q</code></th><th><code>P ∨ Q</code></th>
+        <th><code>P ⇒ Q</code></th><th><code>P ⇔ Q</code></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>False</td><td>False</td><td>True</td><td>False</td><td>False</td><td>True</td><td>True</td></tr>
+      <tr><td>False</td><td>True</td><td>True</td><td>False</td><td>True</td><td>True</td><td>False</td></tr>
+      <tr><td>True</td><td>False</td><td>False</td><td>False</td><td>True</td><td>False</td><td>False</td></tr>
+      <tr><td>True</td><td>True</td><td>False</td><td>True</td><td>True</td><td>True</td><td>True</td></tr>
+    </tbody>
+  </table>
+
+  <p>The important rules are:</p>
+  <ul>
+    <li><code>¬P</code> is true if and only if P is false in the model.</li>
+    <li><code>P ∧ Q</code> is true if and only if both P and Q are true.</li>
+    <li><code>P ∨ Q</code> is true if and only if at least one of P and Q is true.</li>
+    <li><code>P ⇒ Q</code> is true unless P is true and Q is false. If P is false, the
+      implication makes no claim about Q.</li>
+    <li><code>P ⇔ Q</code> is true if and only if P and Q have the same truth value. It is
+      true when both <code>P ⇒ Q</code> and <code>Q ⇒ P</code> are true.</li>
+  </ul>
+
+  <h2>Wumpus world sentences</h2>
+
+  <p>Use one proposition symbol for each fact about each square:</p>
+  <table>
+    <thead><tr><th>Symbol</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><code>Px,y</code></td><td>True if there is a pit in [x,y]. <code>P1,2</code> means a pit in [1,2]. <code>¬P1,2</code> means no pit in [1,2].</td></tr>
+      <tr><td><code>Wx,y</code></td><td>True if the wumpus is in [x,y], dead or alive.</td></tr>
+      <tr><td><code>Bx,y</code></td><td>True if the agent perceives a breeze in [x,y].</td></tr>
+      <tr><td><code>Sx,y</code></td><td>True if the agent perceives a stench in [x,y].</td></tr>
+    </tbody>
+  </table>
+
+  <p>Pits cause breezes in adjacent squares. A square is breezy if and only if an adjacent
+    square has a pit:</p>
+
+  <pre><code>B1,1 ⇔ (P1,2 ∨ P2,1)
+B2,1 ⇔ (P1,1 ∨ P2,2 ∨ P3,1)</code></pre>
+
+  <p>Now add the observations after the agent moves to [2,1]. The knowledge base has five
+    sentences:</p>
+
+  <pre><code>R1: ¬P1,1
+R2: B1,1 ⇔ (P1,2 ∨ P2,1)
+R3: B2,1 ⇔ (P1,1 ∨ P2,2 ∨ P3,1)
+R4: ¬B1,1
+R5: B2,1</code></pre>
+
+  <p><strong>Slide question: Is <code>¬P1,2</code> entailed by our KB?</strong> The relevant
+    symbols are <code>B1,1</code>, <code>B2,1</code>, <code>P1,1</code>, <code>P1,2</code>,
+    <code>P2,1</code>, <code>P2,2</code>, and <code>P3,1</code>. Seven symbols give
+    <code>2⁷ = 128</code> possible models. The KB is true in three of them.</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th><code>B1,1</code></th><th><code>B2,1</code></th><th><code>P1,1</code></th>
+        <th><code>P1,2</code></th><th><code>P2,1</code></th>
+        <th><code>P2,2</code></th><th><code>P3,1</code></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>False</td><td>True</td><td>False</td><td>False</td><td>False</td><td>False</td><td>True</td></tr>
+      <tr><td>False</td><td>True</td><td>False</td><td>False</td><td>False</td><td>True</td><td>False</td></tr>
+      <tr><td>False</td><td>True</td><td>False</td><td>False</td><td>False</td><td>True</td><td>True</td></tr>
+    </tbody>
+  </table>
+
+  <p>In all three models, <code>P1,2</code> is false. Therefore <code>KB ⊨ ¬P1,2</code>:
+    there is no pit in [1,2]. On the other hand, <code>P2,2</code> is true in two of the three
+    models, so the KB does not entail <code>¬P2,2</code>. There might or might not be a pit in
+    [2,2].</p>
+
+  <h3>Model-checking algorithm</h3>
+
+  <p><strong>Model checking</strong> enumerates all models. It checks that α is true in every
+    model where the KB is true. This is the inference procedure from the previous lesson.</p>
+
+  <pre><code>function MODEL-CHECK-ENTAILS(KB, α):
+    symbols ← all proposition symbols in KB and α
+    for each truth assignment m over symbols:
+        if m satisfies KB and m does not satisfy α:
+            return false        // m is a counterexample
+    return true                 // KB ⊨ α</code></pre>
+
+  <ol>
+    <li>Collect all proposition symbols in KB and α. If there are n symbols, there are <code>2^n</code> models.</li>
+    <li>Enumerate each truth assignment.</li>
+    <li>If a model makes KB true and α false, return false. Show that model as a counterexample.</li>
+    <li>If no counterexample exists, return true. KB entails α.</li>
+  </ol>
+
+  <p>The worst-case time is <code>O(2^n)</code>. The space is <code>O(n)</code> with a
+    recursive depth-first truth-table search. The method is sound and complete because it
+    examines every possible model.</p>
+
+  <h2>Recall</h2>
+
+  <details>
+    <summary>Recall from memory: the truth table for the five connectives</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <p>For P, Q in the order FF, FT, TF, TT:</p>
+      <ul>
+        <li><code>¬P</code>: T, T, F, F</li>
+        <li><code>P ∧ Q</code>: F, F, F, T</li>
+        <li><code>P ∨ Q</code>: F, T, T, T</li>
+        <li><code>P ⇒ Q</code>: T, T, F, T</li>
+        <li><code>P ⇔ Q</code>: T, F, F, T</li>
+      </ul>
+      <p><code>P ⇒ Q</code> is false only when P is true and Q is false. That row is the
+        common exam trap.</p>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <div class="quiz" data-answer="1" data-why="Yes. P ⇒ Q is false only when P is true and Q is false.">
+    <p class="quiz__q">When is <code>P ⇒ Q</code> false?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">P is false and Q is false</button>
+      <button class="quiz__opt">P is true and Q is false</button>
+      <button class="quiz__opt">P is false and Q is true</button>
+      <button class="quiz__opt">P is true and Q is true</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. Seven symbols give 2^7 = 128 models. The KB is true in three of them.">
+    <p class="quiz__q">How many Wumpus models make the five-sentence KB true?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">128</button>
+      <button class="quiz__opt">7</button>
+      <button class="quiz__opt">2</button>
+      <button class="quiz__opt">3</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. Negation binds first, then conjunction, then disjunction, then implication, then biconditional.">
+    <p class="quiz__q">Which operator has the highest precedence?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>¬</code> (not)</button>
+      <button class="quiz__opt"><code>∧</code> (and)</button>
+      <button class="quiz__opt"><code>⇒</code> (implies)</button>
+      <button class="quiz__opt"><code>⇔</code> (if and only if)</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="2" data-why="Yes. In two of the three KB models, P2,2 is true. So the KB does not entail ¬P2,2.">
+    <p class="quiz__q">Why does the KB not entail <code>¬P2,2</code>?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Because [2,2] has no pit</button>
+      <button class="quiz__opt">Because the KB has only five rules</button>
+      <button class="quiz__opt">Because some KB model makes P2,2 true</button>
+      <button class="quiz__opt">Because model checking is unsound</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="nav">
+    <a href="0011-logic-models-and-entailment.html">← Lesson 11</a>
+    <a href="0013-theorem-proving-and-inference-rules.html">Next: theorem proving →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Ask me for another truth table or a Wumpus sentence to translate into
+    propositional logic.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

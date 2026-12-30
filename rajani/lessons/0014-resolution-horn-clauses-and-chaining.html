@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 14 — Resolution, Horn clauses, and chaining</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 14 · Chapter 3, slides 50–55 · high priority · about 35 minutes</p>
+    <h1>Resolution, Horn clauses, and chaining</h1>
+    <p class="standfirst">Resolution is a single rule that proves any entailed conclusion by
+      refutation. Horn clauses are a restricted form with fast forward and backward chaining.
+      This lesson fills the class-notes slide and works the slide example.</p>
+  </header>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Filled class notes</span>
+    <p>Slide 50 points to class notes for deduction, resolution, refutation, forward and
+      backward chaining, unit resolution, complementary literals, clauses, CNF, Horn clauses,
+      definite clauses, and goal clauses. This lesson defines each term and gives worked
+      examples.</p>
+  </div>
+
+  <h2>Clauses and normal form</h2>
+
+  <table>
+    <thead><tr><th>Term</th><th>Definition</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Literal</strong></td><td>A proposition symbol or its negation.</td><td><code>P</code>, <code>¬P</code></td></tr>
+      <tr><td><strong>Complementary literals</strong></td><td>One literal is the negation of the other. They cannot both be true.</td><td><code>P</code> and <code>¬P</code></td></tr>
+      <tr><td><strong>Clause</strong></td><td>A disjunction of literals.</td><td><code>¬P ∨ Q ∨ R</code></td></tr>
+      <tr><td><strong>Unit clause</strong></td><td>A clause with one literal.</td><td><code>¬Q</code></td></tr>
+      <tr><td><strong>Empty clause</strong></td><td>A clause with no literals. It is false in every model and marks a contradiction.</td><td><code>□</code></td></tr>
+      <tr><td><strong>Conjunctive normal form (CNF)</strong></td><td>A conjunction of clauses.</td><td><code>(¬P ∨ Q) ∧ (¬P ∨ R)</code></td></tr>
+    </tbody>
+  </table>
+
+  <p>Every propositional sentence can be converted into CNF. Use these steps:</p>
+  <ol>
+    <li>Eliminate <code>⇔</code> with <code>(α ⇔ β) ≡ ((α ⇒ β) ∧ (β ⇒ α))</code>.</li>
+    <li>Eliminate <code>⇒</code> with <code>(α ⇒ β) ≡ (¬α ∨ β)</code>.</li>
+    <li>Move negation inward with De Morgan and double negation until it applies only to symbols.</li>
+    <li>Distribute <code>∨</code> over <code>∧</code> until each conjunction is a set of clauses.</li>
+  </ol>
+
+  <p>Worked conversion of <code>P ⇒ (Q ∧ R)</code>:</p>
+  <pre><code>P ⇒ (Q ∧ R)
+≡ ¬P ∨ (Q ∧ R)                         implication elimination
+≡ (¬P ∨ Q) ∧ (¬P ∨ R)                 distribute ∨ over ∧</code></pre>
+
+  <p>The CNF is <code>(¬P ∨ Q) ∧ (¬P ∨ R)</code>. Its two clauses are
+    <code>{¬P, Q}</code> and <code>{¬P, R}</code>.</p>
+
+  <h2>Resolution</h2>
+
+  <p>The resolution rule takes two clauses with complementary literals. It removes the
+    complementary pair and joins what remains:</p>
+
+  <pre><code>P ∨ Q
+¬P ∨ R
+────────
+Q ∨ R</code></pre>
+
+  <p>The general form uses <code>p, q, r</code> as in the rule table:
+    <code>p ∨ q</code> and <code>¬p ∨ r</code> give <code>q ∨ r</code>. Resolution is sound.
+    A special case is <strong>unit resolution</strong>. One premise is a unit clause:
+    <code>P ∨ Q</code> and <code>¬P</code> give <code>Q</code>. If both clauses are unit and
+    complementary, resolution produces the empty clause.</p>
+
+  <p><strong>Proof by resolution</strong> uses refutation. To prove
+    <code>KB ⊨ α</code>, add <code>¬α</code> to the clauses of KB. Then apply resolution until
+    the empty clause appears. For propositional logic, resolution is refutation-complete. If
+    KB entails α, resolution derives the empty clause.</p>
+
+  <h3>Worked resolution proof</h3>
+
+  <p>Prove <code>R</code> from this KB:</p>
+  <pre><code>1. P ∨ Q
+2. ¬P ∨ R
+3. ¬Q ∨ R</code></pre>
+
+  <p>Assume <code>¬R</code>. Resolve the clauses:</p>
+  <pre><code>4. ¬R                negated goal
+5. ¬P                resolve 2 with 4
+6. ¬Q                resolve 3 with 4
+7. Q                 resolve 1 with 5
+8. □                 resolve 7 with 6</code></pre>
+
+  <p>The empty clause is a contradiction. The assumption <code>¬R</code> fails, so the KB
+    entails <code>R</code>.</p>
+
+  <h2>Horn clauses</h2>
+
+  <p>A <strong>Horn clause</strong> is a clause with at most one positive literal. It has
+    three useful forms:</p>
+
+  <table>
+    <thead><tr><th>Form</th><th>Definition</th><th>Example</th><th>Written as a rule</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Definite clause</strong></td>
+        <td>Exactly one positive literal.</td>
+        <td><code>¬A ∨ ¬B ∨ C</code></td>
+        <td><code>A ∧ B ⇒ C</code></td>
+      </tr>
+      <tr>
+        <td><strong>Goal clause</strong></td>
+        <td>No positive literal. All literals are negative.</td>
+        <td><code>¬A ∨ ¬B</code></td>
+        <td><code>A ∧ B ⇒ False</code></td>
+      </tr>
+      <tr>
+        <td><strong>Fact</strong></td>
+        <td>One positive literal and no negative literals.</td>
+        <td><code>C</code></td>
+        <td><code>C</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>The clause <code>P ∨ Q</code> is not Horn, because it has two positive literals. A
+    knowledge base that contains only definite clauses is a <strong>definite-clause KB</strong>.
+    A Horn KB has Horn clauses only.</p>
+
+  <h2>Forward chaining</h2>
+
+  <p><strong>Forward chaining</strong> is data-driven. Start with the facts in the KB. Find
+    each rule whose premises are satisfied. Add its conclusion to the KB. Repeat until the
+    query appears or no new fact appears.</p>
+
+  <p>It suits an agent that receives percepts and derives all conclusions. The agent does not
+    need a specific query in advance.</p>
+
+  <pre><code>function PL-FC-ENTAILS?(KB, q) returns true or false
+    inputs: KB, a set of propositional definite clauses
+            q, a proposition symbol
+    count ← table where count[c] is initially the number of symbols in clause c's premise
+    inferred ← table where inferred[s] is initially false for all symbols
+    queue ← a queue of symbols that are initially known true in KB
+
+    while queue is not empty do
+        p ← POP(queue)
+        if p = q then return true
+        if inferred[p] = false then
+            inferred[p] ← true
+            for each clause c in KB where p is in c.PREMISE do
+                decrement count[c]
+                if count[c] = 0 then add c.CONCLUSION to queue
+    return false</code></pre>
+
+  <h3>The slide example</h3>
+
+  <p>The Horn KB on slide 53 has these rules:</p>
+  <pre><code>P ⇒ Q
+L ∧ M ⇒ P
+B ∧ L ⇒ M
+A ∧ P ⇒ L
+A ∧ B ⇒ L
+A
+B</code></pre>
+
+  <figure>
+    <svg class="fig" viewBox="0 0 560 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="An AND-OR graph for the Horn clauses. Q depends on P. P needs both L and M. L needs both A and B. M needs both B and L.">
+      <defs>
+        <marker id="a14" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M0,1.5 L9,5 L0,8.5 z" fill="currentColor"/>
+        </marker>
+      </defs>
+      <g stroke="currentColor" stroke-width="1.1" fill="none" marker-end="url(#a14)">
+        <path d="M280,92 L280,58"/>
+        <path d="M196,164 L252,114"/>
+        <path d="M364,164 L308,114"/>
+        <path d="M126,270 L180,206"/>
+        <path d="M248,270 L204,210"/>
+        <path d="M374,270 L374,212"/>
+        <path d="M478,270 L406,208"/>
+      </g>
+      <g fill="none" stroke="currentColor" stroke-width="1.1">
+        <path d="M255,101 Q280,86 305,101"/>
+        <path d="M180,236 Q193,222 206,234"/>
+        <path d="M351,223 Q374,208 397,223"/>
+      </g>
+      <g fill="var(--paper)" stroke="currentColor" stroke-width="1.2">
+        <circle cx="280" cy="42" r="22"/>
+        <circle cx="280" cy="114" r="22"/>
+        <circle cx="185" cy="184" r="22"/>
+        <circle cx="375" cy="184" r="22"/>
+        <circle cx="110" cy="288" r="22"/>
+        <circle cx="260" cy="288" r="22"/>
+        <circle cx="375" cy="288" r="22"/>
+        <circle cx="490" cy="288" r="22"/>
+      </g>
+      <g font-family="Georgia,serif" font-size="13" fill="currentColor" text-anchor="middle">
+        <text x="280" y="47">Q</text>
+        <text x="280" y="119">P</text>
+        <text x="185" y="189">L</text>
+        <text x="375" y="189">M</text>
+        <text x="110" y="293">A</text>
+        <text x="260" y="293">B</text>
+        <text x="375" y="293">B</text>
+        <text x="490" y="293">L</text>
+      </g>
+      <g font-family="Georgia,serif" font-size="10" fill="var(--ink-3)" text-anchor="middle">
+        <text x="280" y="330">L also comes from A and P. This graph expands A ∧ B ⇒ L.</text>
+      </g>
+    </svg>
+    <figcaption>An AND-OR graph for the Horn clauses. Links joined by an arc form a
+      conjunction, so both L and M are needed for P. Separate links are alternatives. The
+      second L at the bottom reuses the already proved L.</figcaption>
+  </figure>
+
+  <p>Now prove the query <code>Q</code> by forward chaining. Each row lists the new facts
+    that become known in that round:</p>
+
+  <table>
+    <thead><tr><th>Round</th><th>Known facts before the round</th><th>Rule that fires</th><th>New fact</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td><code>A</code>, <code>B</code></td><td><code>A ∧ B ⇒ L</code></td><td><code>L</code></td></tr>
+      <tr><td>1</td><td><code>A</code>, <code>B</code>, <code>L</code></td><td><code>B ∧ L ⇒ M</code></td><td><code>M</code></td></tr>
+      <tr><td>2</td><td><code>A</code>, <code>B</code>, <code>L</code>, <code>M</code></td><td><code>L ∧ M ⇒ P</code></td><td><code>P</code></td></tr>
+      <tr><td>3</td><td><code>A</code>, <code>B</code>, <code>L</code>, <code>M</code>, <code>P</code></td><td><code>P ⇒ Q</code></td><td><code>Q</code></td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Sound?</strong> Yes. Each step applies modus ponens.
+    <strong>Complete?</strong> Yes for a definite-clause KB and an atomic query. Every
+    entailed atomic sentence is derived. A general propositional KB that contains non-Horn
+    clauses needs full resolution with refutation.</p>
+
+  <h2>Backward chaining</h2>
+
+  <p><strong>Backward chaining</strong> is goal-directed. Start at the query q. If q is
+    already known, it is proved. Otherwise find a rule whose conclusion is q and prove each
+    premise of that rule by the same method.</p>
+
+  <p><strong>Trace for query Q on the same KB:</strong></p>
+  <pre><code>To prove Q: use P ⇒ Q. Need to prove P.
+  To prove P: use L ∧ M ⇒ P. Need to prove L and M.
+    To prove L: use A ∧ B ⇒ L (or A ∧ P ⇒ L).
+      A is known. B is known. So L is proved.
+    To prove M: use B ∧ L ⇒ M.
+      B is known. L is proved. So M is proved.
+  L and M are proved. So P is proved.
+P is proved. So Q is proved.</code></pre>
+
+  <p>Backward chaining often costs much less than linear in the size of the KB. It touches
+    only facts that are relevant to the query. A practical implementation marks a goal to
+    prevent an infinite loop through cycles such as <code>A ∧ P ⇒ L</code> followed by
+    <code>L ∧ M ⇒ P</code>.</p>
+
+  <table>
+    <thead><tr><th>Feature</th><th>Forward chaining</th><th>Backward chaining</th></tr></thead>
+    <tbody>
+      <tr><td>Direction</td><td>Facts to conclusions</td><td>Query to premises</td></tr>
+      <tr><td>Style</td><td>Data-driven</td><td>Goal-directed</td></tr>
+      <tr><td>Typical use</td><td>Derive all conclusions from incoming facts</td><td>Answer a specific query</td></tr>
+      <tr><td>Cost</td><td>May touch the whole KB</td><td>Often touches only relevant facts</td></tr>
+      <tr><td>Sound</td><td>Yes</td><td>Yes</td></tr>
+      <tr><td>Complete for definite clauses</td><td>Yes</td><td>Yes</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Recall</h2>
+
+  <details>
+    <summary>Recall from memory: CNF, resolution, Horn clauses, forward and backward chaining</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <p><strong>Literal:</strong> a symbol or its negation. <strong>Clause:</strong> a
+        disjunction of literals. <strong>CNF:</strong> a conjunction of clauses.
+        <strong>Unit clause:</strong> one literal. <strong>Empty clause:</strong> no literals,
+        and it is false.</p>
+      <p><strong>Resolution:</strong> from <code>p ∨ q</code> and <code>¬p ∨ r</code>, infer
+        <code>q ∨ r</code>. <strong>Refutation:</strong> to prove <code>KB ⊨ α</code>, add
+        <code>¬α</code>, derive the empty clause. <strong>Unit resolution:</strong> resolve a
+        unit clause with a clause that contains its complement.</p>
+      <p><strong>Horn clause:</strong> at most one positive literal. <strong>Definite
+        clause:</strong> exactly one positive literal. <strong>Goal clause:</strong> no
+        positive literal. <strong>Fact:</strong> one positive literal.</p>
+      <p><strong>Forward chaining:</strong> data-driven, fire rules from known facts.
+        <strong>Backward chaining:</strong> goal-directed, prove the query through rule
+        premises. Both are sound and complete for definite clauses and atomic queries.</p>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <div class="quiz" data-answer="1" data-why="Yes. Resolution removes complementary literals p and ¬p and joins the remaining literals.">
+    <p class="quiz__q">What does resolution infer from <code>p ∨ q</code> and <code>¬p ∨ r</code>?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>p ∨ r</code></button>
+      <button class="quiz__opt"><code>q ∨ r</code></button>
+      <button class="quiz__opt"><code>q ∧ r</code></button>
+      <button class="quiz__opt"><code>¬q ∨ ¬r</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. A Horn clause has at most one positive literal. P ∨ Q has two positive literals.">
+    <p class="quiz__q">Which clause is not a Horn clause?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>¬P ∨ Q</code></button>
+      <button class="quiz__opt"><code>¬P ∨ ¬Q</code></button>
+      <button class="quiz__opt"><code>¬P ∨ ¬Q ∨ R</code></button>
+      <button class="quiz__opt"><code>P ∨ Q</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. Forward chaining starts from known facts and fires rules whose premises are satisfied.">
+    <p class="quiz__q">How does forward chaining start?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">From the facts in the KB</button>
+      <button class="quiz__opt">From the negated query</button>
+      <button class="quiz__opt">From the empty clause</button>
+      <button class="quiz__opt">From the last rule in the KB</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="2" data-why="Yes. Backward chaining starts at the query and works backward through rules that conclude the query.">
+    <p class="quiz__q">How does backward chaining start?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">From every rule conclusion</button>
+      <button class="quiz__opt">From the complete set of facts</button>
+      <button class="quiz__opt">From the query goal</button>
+      <button class="quiz__opt">From the empty clause</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="nav">
+    <a href="0013-theorem-proving-and-inference-rules.html">← Lesson 13</a>
+    <a href="0015-chapter-3-exercises.html">Next: chapter 3 exercises →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Ask me to run forward or backward chaining on a new set of Horn
+    clauses.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

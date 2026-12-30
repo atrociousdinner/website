@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 11 — Logic, models, and entailment</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 11 · Chapter 3, slides 20–30 · high priority · about 25 minutes</p>
+    <h1>Logic, models, and entailment</h1>
+    <p class="standfirst">Logic gives sentences an exact meaning. A model fixes what is true in
+      one possible world. Entailment asks what must be true in every world that fits the
+      knowledge base.</p>
+  </header>
+
+  <h2>What logic is</h2>
+
+  <p>The word <strong>logic</strong> comes from the Greek word <em>logos</em>. It means reason,
+    discourse, or language. Logic is the study of correct reasoning. It studies arguments that
+    start with premises and lead to a conclusion.</p>
+
+  <p>Logic makes statements about the world. A statement is true when the state of affairs it
+    represents is the case. It is false when that state of affairs is not the case. Classical
+    logic has two main parts: propositional logic and first-order logic.</p>
+
+  <p>Logics are formal languages that represent information so that conclusions follow. A logic
+    has two parts:</p>
+
+  <table>
+    <thead><tr><th>Part</th><th>Role</th><th>Arithmetic example</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Syntax</strong></td>
+        <td>Defines the well-formed sentences of the language.</td>
+        <td><code>x + y = 4</code> is well formed. <code>x4y+=</code> is not.</td>
+      </tr>
+      <tr>
+        <td><strong>Semantics</strong></td>
+        <td>Defines the truth or meaning of a sentence in a world.</td>
+        <td><code>x + y = 4</code> is true when x = 2 and y = 2. It is false when x = 1 and y = 1.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>In standard logic, every sentence is either true or false in each possible world. There is
+    no third truth value.</p>
+
+  <h2>Models</h2>
+
+  <p>A <strong>model</strong> is one possible world. A model fixes a truth value for every
+    relevant sentence. We say that m is a model of a sentence α when α is true in m.</p>
+
+  <p>For the sentence <code>x + y = 4</code>, the assignment x = 2 and y = 2 is a model. The
+    assignment x = 1 and y = 3 is also a model. The assignment x = 1 and y = 1 is not a
+    model.</p>
+
+  <p><code>M(α)</code> is the set of all models of α. This set is the meaning of α.</p>
+
+  <h2>Entailment</h2>
+
+  <p><strong>Entailment</strong> is the central relation between sentences. We write
+    <code>α ⊨ β</code>. It means that α entails β.</p>
+
+  <div class="answer">
+    <span class="answer__label">Definition</span>
+    <p><code>α ⊨ β</code> if and only if, in every model in which α is true, β is also true.</p>
+    <p>Equivalently: <code>M(α) ⊆ M(β)</code>.</p>
+  </div>
+
+  <p>Entailment is a statement about meaning. It does not depend on any particular proof
+    method. Another way to say it: no model makes α true and β false.</p>
+
+  <h2>Entailment in the Wumpus world</h2>
+
+  <p>Suppose the agent perceives nothing in [1,1], moves right, and perceives a breeze in
+    [2,1]. The agent asks whether [1,2], [2,2], or [3,1] contains a pit. Consider only
+    the three squares [1,2], [2,2], and [3,1]. Three Boolean choices create
+    <code>2³ = 8</code> possible models.</p>
+
+  <p>The knowledge base (KB) contains the Wumpus rules and the observations. The KB is false in
+    any model that contradicts what the agent knows. In particular, the KB is false in any
+    model with a pit in [1,2], because the agent perceived no breeze in [1,1]. The KB is also
+    false in any model with a breeze in [2,1] but no pit in [2,2] or [3,1].</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th><code>P1,2</code></th><th><code>P2,2</code></th><th><code>P3,1</code></th>
+        <th>KB true?</th><th><code>¬P1,2</code></th><th><code>¬P2,2</code></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>False</td><td>False</td><td>False</td><td>No</td><td>True</td><td>True</td></tr>
+      <tr><td>False</td><td>False</td><td>True</td><td><strong>Yes</strong></td><td>True</td><td>True</td></tr>
+      <tr><td>False</td><td>True</td><td>False</td><td><strong>Yes</strong></td><td>True</td><td>False</td></tr>
+      <tr><td>False</td><td>True</td><td>True</td><td><strong>Yes</strong></td><td>True</td><td>False</td></tr>
+      <tr><td>True</td><td>False</td><td>False</td><td>No</td><td>False</td><td>True</td></tr>
+      <tr><td>True</td><td>False</td><td>True</td><td>No</td><td>False</td><td>True</td></tr>
+      <tr><td>True</td><td>True</td><td>False</td><td>No</td><td>False</td><td>False</td></tr>
+      <tr><td>True</td><td>True</td><td>True</td><td>No</td><td>False</td><td>False</td></tr>
+    </tbody>
+  </table>
+
+  <p>The KB is true in three of the eight models. Now test two possible conclusions.</p>
+
+  <ul>
+    <li><code>α1 = "There is no pit in [1,2]."</code> In every model where the KB is true,
+      <code>P1,2</code> is false. Therefore <code>KB ⊨ α1</code>. The agent knows that [1,2]
+      is safe.</li>
+    <li><code>α2 = "There is no pit in [2,2]."</code> In the second KB model, <code>P2,2</code>
+      is true. Therefore <code>KB ⊭ α2</code>. The agent cannot conclude that [2,2] is safe
+      from this knowledge alone.</li>
+  </ul>
+
+  <h2>Logical inference</h2>
+
+  <p><strong>Logical inference</strong> derives new sentences from sentences already in the
+    KB. The model-checking algorithm in the example enumerates all models. It checks that α is
+    true in every model where the KB is true. In set notation, it checks
+    <code>M(KB) ⊆ M(α)</code>.</p>
+
+  <p>An inference algorithm i derives α from KB when it produces α by its rules. We write
+    <code>KB ⊢<sub>i</sub> α</code>. This reads as "α is derived from KB by i."</p>
+
+  <table>
+    <thead><tr><th>Property</th><th>Definition</th><th>Plain meaning</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Sound</strong> (truth-preserving)</td>
+        <td>The algorithm derives only entailed sentences.</td>
+        <td>If it produces α, then KB really entails α. An unsound procedure makes things up.</td>
+      </tr>
+      <tr>
+        <td><strong>Complete</strong></td>
+        <td>The algorithm can derive every sentence that is entailed.</td>
+        <td>If KB entails α, the procedure finds a proof of α.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>Entailment (<code>⊨</code>) is about meaning and all models. Derivation
+    (<code>⊢</code>) is about a proof procedure. A sound and complete proof procedure matches
+    entailment exactly: <code>KB ⊨ α</code> if and only if <code>KB ⊢ α</code>.</p>
+
+  <h2>Recall</h2>
+
+  <details>
+    <summary>Recall from memory: define entailment, soundness, and completeness</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <p><strong>Entailment:</strong> <code>α ⊨ β</code> when every model of α is a model of β,
+        that is, <code>M(α) ⊆ M(β)</code>. No model makes α true and β false.</p>
+      <p><strong>Soundness:</strong> an inference algorithm derives only entailed sentences. It
+        preserves truth.</p>
+      <p><strong>Completeness:</strong> an inference algorithm can derive every sentence that
+        is entailed.</p>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <div class="quiz" data-answer="2" data-why="Yes. α ⊨ β means every model of α is a model of β, so M(α) is a subset of M(β).">
+    <p class="quiz__q">Which set relation matches <code>α ⊨ β</code>?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>M(β) ⊆ M(α)</code></button>
+      <button class="quiz__opt"><code>M(α) = M(β)</code></button>
+      <button class="quiz__opt"><code>M(α) ⊆ M(β)</code></button>
+      <button class="quiz__opt"><code>M(α) ∩ M(β) = ∅</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. The KB is true in three of the eight models, and P1,2 is false in all three.">
+    <p class="quiz__q">How many of the eight Wumpus models satisfy the KB?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Three</button>
+      <button class="quiz__opt">Two</button>
+      <button class="quiz__opt">Four</button>
+      <button class="quiz__opt">One</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. An unsound procedure can derive sentences that are not entailed. It makes things up.">
+    <p class="quiz__q">What does an unsound inference procedure do?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">It misses some entailed sentences.</button>
+      <button class="quiz__opt">It checks every possible model.</button>
+      <button class="quiz__opt">It preserves truth in every step.</button>
+      <button class="quiz__opt">It derives sentences that are not entailed.</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="1" data-why="Yes. Completeness means the algorithm can derive every sentence that is entailed.">
+    <p class="quiz__q">What does completeness mean for an inference algorithm?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">It stops after finitely many steps.</button>
+      <button class="quiz__opt">It derives every entailed sentence.</button>
+      <button class="quiz__opt">It derives only true sentences.</button>
+      <button class="quiz__opt">It checks at most eight models.</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="nav">
+    <a href="0010-logical-agents-and-wumpus-world.html">← Lesson 10</a>
+    <a href="0012-propositional-logic-and-model-checking.html">Next: propositional logic →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Ask me to test another Wumpus conclusion against the eight-model
+    table.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

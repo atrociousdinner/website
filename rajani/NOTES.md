@@ -6,6 +6,11 @@
 - Wants to cover the supplied Rajani chapters, not only the four photographed questions.
 - Wants plain-language explanations, worked examples, and printable revision material.
 - Uses the `compiler/` workspace as the reference for lesson structure and study-plan style.
+- Added Chapter 3 (Knowledge and Reasoning). Current scope is slides 1–57, ending at
+  “First-Order Logic”. Fill the slides that say “See class notes” with our own notes.
+- Wants page numbers cited as sources only, not as content attribution such as
+  “Ch3 Pg x says that”.
+- Wants the workspace hosted on the same website under `/rajani`.
 
 ## Preferences
 
@@ -32,6 +37,18 @@
   It contains no A* section. This is a source gap, not a reason to skip Question 3.
 - The plan covers the full chapters but assigns lower priority to history, foundations,
   detailed local-search examples, and alpha-beta drills.
+- Chapter 3 is split into logical agents and the Wumpus world, logic and entailment,
+  propositional logic and model checking, theorem proving and inference rules, resolution
+  and chaining, exercises, and first-order logic. The scope stops at slide 57, so
+  unification and first-order resolution stay out.
+- Slide 50 points to class notes for resolution, CNF, Horn clauses, and chaining. Lesson 14
+  fills those notes. Slide 56 points to class notes for exercises. Lesson 15 supplies an
+  exam-style exercise set with worked answers. Slide 57 points to class notes for
+  first-order logic. Lesson 16 supplies the introduction.
+- The slides cite pages only as sources. Lesson bodies avoid phrases such as “the slide
+  says”. Source ranges sit in the lesson eyebrow.
+- Slide 37 has a typo: it says “¬P1,2 means there is a pit in [1,2]”. Lesson 12 gives the
+  correct meaning: no pit in [1,2].
 
 ## What exists
 
@@ -49,6 +66,13 @@
 | `lessons/0007-local-search.html` | Hill climbing, simulated annealing, beam search, genetic algorithms. |
 | `lessons/0008-adversarial-search.html` | Zero-sum games, minimax, alpha-beta pruning. |
 | `lessons/0009-logic-and-model-checking.html` | Entailment, validity, satisfiability, model checking. Question 4. |
+| `lessons/0010-logical-agents-and-wumpus-world.html` | Logical agents, Wumpus world PEAS, exploration trace, knowledge representation. |
+| `lessons/0011-logic-models-and-entailment.html` | Logic, models, entailment, Wumpus 8-model table, soundness, completeness. |
+| `lessons/0012-propositional-logic-and-model-checking.html` | Propositional syntax, connectives, truth table, Wumpus sentences, model checking. |
+| `lessons/0013-theorem-proving-and-inference-rules.html` | Equivalence, validity, satisfiability, deduction theorem, refutation, inference rules. |
+| `lessons/0014-resolution-horn-clauses-and-chaining.html` | CNF, resolution, Horn clauses, forward and backward chaining, AND-OR graph. Filled class notes. |
+| `lessons/0015-chapter-3-exercises.html` | Exam-style exercise set for Chapter 3 with worked answers. Filled class notes. |
+| `lessons/0016-first-order-logic.html` | Terms, predicates, quantifiers, and translation patterns. Filled class notes. |
 | `reference/cheatsheet.html` | Printable one-page-per-topic revision sheet. |
 | `assets/course.css` | Shared light, dark, and print styling. |
 | `assets/quiz.js` | Instant-feedback multiple-choice quiz widget. |
@@ -59,7 +83,16 @@ practice quizzes, and a final recall box.
 
 ## Deferred
 
-- First-order logic resolution and unification.
+- Chapter 3 slides 58–100: first-order terms, interpretations, unification, generalized
+  modus ponens, and first-order resolution.
 - Deep minimax/alpha-beta exercises beyond the worked example.
 - Detailed coverage of every foundation field and every AI application.
 - Coding search algorithms. This one-day pass is paper-focused.
+
+## Hosting
+
+- The study workspace is copied to
+  `/home/atrocity101/Desktop/repos/redemption_perhaps/my_website/rajani` and pushed to the
+  website repository (`upstream master`, `https://github.com/atrociousdinner/website.git`).
+- The last hosting step copies updated files, commits, and pushes. Keep the website copy in
+  sync after edits.

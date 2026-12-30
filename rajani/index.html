@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>COMP 472 — one day, two chapters, four questions</title>
+<title>COMP 472 — agents, search, and logic</title>
 <link rel="stylesheet" href="assets/course.css">
 </head>
 <body>
@@ -11,10 +11,11 @@
 
   <header class="lesson-head">
     <p class="eyebrow">COMP 472 · Artificial Intelligence · Kathmandu University</p>
-    <h1>One day, two chapters, four questions</h1>
-    <p class="standfirst">The Rajani chapters cover intelligent agents and problem solving.
-      The photographed paper covers both, plus two topics the PDFs leave out. This plan covers
-      the whole chapter, then points every topic at the marks it can earn.</p>
+    <h1>Agents, search, and logic</h1>
+    <p class="standfirst">The Rajani chapters cover intelligent agents, problem solving, and
+      knowledge and reasoning. The photographed paper covers the first two and adds two logic
+      topics. This plan keeps the paper map and adds the full Chapter 3 track up to
+      First-Order Logic.</p>
   </header>
 
   <h2>Part A — the four questions you can see</h2>
@@ -111,7 +112,32 @@
 
   <p>Lessons 04 and 05 form one chain. Define the problem, then search over it. Lesson 06
     adds a heuristic and proves A*. Lesson 07 changes the goal to the final state. Lesson 08
-    adds an opponent. Lesson 09 is the logic gap the PDFs do not cover.</p>
+    adds an opponent. Lesson 09 covers the propositional logic gap. Chapter 3 expands that
+    logic material in lessons 10 to 16.</p>
+
+  <h2>Part D — Chapter 3: Knowledge and Reasoning</h2>
+
+  <p>Chapter 3 starts with logical agents and the Wumpus world. It then covers propositional
+    logic, entailment, model checking, theorem proving, resolution, Horn clauses, and
+    forward and backward chaining. The current scope stops at slide 57, “First-Order Logic”.
+    The slides that point to class notes have filled notes in lessons 14, 15, and 16.</p>
+
+  <table>
+    <thead><tr><th>Lesson</th><th>What it asks</th><th class="num">Priority</th><th>Open</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">10</td><td>Logical agents, Wumpus world PEAS, exploration trace, knowledge representation</td><td class="num">high</td><td><a href="lessons/0010-logical-agents-and-wumpus-world.html">10</a></td></tr>
+      <tr><td class="mono">11</td><td>Logic, models, entailment, Wumpus 8-model table, soundness and completeness</td><td class="num">high</td><td><a href="lessons/0011-logic-models-and-entailment.html">11</a></td></tr>
+      <tr><td class="mono">12</td><td>Propositional syntax and semantics, truth table, Wumpus sentences, model checking</td><td class="num">high</td><td><a href="lessons/0012-propositional-logic-and-model-checking.html">12</a></td></tr>
+      <tr><td class="mono">13</td><td>Equivalence, validity, satisfiability, deduction theorem, refutation, inference rules</td><td class="num">high</td><td><a href="lessons/0013-theorem-proving-and-inference-rules.html">13</a></td></tr>
+      <tr><td class="mono">14</td><td>CNF, resolution, Horn clauses, forward chaining, backward chaining, AND-OR graph</td><td class="num">high</td><td><a href="lessons/0014-resolution-horn-clauses-and-chaining.html">14</a></td></tr>
+      <tr><td class="mono">15</td><td>Chapter 3 exam-style exercise set with worked answers</td><td class="num">high</td><td><a href="lessons/0015-chapter-3-exercises.html">15</a></td></tr>
+      <tr><td class="mono">16</td><td>First-order logic: terms, predicates, quantifiers, translation patterns</td><td class="num">medium</td><td><a href="lessons/0016-first-order-logic.html">16</a></td></tr>
+    </tbody>
+  </table>
+
+  <p>Lessons 10 to 14 follow the chapter in order. Lesson 15 practices the whole scope with
+    exam-style questions. Lesson 16 covers the class-notes slide 57 and gives the first-order
+    basics for the next part of the chapter.</p>
 
   <h2>Study plan for a full day</h2>
 
@@ -176,10 +202,13 @@
 
   <h2>Sources and gaps</h2>
 
-  <p>The two Rajani PDFs are the primary source. Chapter 2 lists A* but contains no A*
-    section. Neither chapter contains logic. Lessons 06 and 09 use Russell and Norvig,
-    <em>Artificial Intelligence: A Modern Approach</em>, for those gaps. Full references are
-    in <a href="RESOURCES.md">RESOURCES.md</a>.</p>
+  <p>The Rajani PDFs are the primary source. Chapter 2 lists A* but contains no A*
+    section, so lesson 06 uses Russell and Norvig, <em>Artificial Intelligence: A Modern
+    Approach</em>, for that gap. Lesson 09 covers the propositional logic question from the
+    photographed paper. Chapter 3 now supplies the full logic track in lessons 10 to 16 up to
+    slide 57. Lesson 14 fills the class-notes slide on resolution and chaining. Lesson 15
+    supplies the exercises that slide 56 points to. Lesson 16 fills the class-notes slide 57
+    on first-order logic. Full references are in <a href="RESOURCES.md">RESOURCES.md</a>.</p>
 
   <h2>After the exam</h2>
 
@@ -188,6 +217,7 @@
 
   <div class="nav">
     <a href="lessons/0001-ai-foundations.html">Start with lesson 01 →</a>
+    <a href="lessons/0010-logical-agents-and-wumpus-world.html">Chapter 3: lesson 10 →</a>
     <a href="reference/cheatsheet.html">Cheat sheet</a>
     <a href="one_day_study_plan.md">Full model answers</a>
     <a href="MISSION.md">Mission</a>

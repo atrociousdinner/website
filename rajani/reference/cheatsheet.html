@@ -219,11 +219,151 @@ Conclusion: KB ⊨ Q.  Time O(2^n), recursive space O(n).</code></pre>
   <p><strong>Common slips:</strong> validity is not satisfiability. Satisfiable means at least
     one model. Valid means every model. Entailment is semantic: every model of KB models α.</p>
 
+  <h2>9 · Logical agents and the Wumpus world <span class="chip">Chapter 3, slides 1–19</span></h2>
+
+  <p><strong>Knowledge-based agent:</strong> reasons over an internal representation of
+    knowledge to choose actions. <strong>KB:</strong> a set of sentences in a knowledge
+    representation language. <strong>Inference:</strong> deriving new sentences from old
+    sentences. <strong>Syntax:</strong> well-formed sentences. <strong>Semantics:</strong>
+    truth of a sentence in a world.</p>
+
+  <p><strong>Wumpus PEAS:</strong> performance +1000 for gold and exit, −1000 for death, −1
+    per action, −10 for the arrow. Environment 4 × 4 grid, start [1,1] facing right, random
+    gold and wumpus, pit probability 0.2. Actuators turn left, turn right, move forward, grab,
+    shoot, climb out. Sensors stench, breeze, glitter, bump, scream.</p>
+
+  <p><strong>Environment:</strong> not fully observable, deterministic, sequential, static,
+    discrete, single-agent. <strong>Trace:</strong> [1,1] none → [1,2] and [2,1] OK. Breeze at
+    [2,1] → pit in [2,2] or [3,1]. Stench at [1,2] → wumpus in [1,1], [1,3], or [2,2].
+    [1,1] visited with no stench, [2,1] had no stench, so wumpus is in [1,3]. No breeze at
+    [1,2] means no pit in [2,2]. Move to [2,2], then [2,3] shows glitter.</p>
+
+  <h2>10 · Models, entailment, and inference <span class="chip">Chapter 3, slides 20–30</span></h2>
+
+  <p><strong>Logic:</strong> study of correct reasoning. <strong>Model of α:</strong> a world
+    where α is true. <code>M(α)</code> is the set of all models of α.
+    <strong>Entailment:</strong> <code>α ⊨ β</code> iff every model of α is a model of β, that
+    is <code>M(α) ⊆ M(β)</code>. A counterexample makes α true and β false.</p>
+
+  <p><strong>Wumpus entailment:</strong> three squares [1,2], [2,2], [3,1] give 8 models. The
+    KB is true in 3. <code>¬P1,2</code> is true in all 3, so <code>KB ⊨ ¬P1,2</code>.
+    <code>P2,2</code> is true in some KB models, so <code>KB ⊭ ¬P2,2</code>.</p>
+
+  <p><strong>Inference:</strong> <code>KB ⊢<sub>i</sub> α</code> means algorithm i derives α
+    from KB. <strong>Sound:</strong> derives only entailed sentences (truth-preserving).
+    <strong>Complete:</strong> derives every entailed sentence. <code>⊨</code> is semantic and
+    <code>⊢</code> is syntactic.</p>
+
+  <h2>11 · Propositional logic and model checking <span class="chip">Chapter 3, slides 31–41</span></h2>
+
+  <p><strong>Atomic sentence:</strong> one proposition symbol such as <code>P</code>,
+    <code>Q</code>, <code>B1,1</code>. <strong>Connectives:</strong> <code>¬</code> not,
+    <code>∧</code> and, <code>∨</code> or, <code>⇒</code> implies, <code>⇔</code> iff.
+    Precedence: <code>¬</code>, <code>∧</code>, <code>∨</code>, <code>⇒</code>,
+    <code>⇔</code>.</p>
+
+  <table>
+    <thead><tr><th>P</th><th>Q</th><th>¬P</th><th>P ∧ Q</th><th>P ∨ Q</th><th>P ⇒ Q</th><th>P ⇔ Q</th></tr></thead>
+    <tbody>
+      <tr><td>F</td><td>F</td><td>T</td><td>F</td><td>F</td><td>T</td><td>T</td></tr>
+      <tr><td>F</td><td>T</td><td>T</td><td>F</td><td>T</td><td>T</td><td>F</td></tr>
+      <tr><td>T</td><td>F</td><td>F</td><td>F</td><td>T</td><td>F</td><td>F</td></tr>
+      <tr><td>T</td><td>T</td><td>F</td><td>T</td><td>T</td><td>T</td><td>T</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Wumpus rules:</strong> <code>B1,1 ⇔ (P1,2 ∨ P2,1)</code>,
+    <code>B2,1 ⇔ (P1,1 ∨ P2,2 ∨ P3,1)</code>. Observations: <code>R1 ¬P1,1</code>,
+    <code>R4 ¬B1,1</code>, <code>R5 B2,1</code>. Seven symbols give <code>2⁷ = 128</code> models.
+    The KB is true in 3. In all 3, <code>P1,2</code> is false, so <code>KB ⊨ ¬P1,2</code>.</p>
+
+  <p><strong>Model checking:</strong> enumerate all <code>2^n</code> models. Return false on a
+    model with KB true and α false. Return true if no counterexample exists. Time
+    <code>O(2^n)</code>, recursive space <code>O(n)</code>. Sound and complete.</p>
+
+  <h2>12 · Theorem proving, validity, satisfiability, and rules <span class="chip">Chapter 3, slides 42–49</span></h2>
+
+  <p><strong>Equivalence:</strong> <code>α ≡ β</code> iff <code>α ⊨ β</code> and
+    <code>β ⊨ α</code>. Key laws: implication elimination
+    <code>(α ⇒ β) ≡ (¬α ∨ β)</code>, contraposition
+    <code>(α ⇒ β) ≡ (¬β ⇒ ¬α)</code>, De Morgan
+    <code>¬(α ∧ β) ≡ (¬α ∨ ¬β)</code> and <code>¬(α ∨ β) ≡ (¬α ∧ ¬β)</code>,
+    double negation, commutativity, associativity, distributivity, biconditional elimination.</p>
+
+  <p><strong>Valid:</strong> true in every model, also a tautology. Example
+    <code>P ∨ ¬P</code>. <strong>Deduction theorem:</strong> <code>α ⊨ β</code> iff
+    <code>(α ⇒ β)</code> is valid. <strong>Satisfiable:</strong> true in at least one model.
+    <strong>Unsatisfiable:</strong> true in no model. SAT was the first NP-complete problem.</p>
+
+  <pre><code>α valid iff ¬α unsatisfiable
+α satisfiable iff ¬α not valid
+α ⊨ β iff (α ∧ ¬β) unsatisfiable    (proof by refutation)</code></pre>
+
+  <p><strong>Rules:</strong> modus ponens (<code>p, p→q ⊢ q</code>), modus tollens
+    (<code>¬q, p→q ⊢ ¬p</code>), hypothetical syllogism
+    (<code>p→q, q→r ⊢ p→r</code>), conjunction introduction and elimination, disjunction
+    introduction and elimination, disjunctive syllogism (<code>p∨q, ¬p ⊢ q</code>),
+    disjunctive simplification, resolution, biconditional introduction.</p>
+
+  <h2>13 · Resolution, Horn clauses, and chaining <span class="chip">Chapter 3, slides 50–55 + class notes</span></h2>
+
+  <p><strong>Literal:</strong> symbol or negated symbol. <strong>Complementary literals:</strong>
+    <code>P</code> and <code>¬P</code>. <strong>Clause:</strong> disjunction of literals.
+    <strong>Unit clause:</strong> one literal. <strong>Empty clause □:</strong> false. <strong>CNF:</strong>
+    conjunction of clauses. Convert by eliminating <code>⇔</code> and <code>⇒</code>, moving
+    <code>¬</code> inward, then distributing <code>∨</code> over <code>∧</code>.</p>
+
+  <p><strong>Resolution:</strong> <code>p ∨ q</code> and <code>¬p ∨ r</code> give
+    <code>q ∨ r</code>. Unit resolution: <code>p ∨ q</code> and <code>¬p</code> give
+    <code>q</code>. To prove <code>KB ⊨ α</code>, add <code>¬α</code> and resolve to the
+    empty clause. Resolution is sound and refutation-complete for propositional logic.</p>
+
+  <pre><code>KB = {P ∨ Q, ¬P ∨ R, ¬Q ∨ R}, prove R:
+add ¬R → ¬P and ¬Q → Q (from P∨Q and ¬P) → □</code></pre>
+
+  <p><strong>Horn clause:</strong> at most one positive literal. <strong>Definite clause:</strong>
+    exactly one positive literal, written <code>A ∧ B ⇒ C</code>. <strong>Goal clause:</strong>
+    no positive literal, written <code>A ∧ B ⇒ False</code>. <strong>Fact:</strong> one
+    positive literal. <code>P ∨ Q</code> is not Horn.</p>
+
+  <p><strong>Forward chaining:</strong> data-driven. Start with facts. Fire a rule when all
+    premises are known. Repeat until the query appears or nothing changes. Sound by modus
+    ponens. Complete for definite-clause KB and atomic queries. <strong>Backward
+    chaining:</strong> goal-directed. Prove the query by proving all premises of a rule that
+    concludes it. Often touches only relevant facts. Both are sound and complete for definite
+    clauses.</p>
+
+  <pre><code>Slide KB: P ⇒ Q, L∧M ⇒ P, B∧L ⇒ M, A∧P ⇒ L, A∧B ⇒ L, A, B.
+Forward trace: A,B → L (A∧B) → M (B∧L) → P (L∧M) → Q (P).
+Backward trace: Q ← P ← L and M. L ← A∧B (known), M ← B∧L (known).</code></pre>
+
+  <h2>14 · First-order logic <span class="chip">Chapter 3, slide 57 + class notes</span></h2>
+
+  <p><strong>Term:</strong> constant, variable, or function applied to terms. It names an
+    object. <strong>Atomic sentence:</strong> predicate applied to terms.
+    <strong>Complex sentence:</strong> atomic sentences with connectives and quantifiers.
+    <strong>∀x P(x):</strong> true for every object. <strong>∃x P(x):</strong> true for at least
+    one object.</p>
+
+  <pre><code>All A are B:      ∀x (A(x) ⇒ B(x))
+Some A are B:     ∃x (A(x) ∧ B(x))
+No A are B:       ∀x (A(x) ⇒ ¬B(x))
+Negation:         ¬∀x P(x) ≡ ∃x ¬P(x),  ¬∃x P(x) ≡ ∀x ¬P(x)
+Order matters:    ∀x ∃y Loves(x,y)  ≠  ∃y ∀x Loves(x,y)</code></pre>
+
+  <p><strong>Interpretation:</strong> a non-empty domain plus mappings for constants, function
+    symbols, and predicate symbols. <strong>Example:</strong>
+    <code>∀x (King(x) ⇒ Person(x))</code> and <code>King(John)</code> entail
+    <code>Person(John)</code> by universal instantiation and modus ponens.</p>
+
   <div class="callout callout--exam">
     <span class="callout__label">Final recall list</span>
     <p>Agent definition. Five agent programs. Six search components. BFS/DFS table and tree.
       A* proof in five moves. Minimax and alpha-beta idea. Three logic definitions and the
-      model-checking loop.</p>
+      model-checking loop. Wumpus PEAS and trace. Entailment, soundness, completeness.
+      Truth table and Wumpus KB. Validity, satisfiability, deduction theorem, refutation.
+      CNF, resolution, Horn clauses, forward and backward chaining. First-order terms,
+      quantifiers, and negation laws.</p>
   </div>
 
 </main>

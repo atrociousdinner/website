@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 13 — Theorem proving, validity, and inference rules</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 13 · Chapter 3, slides 42–49 · high priority · about 30 minutes</p>
+    <h1>Theorem proving, validity, and inference rules</h1>
+    <p class="standfirst">Model checking tests every possible world. Theorem proving derives
+      the answer with rules of inference. Equivalence, validity, and satisfiability link the
+      two methods.</p>
+  </header>
+
+  <h2>Why theorem proving?</h2>
+
+  <p>Model checking is expensive. If KB and α contain n symbols in total, there are
+    <code>2^n</code> models. A second method is <strong>theorem proving</strong>. It applies
+    rules of inference directly to the sentences in the KB. It builds a proof of the desired
+    sentence without consulting models.</p>
+
+  <h2>Logical equivalence</h2>
+
+  <p>Two sentences α and β are <strong>equivalent</strong> when each entails the other:</p>
+  <pre><code>α ≡ β  if and only if  α ⊨ β and β ⊨ α</code></pre>
+
+  <p>Equivalent sentences are true in exactly the same models. You can replace one with the
+    other inside any sentence without changing its meaning.</p>
+
+  <h3>Standard logical equivalences</h3>
+
+  <table>
+    <thead><tr><th>Equivalence</th><th>Name</th></tr></thead>
+    <tbody>
+      <tr><td><code>(α ∧ β) ≡ (β ∧ α)</code></td><td>Commutativity of ∧</td></tr>
+      <tr><td><code>(α ∨ β) ≡ (β ∨ α)</code></td><td>Commutativity of ∨</td></tr>
+      <tr><td><code>((α ∧ β) ∧ γ) ≡ (α ∧ (β ∧ γ))</code></td><td>Associativity of ∧</td></tr>
+      <tr><td><code>((α ∨ β) ∨ γ) ≡ (α ∨ (β ∨ γ))</code></td><td>Associativity of ∨</td></tr>
+      <tr><td><code>¬(¬α) ≡ α</code></td><td>Double-negation elimination</td></tr>
+      <tr><td><code>(α ⇒ β) ≡ (¬β ⇒ ¬α)</code></td><td>Contraposition</td></tr>
+      <tr><td><code>(α ⇒ β) ≡ (¬α ∨ β)</code></td><td>Implication elimination</td></tr>
+      <tr><td><code>(α ⇔ β) ≡ ((α ⇒ β) ∧ (β ⇒ α))</code></td><td>Biconditional elimination</td></tr>
+      <tr><td><code>¬(α ∧ β) ≡ (¬α ∨ ¬β)</code></td><td>De Morgan</td></tr>
+      <tr><td><code>¬(α ∨ β) ≡ (¬α ∧ ¬β)</code></td><td>De Morgan</td></tr>
+      <tr><td><code>(α ∧ (β ∨ γ)) ≡ ((α ∧ β) ∨ (α ∧ γ))</code></td><td>Distributivity of ∧ over ∨</td></tr>
+      <tr><td><code>(α ∨ (β ∧ γ)) ≡ ((α ∨ β) ∧ (α ∨ γ))</code></td><td>Distributivity of ∨ over ∧</td></tr>
+    </tbody>
+  </table>
+
+  <p>Worked use: <code>¬(P ∨ Q)</code> becomes <code>¬P ∧ ¬Q</code> by De Morgan.
+    <code>P ⇒ Q</code> becomes <code>¬P ∨ Q</code> by implication elimination. These two
+    rewrites appear in almost every proof.</p>
+
+  <h2>Validity</h2>
+
+  <p>A sentence is <strong>valid</strong> when it is true in all models. Valid sentences are
+    also called <strong>tautologies</strong>. The sentence <code>P ∨ ¬P</code> is valid.
+    <code>(P ∧ Q) ⇒ P</code> is also valid.</p>
+
+  <p>Validity connects to inference through the <strong>deduction theorem</strong>:</p>
+
+  <div class="answer">
+    <span class="answer__label">Deduction theorem</span>
+    <p>For any sentences α and β: <code>α ⊨ β</code> if and only if the sentence
+      <code>(α ⇒ β)</code> is valid.</p>
+  </div>
+
+  <p>You can decide whether <code>α ⊨ β</code> in two ways. Check that
+    <code>(α ⇒ β)</code> is true in every model. Or prove that <code>(α ⇒ β)</code> is
+    equivalent to True.</p>
+
+  <h2>Satisfiability</h2>
+
+  <p>A sentence is <strong>satisfiable</strong> when it is true in at least one model. It is
+    <strong>unsatisfiable</strong> when it is true in no model. For example,
+    <code>A ∨ B</code> is satisfiable. The single symbol <code>C</code> is satisfiable.
+    <code>P ∧ ¬P</code> is unsatisfiable.</p>
+
+  <p>To check satisfiability, enumerate models until one model satisfies the sentence.
+    Determining the satisfiability of a propositional sentence is the <strong>SAT
+    problem</strong>. It was the first problem proved to be NP-complete.</p>
+
+  <h3>Validity and satisfiability together</h3>
+
+  <pre><code>α is valid      if and only if  ¬α is unsatisfiable
+α is satisfiable if and only if  ¬α is not valid
+α ⊨ β          if and only if  (α ∧ ¬β) is unsatisfiable</code></pre>
+
+  <p>The last line gives <strong>proof by refutation</strong>. It is also called proof by
+    contradiction or <em>reductio ad absurdum</em>. To prove β from α, assume that β is false.
+    Add <code>¬β</code> to α and show that the result is unsatisfiable. The contradiction
+    proves that β follows from α.</p>
+
+  <p>Example: KB = {<code>P ⇒ Q</code>, <code>P</code>}. To test <code>KB ⊨ Q</code>, form
+    <code>KB ∧ ¬Q = (P ⇒ Q) ∧ P ∧ ¬Q</code>. When P is true and P ⇒ Q is true, Q must be true.
+    Then <code>¬Q</code> is false. No model satisfies all three sentences. Thus
+    <code>KB ⊨ Q</code>.</p>
+
+  <h2>Inference rules</h2>
+
+  <p>An <strong>inference rule</strong> turns premises into a conclusion. Each rule matches a
+    tautology. <strong>Modus ponens</strong> is the basic rule. Whenever sentences of the form
+    <code>α ⇒ β</code> and <code>α</code> are given, infer <code>β</code>.</p>
+
+  <p>Example: "If it is warm, then it is sunny" and "It is warm" are given. Infer "It is
+    sunny." In symbols: <code>Warm ⇒ Sunny</code>, <code>Warm</code> gives
+    <code>Sunny</code>.</p>
+
+  <h3>Common inference rules</h3>
+
+  <table>
+    <thead><tr><th>Rule</th><th>Premises</th><th>Conclusion</th><th>Matching tautology</th></tr></thead>
+    <tbody>
+      <tr><td>Modus ponens</td><td><code>p</code>, <code>p → q</code></td><td><code>q</code></td><td><code>(p ∧ (p → q)) → q</code></td></tr>
+      <tr><td>Modus tollens</td><td><code>¬q</code>, <code>p → q</code></td><td><code>¬p</code></td><td><code>(¬q ∧ (p → q)) → ¬p</code></td></tr>
+      <tr><td>Hypothetical syllogism</td><td><code>p → q</code>, <code>q → r</code></td><td><code>p → r</code></td><td><code>((p → q) ∧ (q → r)) → (p → r)</code></td></tr>
+      <tr><td>Absorption</td><td><code>p → q</code></td><td><code>p → (p ∧ q)</code></td><td><code>(p → q) → (p → (p ∧ q))</code></td></tr>
+      <tr><td>Conjunction introduction</td><td><code>p</code>, <code>q</code></td><td><code>p ∧ q</code></td><td><code>((p) ∧ (q)) → (p ∧ q)</code></td></tr>
+      <tr><td>Conjunction elimination</td><td><code>p ∧ q</code></td><td><code>p</code></td><td><code>(p ∧ q) → p</code></td></tr>
+      <tr><td>Disjunction introduction</td><td><code>p</code></td><td><code>p ∨ q</code></td><td><code>p → (p ∨ q)</code></td></tr>
+      <tr><td>Disjunction elimination</td><td><code>p → q</code>, <code>r → q</code>, <code>p ∨ r</code></td><td><code>q</code></td><td><code>((p → q) ∧ (r → q) ∧ (p ∨ r)) → q</code></td></tr>
+      <tr><td>Disjunctive syllogism</td><td><code>p ∨ q</code>, <code>¬p</code></td><td><code>q</code></td><td><code>((p ∨ q) ∧ ¬p) → q</code></td></tr>
+      <tr><td>Disjunctive simplification</td><td><code>p ∨ p</code></td><td><code>p</code></td><td><code>(p ∨ p) → p</code></td></tr>
+      <tr><td>Resolution</td><td><code>p ∨ q</code>, <code>¬p ∨ r</code></td><td><code>q ∨ r</code></td><td><code>((p ∨ q) ∧ (¬p ∨ r)) → (q ∨ r)</code></td></tr>
+      <tr><td>Biconditional introduction</td><td><code>p → q</code>, <code>q → p</code></td><td><code>p ⇔ q</code></td><td><code>((p → q) ∧ (q → p)) → (p ⇔ q)</code></td></tr>
+    </tbody>
+  </table>
+
+  <p>Resolution is the main rule for automated proof. The next lesson covers it with CNF
+    and Horn clauses.</p>
+
+  <h2>Worked mini-proofs</h2>
+
+  <details class="plain">
+    <summary><strong>Prove <code>{P ⇒ Q, ¬Q} ⊨ ¬P</code>.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Use modus tollens with <code>p = P</code> and <code>q = Q</code>. The premises
+        <code>P ⇒ Q</code> and <code>¬Q</code> give <code>¬P</code>.</p>
+      <p>By refutation: assume <code>P</code>. Modus ponens with <code>P ⇒ Q</code> gives
+        <code>Q</code>. This contradicts <code>¬Q</code>. Therefore <code>¬P</code>.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Show that <code>(P ∧ Q) ⇒ P</code> is valid.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Use implication elimination: <code>(P ∧ Q) ⇒ P ≡ ¬(P ∧ Q) ∨ P</code>. Use De Morgan:
+        <code>≡ (¬P ∨ ¬Q) ∨ P</code>. Use associativity and commutativity:
+        <code>≡ (¬P ∨ P) ∨ ¬Q</code>. Since <code>¬P ∨ P</code> is True, the sentence is True.
+        Therefore it is valid.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Is <code>P ⇒ Q</code> valid?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>No. Take P = true and Q = false. Then <code>P ⇒ Q</code> is false. A valid sentence
+        is true in every model.</p>
+    </div>
+  </details>
+
+  <h2>Recall</h2>
+
+  <details>
+    <summary>Recall from memory: deduction theorem, validity, satisfiability, and refutation</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <p><strong>Equivalence:</strong> <code>α ≡ β</code> iff <code>α ⊨ β</code> and
+        <code>β ⊨ α</code>.</p>
+      <p><strong>Validity:</strong> true in all models, also called a tautology.
+        <code>P ∨ ¬P</code> is valid. <strong>Deduction theorem:</strong>
+        <code>α ⊨ β</code> iff <code>(α ⇒ β)</code> is valid.</p>
+      <p><strong>Satisfiability:</strong> true in at least one model. Unsatisfiable means true
+        in no model. SAT was the first NP-complete problem.</p>
+      <p><strong>Refutation:</strong> <code>α ⊨ β</code> iff <code>α ∧ ¬β</code> is
+        unsatisfiable. Assume β is false and derive a contradiction.</p>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <div class="quiz" data-answer="3" data-why="Yes. α ⊨ β iff (α ⇒ β) is valid. This is the deduction theorem.">
+    <p class="quiz__q">Which sentence is valid exactly when <code>α ⊨ β</code>?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>α ∧ β</code></button>
+      <button class="quiz__opt"><code>α ∨ ¬β</code></button>
+      <button class="quiz__opt"><code>¬α ⇒ β</code></button>
+      <button class="quiz__opt"><code>α ⇒ β</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. To prove β by refutation, add ¬β to the premises and show that the result is unsatisfiable.">
+    <p class="quiz__q">What does proof by refutation add to the premises?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">The negation of the conclusion</button>
+      <button class="quiz__opt">The conclusion itself</button>
+      <button class="quiz__opt">The negation of the first premise</button>
+      <button class="quiz__opt">A new proposition symbol</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="1" data-why="Yes. Modus tollens takes ¬q and p → q and concludes ¬p.">
+    <p class="quiz__q">Which rule concludes <code>¬p</code> from <code>¬q</code> and <code>p → q</code>?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Modus ponens</button>
+      <button class="quiz__opt">Modus tollens</button>
+      <button class="quiz__opt">Hypothetical syllogism</button>
+      <button class="quiz__opt">Disjunction introduction</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="2" data-why="Yes. P ∧ ¬P is false in every model, so it is unsatisfiable.">
+    <p class="quiz__q">Which sentence is unsatisfiable?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>P ∨ ¬P</code></button>
+      <button class="quiz__opt"><code>P ∨ Q</code></button>
+      <button class="quiz__opt"><code>P ∧ ¬P</code></button>
+      <button class="quiz__opt"><code>P ⇒ Q</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="nav">
+    <a href="0012-propositional-logic-and-model-checking.html">← Lesson 12</a>
+    <a href="0014-resolution-horn-clauses-and-chaining.html">Next: resolution and chaining →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Ask me to check a proof step or to name the rule used in a line of a
+    proof.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

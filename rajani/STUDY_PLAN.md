@@ -4,9 +4,9 @@
 
 **Paper:** 20 marks, 60 minutes, four compulsory questions
 
-**Sources:** `Chapter 1_ Introduction.pdf` (92 pages), `Chapter 2_ Problem Solving.pdf` (142 pages), and `qpaper.png`
+**Sources:** `Chapter 1_ Introduction.pdf` (92 pages), `Chapter 2_ Problem Solving.pdf` (142 pages), `Chapter 3_ Knowledge and Reasoning.pdf` (100 slides, current scope slides 1–57), and `qpaper.png`
 
-**Companion files:** `index.html` is the printable landing page. `lessons/` holds the nine topic lessons. `reference/cheatsheet.html` is the one-line-per-procedure revision sheet. `one_day_study_plan.md` holds full model answers for the photographed paper.
+**Companion files:** `index.html` is the printable landing page. `lessons/` holds the sixteen topic lessons. `reference/cheatsheet.html` is the one-line-per-procedure revision sheet. `one_day_study_plan.md` holds full model answers for the photographed paper.
 
 ## 1. What the paper tells us
 
@@ -54,6 +54,22 @@ Chapter 2 lists A* in its contents and names it as a special case of best-first 
 | 132–142 | Alpha-beta pruning | Medium | 08 |
 | Not in PDF | A* algorithm, admissibility, optimality proof | High for Q3 | 06 |
 | Not in PDF | Propositional entailment, validity, satisfiability, model checking | High for Q4 | 09 |
+
+### Chapter 3 — Knowledge and Reasoning
+
+Current scope: slides 1–57. Slide 57 is the First-Order Logic opener. Slides 50, 56, and 57
+point to class notes. Lessons 14, 15, and 16 fill those notes.
+
+| Slides | Topic | Priority | Lesson |
+|---|---|---|---|
+| 1–19 | Logical agents, Wumpus world, PEAS, exploration trace, knowledge representation | High | 10 |
+| 20–30 | Logic, models, entailment, Wumpus entailment, inference, soundness, completeness | High | 11 |
+| 31–41 | Propositional syntax, connectives, semantics, Wumpus sentences, model checking | High | 12 |
+| 42–49 | Equivalence, standard equivalences, validity, satisfiability, deduction theorem, inference rules | High | 13 |
+| 50–55 | Class notes: CNF, resolution, refutation, Horn clauses, forward and backward chaining, AND-OR graph | High | 14 |
+| 56 | Class notes: chapter 3 exercises | High | 15 |
+| 57 | Class notes: first-order logic introduction | Medium | 16 |
+| 58–100 | First-order logic details, unification, resolution | Later | Not in current scope |
 
 ## 3. One-day schedule
 
@@ -140,4 +156,9 @@ Do not read the answer before you attempt the question. Attempt, get it wrong if
 
 ## 6. Sources and supplements
 
-The two PDFs are the primary source for Chapters 1 and 2. Lessons 01–05, 07, and 08 follow the PDFs. Lesson 06 uses the standard A* material from Russell and Norvig because the supplied Chapter 2 does not contain it. Lesson 09 uses standard propositional logic from Russell and Norvig because neither supplied chapter contains logic. `RESOURCES.md` lists the external references for those gaps.
+The three PDFs are the primary source for Chapters 1, 2, and 3. Lessons 01–05, 07, 08, and
+10–16 follow the PDFs. Lesson 06 uses the standard A* material from Russell and Norvig
+because the supplied Chapter 2 does not contain it. Lesson 09 uses standard propositional
+logic from Russell and Norvig because neither original supplied chapter contains logic. The
+Chapter 3 class-notes slides are filled in lessons 14, 15, and 16. `RESOURCES.md` lists the
+external references.

@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 16 — First-order logic</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 16 · Chapter 3, slide 57 plus class notes · next topic · about 25 minutes</p>
+    <h1>First-order logic</h1>
+    <p class="standfirst">Propositional logic cannot talk about objects, relations, or general
+      patterns in a compact way. First-order logic adds terms and quantifiers. This lesson
+      fills the class-notes slide that closes the current scope.</p>
+  </header>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Filled class notes</span>
+    <p>Slide 57 is titled “First-Order Logic” and points to class notes. The notes below give
+      the core syntax, meaning, quantifier patterns, and common traps.</p>
+  </div>
+
+  <h2>Why first-order logic?</h2>
+
+  <p>Propositional logic treats each fact as one whole symbol. It cannot look inside a fact.
+    It cannot say that two facts share the same object, and it cannot express a rule about
+    every object in one short sentence.</p>
+
+  <p>Consider “every pit is dangerous.” In propositional logic you need one rule for each
+    square: <code>P1,1 ⇒ Dangerous1,1</code>, <code>P1,2 ⇒ Dangerous1,2</code>, and so on.
+    First-order logic says <code>∀x (Pit(x) ⇒ Dangerous(x))</code> once. The same words cover
+    every object in the world.</p>
+
+  <p><strong>First-order logic (FOL)</strong> represents objects, properties, relations, and
+    functions. It builds complex sentences with connectives and quantifiers.</p>
+
+  <h2>Terms and atomic sentences</h2>
+
+  <table>
+    <thead><tr><th>Part</th><th>Definition</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Constant symbol</strong></td>
+        <td>A name for one object.</td>
+        <td><code>John</code>, <code>Monty</code>, <code>2</code></td>
+      </tr>
+      <tr>
+        <td><strong>Variable symbol</strong></td>
+        <td>A placeholder for an object.</td>
+        <td><code>x</code>, <code>y</code>, <code>z</code></td>
+      </tr>
+      <tr>
+        <td><strong>Function symbol</strong></td>
+        <td>Maps one or more objects to another object. A function applied to terms is a term.</td>
+        <td><code>Father(x)</code>, <code>Plus(2, 3)</code> names the object 5.</td>
+      </tr>
+      <tr>
+        <td><strong>Term</strong></td>
+        <td>A constant, a variable, or a function applied to terms. It names an object.</td>
+        <td><code>John</code>, <code>x</code>, <code>Father(John)</code></td>
+      </tr>
+      <tr>
+        <td><strong>Predicate symbol</strong></td>
+        <td>Maps objects to true or false. A predicate applied to terms is an atomic sentence.</td>
+        <td><code>Student(x)</code>, <code>Knows(John, Mary)</code>, <code>Brother(John, Richard)</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>An <strong>atomic sentence</strong> is a predicate applied to terms. A <strong>complex
+    sentence</strong> combines atomic sentences with <code>¬</code>, <code>∧</code>,
+    <code>∨</code>, <code>⇒</code>, <code>⇔</code>, and quantifiers.</p>
+
+  <p>The equality symbol <code>=</code> is also a predicate. <code>Father(John) = Henry</code>
+    says that the two terms name the same object.</p>
+
+  <h2>Quantifiers</h2>
+
+  <table>
+    <thead><tr><th>Symbol</th><th>Name</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><code>∀x</code></td>
+        <td>Universal quantifier</td>
+        <td><code>∀x P(x)</code> is true when <code>P(x)</code> is true for every object x in the domain.</td>
+      </tr>
+      <tr>
+        <td><code>∃x</code></td>
+        <td>Existential quantifier</td>
+        <td><code>∃x P(x)</code> is true when at least one object x in the domain makes <code>P(x)</code> true.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>The two standard patterns</h3>
+
+  <table>
+    <thead><tr><th>English</th><th>First-order sentence</th><th>Why this form?</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>All students are smart.</td>
+        <td><code>∀x (Student(x) ⇒ Smart(x))</code></td>
+        <td>Universal quantification normally uses <code>⇒</code>. Every object either is not a student, or it is smart.</td>
+      </tr>
+      <tr>
+        <td>Some student is smart.</td>
+        <td><code>∃x (Student(x) ∧ Smart(x))</code></td>
+        <td>Existential quantification normally uses <code>∧</code>. One object must be both a student and smart.</td>
+      </tr>
+      <tr>
+        <td>No student is lazy.</td>
+        <td><code>∀x (Student(x) ⇒ ¬Lazy(x))</code></td>
+        <td>Equivalently, <code>¬∃x (Student(x) ∧ Lazy(x))</code>.</td>
+      </tr>
+      <tr>
+        <td>Every person has a parent.</td>
+        <td><code>∀x (Person(x) ⇒ ∃y Parent(y, x))</code></td>
+        <td>Each person has at least one parent. The choice of y can depend on x.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Common exam traps</span>
+    <ul>
+      <li><code>∀x (Student(x) ∧ Smart(x))</code> says that every object is a student and is smart. That is too strong. Use <code>⇒</code>.</li>
+      <li><code>∃x (Student(x) ⇒ Smart(x))</code> is true whenever some object is not a student. That is too weak. Use <code>∧</code>.</li>
+      <li>Quantifier order changes meaning. <code>∀x ∃y Loves(x, y)</code> says everyone loves someone. <code>∃y ∀x Loves(x, y)</code> says there is one person whom everyone loves.</li>
+    </ul>
+  </div>
+
+  <h3>Connections between ∀ and ∃</h3>
+
+  <pre><code>¬∀x P(x)  ≡  ∃x ¬P(x)
+¬∃x P(x)  ≡  ∀x ¬P(x)
+∀x P(x)   ≡  ¬∃x ¬P(x)
+∃x P(x)   ≡  ¬∀x ¬P(x)</code></pre>
+
+  <p>These equivalences let you move a negation past a quantifier. The quantifier flips
+    between ∀ and ∃, and the negation moves inside.</p>
+
+  <h2>Meaning and models</h2>
+
+  <p>An <strong>interpretation</strong> (a model) for a first-order vocabulary has three
+    parts:</p>
+  <ol>
+    <li>A non-empty <strong>domain</strong> of objects.</li>
+    <li>A mapping from each constant symbol to an object, and from each function symbol to a
+      function over the domain.</li>
+    <li>A mapping from each predicate symbol to a relation over the domain.</li>
+  </ol>
+
+  <p>An atomic sentence <code>Predicate(t1, ..., tn)</code> is true when the objects named by
+    the terms stand in the relation assigned to the predicate. A universally quantified
+    sentence is true when its body is true for every object in the domain. An existentially
+    quantified sentence is true when its body is true for at least one object in the
+    domain.</p>
+
+  <p>A sentence is <strong>valid</strong> when it is true in every interpretation. It is
+    <strong>satisfiable</strong> when at least one interpretation makes it true. Entailment
+    has the same meaning as in propositional logic: <code>KB ⊨ α</code> when every model of
+    KB is a model of α.</p>
+
+  <h2>A small worked example</h2>
+
+  <pre><code>KB:
+  ∀x (King(x) ⇒ Person(x))
+  King(John)
+
+Query: Person(John)</code></pre>
+
+  <p>The universal sentence applies to every object in the domain, including the object
+    named by <code>John</code>. Instantiate x with <code>John</code>:</p>
+  <pre><code>King(John) ⇒ Person(John)</code></pre>
+  <p>The KB also gives <code>King(John)</code>. Modus ponens gives
+    <code>Person(John)</code>. Therefore <code>KB ⊨ Person(John)</code>.</p>
+
+  <p>Propositional logic cannot write the first sentence in one line. This is the main gain
+    from first-order logic.</p>
+
+  <h2>Recall</h2>
+
+  <details>
+    <summary>Recall from memory: terms, quantifiers, and the two quantifier patterns</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <p><strong>Term:</strong> a constant, a variable, or a function applied to terms. It names
+        an object. <strong>Atomic sentence:</strong> a predicate applied to terms.</p>
+      <p><strong>Universal quantifier <code>∀x</code>:</strong> true when the body holds for
+        every object. <strong>Existential quantifier <code>∃x</code>:</strong> true when the
+        body holds for at least one object.</p>
+      <p><strong>Patterns:</strong> “All A are B” is
+        <code>∀x (A(x) ⇒ B(x))</code>. “Some A are B” is
+        <code>∃x (A(x) ∧ B(x))</code>.</p>
+      <p><strong>Negation:</strong> <code>¬∀x P(x) ≡ ∃x ¬P(x)</code> and
+        <code>¬∃x P(x) ≡ ∀x ¬P(x)</code>.</p>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <div class="quiz" data-answer="2" data-why="Yes. Universal quantification over a restricted class uses implication: all students are smart is ∀x (Student(x) ⇒ Smart(x)).">
+    <p class="quiz__q">Which sentence says “All students are smart”?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>∀x (Student(x) ∧ Smart(x))</code></button>
+      <button class="quiz__opt"><code>∃x (Student(x) ⇒ Smart(x))</code></button>
+      <button class="quiz__opt"><code>∀x (Student(x) ⇒ Smart(x))</code></button>
+      <button class="quiz__opt"><code>∃x (Student(x) ∧ Smart(x))</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. Existential quantification over a restricted class uses conjunction: some student is smart is ∃x (Student(x) ∧ Smart(x)).">
+    <p class="quiz__q">Which sentence says “Some student is smart”?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>∃x (Student(x) ∧ Smart(x))</code></button>
+      <button class="quiz__opt"><code>∀x (Student(x) ⇒ Smart(x))</code></button>
+      <button class="quiz__opt"><code>∀x (Student(x) ∧ Smart(x))</code></button>
+      <button class="quiz__opt"><code>∃x (Student(x) ⇒ Smart(x))</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. Negating a universal quantifier changes it to an existential quantifier and moves the negation inside.">
+    <p class="quiz__q">Which sentence is equivalent to <code>¬∀x P(x)</code>?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>∀x ¬P(x)</code></button>
+      <button class="quiz__opt"><code>¬∃x P(x)</code></button>
+      <button class="quiz__opt"><code>∃x P(x)</code></button>
+      <button class="quiz__opt"><code>∃x ¬P(x)</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="1" data-why="Yes. ∀x ∃y Loves(x,y) says every object loves at least one object. ∃y ∀x Loves(x,y) says one object is loved by all objects.">
+    <p class="quiz__q">Which pair differs in meaning because of quantifier order?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>¬∀x P(x)</code> and <code>∃x ¬P(x)</code></button>
+      <button class="quiz__opt"><code>∀x ∃y L(x,y)</code> and <code>∃y ∀x L(x,y)</code></button>
+      <button class="quiz__opt"><code>¬∃x P(x)</code> and <code>∀x ¬P(x)</code></button>
+      <button class="quiz__opt"><code>∀x P(x)</code> and <code>¬∃x ¬P(x)</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="nav">
+    <a href="0015-chapter-3-exercises.html">← Lesson 15</a>
+    <a href="../index.html">All lessons</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Ask me to translate a sentence into first-order logic or to explain
+    why a quantifier formula has the wrong meaning.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>
