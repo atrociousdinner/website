@@ -116,7 +116,7 @@ Use the same order and shorten each pass. Keep these tasks:
 4. Q4 logic definitions and model-checking algorithm.
 5. One timed attempt at the paper.
 
-Skip history details, full PEAS examples, detailed alpha-beta exercises, and the genetic-algorithm worked example first. Return to them only after the four paper questions are secure.
+Skip history details, full PEAS examples, detailed alpha-beta exercises, and the genetic-algorithm worked example on the first pass. Return to them after the four paper questions are secure.
 
 ## 4. Pass checkpoints
 
@@ -148,6 +148,7 @@ Write each checkpoint on blank paper before opening any notes.
 - Define admissible heuristic and prove A* optimality.
 - Explain hill climbing and its three failure modes: local maxima, plateaus, ridges.
 - Explain stochastic hill climbing, first-choice hill climbing, random-restart hill climbing, simulated annealing, local beam search, and genetic algorithms.
+- Trace selection, crossover, and mutation on a small 8-queens genetic algorithm population.
 - Define a two-player zero-sum game and the minimax value.
 - Compute minimax values on a small game tree.
 - Explain alpha-beta pruning, alpha, beta, and why pruning does not change the result.

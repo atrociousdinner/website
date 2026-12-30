@@ -153,6 +153,61 @@
     pairs of queens. The probability of selection for reproduction is proportional to the
     fitness score.</p>
 
+  <h3>Worked example: 8-queens with a genetic algorithm</h3>
+
+  <p>Each state is an 8-digit string. Position <code>i</code> is column <code>i</code>,
+    and the digit gives the row of the queen in that column. For example,
+    <code>24748552</code> puts one queen in each column, but some queens attack each other.
+    The string can repeat a digit because the row is not fixed.</p>
+
+  <p>The <strong>fitness</strong> is the number of non-attacking pairs of queens. Eight
+    queens form 28 pairs in total. A higher fitness is better, and fitness 28 means no
+    attacks. This is the opposite of the hill-climbing cost <code>h</code>, which counts
+    attacking pairs.</p>
+
+  <p>Start with four random states:</p>
+
+  <table class="compact wide">
+    <thead><tr><th>State</th><th>Fitness</th><th>Selection probability</th></tr></thead>
+    <tbody>
+      <tr><td><code>24748552</code></td><td>24</td><td>24 / 78 = 31%</td></tr>
+      <tr><td><code>32752411</code></td><td>23</td><td>23 / 78 = 29%</td></tr>
+      <tr><td><code>24415124</code></td><td>20</td><td>20 / 78 = 26%</td></tr>
+      <tr><td><code>32543213</code></td><td>11</td><td>11 / 78 = 14%</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>Selection.</strong> The fitness values total 78. Each state is selected for
+    reproduction with probability proportional to its fitness. In the example, selection
+    picks these four parents: <code>32752411</code>, <code>24748552</code>,
+    <code>32752411</code>, and <code>24415124</code>. The states form two mating pairs.</p>
+
+  <p><strong>Crossover.</strong> Cut two parent strings at a point and swap the tails. The
+    first pair cuts after column 3:</p>
+
+  <pre><code>327|52411  +  247|48552  →  327|48552 = 32748552
+                           247|52411 = 24752411</code></pre>
+
+  <p>The second pair cuts after column 5:</p>
+
+  <pre><code>32752|411  +  24415|124  →  32752|124 = 32752124
+                           24415|411 = 24415411</code></pre>
+
+  <p>Each child still has one queen per column because each digit remains a valid row
+    number. Some pairs can still attack each other.</p>
+
+  <p><strong>Mutation.</strong> A mutation changes one digit in a child with small
+    probability. In the example, one digit changes in three of the four children:</p>
+
+  <pre><code>32748552  →  32748152
+24752411  →  24752411   (no change)
+32752124  →  32252124
+24415411  →  24415417</code></pre>
+
+  <p>The new population repeats selection, crossover, and mutation until a state has
+    fitness 28, or until another stopping rule applies. Mutation keeps the population from
+    becoming identical and helps the search avoid getting stuck in one region.</p>
+
   <div class="callout callout--trap">
     <span class="callout__label">Three things that lose marks</span>
     <p><strong>Saying local search keeps a path.</strong> It keeps only the current state or
@@ -247,6 +302,17 @@
       <button class="quiz__opt">It combines two parent states to form offspring.</button>
       <button class="quiz__opt">It uses a FIFO queue.</button>
       <button class="quiz__opt">It ignores the fitness function.</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="2" data-why="Yes. Fitness is the number of nonattacking pairs of queens. Higher is better, and 28 means the board is solved.">
+    <p class="quiz__q">In the 8-queens genetic algorithm example, what does the fitness function count?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">The number of queens on the board</button>
+      <button class="quiz__opt">The number of attacking pairs of queens</button>
+      <button class="quiz__opt">The number of nonattacking pairs of queens</button>
+      <button class="quiz__opt">The number of mutated digits</button>
     </div>
     <p class="quiz__feedback" aria-live="polite"></p>
   </div>

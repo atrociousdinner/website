@@ -61,6 +61,8 @@
 - The supplied `propositional_logic_practice(1).md` becomes Lesson 18. Keep the eight
   puzzles with worked truth-table and resolution answers. Clarify H's self-reference in the
   inner sanctum puzzle and compact the two large truth tables into case analyses and models.
+- Lesson 07 includes the full 8-queens genetic algorithm worked example from the chapter:
+  representation, fitness, selection, crossover, and mutation.
 
 ## What exists
 
