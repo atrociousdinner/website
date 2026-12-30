@@ -113,3 +113,6 @@ practice quizzes, and a final recall box.
   website repository (`upstream master`, `https://github.com/atrociousdinner/website.git`).
 - The last hosting step copies updated files, commits, and pushes. Keep the website copy in
   sync after edits.
+- The website root holds `_headers` and `_redirects`. `_headers` stops stale `/rajani/` HTML
+  from lingering in caches. `_redirects` sends the old descriptive lesson slugs to the
+  numbered lesson URLs.
