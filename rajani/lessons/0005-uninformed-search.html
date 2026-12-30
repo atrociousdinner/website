@@ -25,7 +25,7 @@
     far a state is from the goal. That missing estimate is what separates it from informed
     search in Lesson 06.</p>
 
-  <p>The five strategies in the slides are BFS, uniform-cost search, DFS, depth-limited
+  <p>This lesson covers five strategies: BFS, uniform-cost search, DFS, depth-limited
     search, and iterative deepening search.</p>
 
   <h2>Breadth-first search (BFS)</h2>
@@ -48,7 +48,7 @@
 
   <p>Uniform-cost search expands the node with the lowest path cost <code>g(n)</code>. It
     stores the frontier in a priority queue ordered by <code>g</code>. It is also called
-    Dijkstra's algorithm in the slides.</p>
+    Dijkstra's algorithm.</p>
 
   <p>Unlike BFS, UCS applies the goal test when a node is selected for expansion, not when it
     is first generated. A node generated early can still be an expensive path to the goal.</p>
@@ -66,8 +66,8 @@
   <h2>Depth-first search (DFS)</h2>
 
   <p>DFS always expands the deepest node in the frontier first. It uses a
-    <strong>LIFO stack</strong>. The slides implement it as a tree-like search without a
-    table of reached states.</p>
+    <strong>LIFO stack</strong>. The basic form is a tree-like search without a table of
+    reached states.</p>
 
   <table>
     <thead><tr><th>Property</th><th>DFS</th><th>Reason</th></tr></thead>
@@ -136,7 +136,7 @@
       <tr><td>Complete?</td><td>No. It fails if <code>l &lt; d</code></td></tr>
       <tr><td>Optimal?</td><td>No</td></tr>
       <tr><td>Time</td><td><code>O(b^l)</code></td></tr>
-      <tr><td>Space</td><td><code>O(bl)</code> on the slides</td></tr>
+      <tr><td>Space</td><td><code>O(bl)</code></td></tr>
     </tbody>
   </table>
 
@@ -154,11 +154,11 @@
   </table>
 
   <div class="callout callout--trap">
-    <span class="callout__label">A slide detail to handle with care</span>
-    <p>The slide lists IDS space as <code>O(b^d)</code> with a solution and
+    <span class="callout__label">A detail to handle with care</span>
+    <p>Some course tables give IDS space as <code>O(b^d)</code> with a solution and
       <code>O(b^m)</code> with no solution. A depth-first implementation at one limit only
-      stores one path, so the standard value is <code>O(bd)</code>. Write the standard value
-      unless your instructor asks for the slide table.</p>
+      stores one path, so the standard value is <code>O(bd)</code>. Write the standard value.
+      Add the other form only if your instructor expects it.</p>
   </div>
 
   <h2>Comparison table</h2>
@@ -214,7 +214,7 @@
       <a href="0017-first-internal-exam.html#traversal">First internal exam, traversal answer</a>.</p>
   </div>
 
-  <h2>More questions from the slides</h2>
+  <h2>More practice questions</h2>
 
   <details class="plain">
     <summary><strong>Why does UCS test the goal when it expands a node, not when it generates it?</strong></summary>

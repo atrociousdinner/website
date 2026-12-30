@@ -24,7 +24,7 @@
     the agent function. It runs on an <strong>agent architecture</strong>, which is the
     computing device with its sensors and actuators.</p>
 
-  <p>The slides write:</p>
+  <p>The basic relation is:</p>
   <pre><code>Agent = architecture + program</code></pre>
 
   <p>The job of AI is to design the agent program. The program maps percepts to actions.</p>
@@ -92,9 +92,8 @@
 if current-square-is-dirty then suck-up-the-dirt.</code></pre>
   <p>It works when the environment is fully observable. Infinite loops are common in
     partially observable environments. Randomizing actions can help.</p>
-  <p>The slides show two parts of the program: <code>INTERPRET-INPUT</code> turns the
-    percept into an abstract state description. <code>RULE-MATCH</code> returns the first
-    matching rule.</p>
+  <p>The program has two parts: <code>INTERPRET-INPUT</code> turns the percept into an
+    abstract state description. <code>RULE-MATCH</code> returns the first matching rule.</p>
   <p><strong>Example:</strong> the vacuum agent that sucks when the current square is dirty
     and moves otherwise.</p>
 
@@ -201,15 +200,15 @@ if current-square-is-dirty then suck-up-the-dirt.</code></pre>
     </div>
   </details>
 
-  <h2>More questions from the slides</h2>
+  <h2>More practice questions</h2>
 
   <details class="plain">
     <summary><strong>Why do simple reflex agents fail in partially observable environments?</strong></summary>
     <div class="answer">
       <span class="answer__label">Solution</span>
       <p>The current percept does not show the full state. The same percept can arise from
-        different world states. The fixed rules can then repeat an action forever. The slides
-        suggest randomizing actions as one way to escape loops.</p>
+        different world states. The fixed rules can then repeat an action forever. One way
+        to escape a loop is to randomize actions.</p>
     </div>
   </details>
 

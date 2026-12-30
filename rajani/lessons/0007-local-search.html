@@ -37,7 +37,7 @@
 
   <p><strong>Hill climbing</strong> keeps one current state. At each iteration it moves to
     the neighbouring state with the highest value. It stops when no neighbour is better.
-    The slides call it “climbing Everest in thick fog with amnesia.”</p>
+    A useful image is “climbing Everest in thick fog with amnesia.”</p>
 
   <p>It is also called greedy local search. It grabs a good neighbour without thinking
     ahead. It is most useful when a good heuristic is available. It does not store a search
@@ -81,7 +81,7 @@
   <h2>Three failure modes and their fixes</h2>
 
   <table>
-    <thead><tr><th>Failure</th><th>What it is</th><th>Fix from the slides</th></tr></thead>
+    <thead><tr><th>Failure</th><th>What it is</th><th>Fix</th></tr></thead>
     <tbody>
       <tr><td>Local maximum</td><td>A peak higher than all neighbours but lower than the global maximum</td><td>Random-restart hill climbing</td></tr>
       <tr><td>Plateau</td><td>A flat area. It can be a flat local maximum or a shoulder with a way up</td><td>Keep going when the search reaches a plateau</td></tr>
@@ -120,8 +120,8 @@
   <h2>Local beam search</h2>
 
   <p><strong>Local beam search</strong> keeps the best <code>k</code> states instead of one.
-    Hill climbing is the special case <code>k = 1</code>. Best-first search is the special
-    case <code>k = ∞</code> in the slides' comparison.</p>
+    Hill climbing is the special case <code>k = 1</code>. Best-first search is the case with
+    unlimited width.</p>
 
   <ol>
     <li>Start with <code>k</code> random states.</li>
@@ -139,10 +139,10 @@
     population of states contains individuals. The fittest individuals produce offspring for
     the next generation.</p>
 
-  <p>The slides list these parameters: population size, representation of each individual,
-    the mixing number (how many parents form offspring), the selection process, the
-    recombination procedure, the mutation rate, and the make-up of the next generation, such
-    as elitism or culling.</p>
+  <p>A genetic algorithm has these parameters: population size, representation of each
+    individual, the mixing number (how many parents form offspring), the selection process,
+    the recombination procedure, the mutation rate, and the make-up of the next generation,
+    such as elitism or culling.</p>
 
   <p>A <strong>genetic algorithm (GA)</strong> is a variant of stochastic beam search. It
     combines two parent states to make successor states. It starts with <code>k</code>
@@ -163,7 +163,7 @@
       but it sometimes accepts worse moves, and the acceptance rate falls with temperature.</p>
   </div>
 
-  <h2>More questions from the slides</h2>
+  <h2>More practice questions</h2>
 
   <details class="plain">
     <summary><strong>Why is local search suitable for 8-queens?</strong></summary>

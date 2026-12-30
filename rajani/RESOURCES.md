@@ -40,7 +40,7 @@
 
 ## Practice
 
-- The slide questions inside `lessons/0001` to `0017`. Each lesson includes worked answers.
+- The practice questions inside `lessons/0001` to `0017`. Each lesson includes worked answers.
 - The self-marking quizzes in each lesson. Try the question before reading the feedback.
 - `one_day_study_plan.md` for full model answers to the photographed paper.
 - `reference/cheatsheet.html` for closed-book recall practice.
@@ -64,8 +64,8 @@
   slides and standard AI textbooks.
 - Chapter 2 lists A* but does not teach it. Lesson 06 supplies the missing definition,
   theorem, and proof.
-- Chapter 3 slides 50, 56, and 57 point to class notes. Lessons 14, 15, and 16 fill those
-  notes.
+- Chapter 3 has class-notes placeholders for resolution and chaining, exercises, and
+  first-order logic. Lessons 14, 15, and 16 fill those notes.
 - Chapter 3 scope stops at slide 57. Slides 58–100 cover first-order terms,
   interpretations, unification, and first-order resolution.
 - The two first internal exam Markdown files lost the lower labels of the BFS/DFS trees.

@@ -45,8 +45,8 @@
   <h2>Greedy best-first search</h2>
 
   <p>Greedy search ignores the cost already paid. It expands the node with the smallest
-    <code>h(n)</code>. The slides describe it as choosing the node that appears closest to
-    the goal on the grounds that this will likely lead to a solution quickly.</p>
+    <code>h(n)</code>. It chooses the node that appears closest to the goal and expects
+    that choice to lead to a solution quickly.</p>
 
   <p>It can be fast and it uses little memory on many problems, but it is not guaranteed to
     be optimal. A locally low heuristic can lead to an expensive path. It can also get stuck
@@ -200,7 +200,7 @@
     </div>
   </details>
 
-  <h2>More questions from the slides</h2>
+  <h2>More practice questions</h2>
 
   <details class="plain">
     <summary><strong>What is a heuristic function, and what does f(n) = h(n) mean?</strong></summary>

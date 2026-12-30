@@ -29,10 +29,10 @@
 
   <h2>Two-player zero-sum games</h2>
 
-  <p>The slides study <strong>deterministic, two-player, turn-taking, perfect-information,
-    zero-sum games</strong>. Chess is the example. Perfect information means fully
-    observable. Zero-sum means one player's gain is the other player's loss. There is no
-    win-win outcome.</p>
+  <p>This section studies <strong>deterministic, two-player, turn-taking,
+    perfect-information, zero-sum games</strong>. Chess is the example. Perfect information
+    means fully observable. Zero-sum means one player's gain is the other player's loss.
+    There is no win-win outcome.</p>
 
   <p>The players are <strong>MAX</strong> and <strong>MIN</strong>. MAX tries to maximise the
     utility. MIN tries to minimise it. In game language, a move is an action and a position
@@ -97,8 +97,8 @@
       </g>
       <text x="260" y="272" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" fill="var(--accent)">MIN: min(3,12,8)=3, min(2,4,6)=2, min(14,5,2)=2. MAX: max(3,2,2)=3.</text>
     </svg>
-    <figcaption>The worked minimax example from the slides. MAX chooses the first branch
-      because it leads to the highest minimax value, 3.</figcaption>
+    <figcaption>Worked minimax example. MAX chooses the first branch because it leads to
+      the highest minimax value, 3.</figcaption>
   </figure>
 
   <h2>The minimax algorithm</h2>
@@ -135,7 +135,7 @@
     beta. MIN will never allow that branch. In compact form, prune when
     <code>α ≥ β</code>.</p>
 
-  <h3>The slide example</h3>
+  <h3>The alpha-beta example</h3>
 
   <p>The tree has three MIN children under a MAX root.</p>
   <ol>
@@ -167,7 +167,7 @@
       but good ordering prunes more and reaches the best-case time.</p>
   </div>
 
-  <h2>More questions from the slides</h2>
+  <h2>More practice questions</h2>
 
   <details class="plain">
     <summary><strong>What does zero-sum mean in a two-player game?</strong></summary>
