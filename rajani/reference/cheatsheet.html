@@ -358,9 +358,13 @@ Order matters:    ∀x ∃y Loves(x,y)  ≠  ∃y ∀x Loves(x,y)</code></pre>
 
   <h2>15 · First internal exam quick answers <span class="chip">Lesson 17</span></h2>
 
-  <p><strong>Utility agent:</strong> maximises <code>EU(a) = Σ P(outcome | a) · U(outcome)</code>.
-    Architecture: percepts → internal model → candidate actions and outcomes → utility
-    function → decision element → actuators. Handles conflicting goals and uncertainty.</p>
+  <p><strong>Utility agent:</strong> focuses on utility (how happy the new state would make
+    the agent). A utility function assesses performance. A rational agent chooses actions
+    to maximise utility; with partial observability and nondeterminism, it chooses the
+    action that maximises the expected utility of the action outcomes. Architecture:
+    sensors → internal model and predicted outcomes → utility function → action choice →
+    actuators. Handles conflicting-goal trade-offs and weighs likelihood against
+    importance.</p>
 
   <p><strong>Episodic:</strong> each episode is independent, so the current percept is enough.
     <strong>Sequential:</strong> each action changes later states, so use memory or planning.</p>

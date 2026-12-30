@@ -42,86 +42,106 @@
 
   <h2 id="utility-agent">Page 1, Q9 — Utility-based agent and architecture</h2>
 
-  <p>A <strong>utility-based agent</strong> is an agent that scores each possible outcome with
-    a <strong>utility function</strong>. The score measures how desirable the outcome is for
-    the agent. The agent chooses the action with the highest expected utility.</p>
+  <p>A <strong>utility-based agent</strong> focuses on <strong>utility</strong>: how “happy”
+    the new state would make the agent. A <strong>utility function</strong> assesses
+    performance. A rational agent chooses actions to maximise its utility.</p>
 
-  <p>The word <em>expected</em> matters when outcomes are uncertain. Let
-    <code>U(s)</code> be the utility of state <code>s</code>. Let
-    <code>P(Result(a) = s | state)</code> be the probability that action
-    <code>a</code> leads to <code>s</code>. The agent compares actions with:</p>
-
-  <pre><code>EU(a) = Σ P(Result(a) = s | state) · U(s)   over all possible outcomes s</code></pre>
+  <p>In a partially observable and nondeterministic environment, a rational utility-based
+    agent chooses the action that maximises the expected utility of the action outcomes.</p>
 
   <figure>
-    <svg class="fig" viewBox="0 0 960 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architecture of a utility-based agent. Percepts go to an internal model, then to candidate actions and predicted outcomes. The utility function scores outcomes and the decision element picks the action with maximum expected utility, which the actuators execute.">
+    <svg class="fig" viewBox="0 0 900 425" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architecture of a utility-based agent. Sensors receive percepts from the environment. State and a model of how the world evolves and how actions change it produce what the world is like now. The agent predicts what the world will be like if it does action A. The utility function rates how happy the agent will be in that state. The agent chooses what action to do now and sends it to the actuators.">
       <defs>
-        <marker id="a17" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+        <marker id="a17u" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
           <path d="M0,1.5 L9,5 L0,8.5 z" fill="currentColor"/>
         </marker>
       </defs>
-      <g stroke="currentColor" stroke-width="1.2" fill="none" marker-end="url(#a17)">
-        <path d="M145,102 L176,102"/>
-        <path d="M330,102 L366,102"/>
-        <path d="M545,102 L586,102"/>
-        <path d="M665,134 L650,214"/>
-        <path d="M458,134 L520,232"/>
-        <path d="M730,252 L754,252"/>
+      <rect x="15" y="18" width="720" height="390" rx="12" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <rect x="755" y="18" width="125" height="390" rx="12" fill="none" stroke="currentColor" stroke-width="1.2"/>
+      <text x="35" y="395" font-family="Georgia,serif" font-size="12" fill="currentColor">Agent</text>
+      <text x="818" y="213" font-family="Georgia,serif" font-size="13" fill="currentColor" text-anchor="middle" transform="rotate(90 818 213)">Environment</text>
+      <g stroke="currentColor" stroke-width="1.1" fill="none" marker-end="url(#a17u)">
+        <path d="M755,55 L682,55"/>
+        <path d="M555,76 L466,94"/>
+        <path d="M270,65 L298,73"/>
+        <path d="M210,122 L266,100"/>
+        <path d="M210,168 L266,108"/>
+        <path d="M210,184 L266,179"/>
+        <path d="M367,116 L367,150"/>
+        <path d="M428,198 L464,228"/>
+        <path d="M335,262 L435,252"/>
+        <path d="M532,276 L532,295"/>
+        <path d="M532,335 L546,349"/>
+        <path d="M630,370 L755,370"/>
       </g>
       <g fill="var(--paper)" stroke="currentColor" stroke-width="1.2">
-        <rect x="20" y="70" width="125" height="64" rx="6"/>
-        <rect x="180" y="70" width="150" height="64" rx="6"/>
-        <rect x="370" y="70" width="175" height="64" rx="6"/>
-        <rect x="590" y="70" width="150" height="64" rx="6"/>
-        <rect x="500" y="220" width="230" height="64" rx="6"/>
-        <rect x="760" y="220" width="170" height="64" rx="6"/>
+        <rect x="535" y="34" width="145" height="42" rx="5"/>
+        <rect x="470" y="350" width="160" height="42" rx="5"/>
+        <rect x="165" y="42" width="105" height="36" rx="5"/>
+        <rect x="45" y="105" width="165" height="38" rx="5"/>
+        <rect x="45" y="158" width="165" height="38" rx="5"/>
+        <rect x="270" y="72" width="195" height="44" rx="5"/>
+        <rect x="270" y="150" width="205" height="48" rx="5"/>
+        <rect x="230" y="245" width="105" height="38" rx="5"/>
+        <rect x="435" y="228" width="195" height="48" rx="5"/>
+        <rect x="435" y="295" width="195" height="40" rx="5"/>
       </g>
-      <g font-family="Georgia,serif" font-size="12.5" fill="currentColor" text-anchor="middle">
-        <text x="82" y="98">Percepts</text>
-        <text x="82" y="116" font-size="10" fill="var(--ink-2)">sensor input</text>
-        <text x="255" y="98">Internal state</text>
-        <text x="255" y="116" font-size="10" fill="var(--ink-2)">model of the world</text>
-        <text x="457" y="98">Candidate actions</text>
-        <text x="457" y="116" font-size="10" fill="var(--ink-2)">and predicted outcomes</text>
-        <text x="665" y="98">Utility function</text>
-        <text x="665" y="116" font-size="10" fill="var(--ink-2)">scores each outcome</text>
-        <text x="615" y="248">Decision element</text>
-        <text x="615" y="267" font-size="10" fill="var(--ink-2)">choose maximum expected utility</text>
-        <text x="845" y="248">Actuators</text>
-        <text x="845" y="267" font-size="10" fill="var(--ink-2)">execute action</text>
+      <g font-family="Georgia,serif" font-size="11.5" fill="currentColor" text-anchor="middle">
+        <text x="608" y="59">Sensors</text>
+        <text x="550" y="376">Actuators</text>
+        <text x="217" y="64">State</text>
+        <text x="128" y="122">How the world</text>
+        <text x="128" y="136">evolves</text>
+        <text x="128" y="175">What my</text>
+        <text x="128" y="189">actions do</text>
+        <text x="367" y="91">What the world</text>
+        <text x="367" y="106">is like now</text>
+        <text x="372" y="170">What it will be like</text>
+        <text x="372" y="186">if I do action A</text>
+        <text x="282" y="269">Utility</text>
+        <text x="532" y="248">How happy I will be</text>
+        <text x="532" y="264">in such a state</text>
+        <text x="532" y="312">What action I</text>
+        <text x="532" y="327">should do now</text>
       </g>
     </svg>
-    <figcaption>Core architecture of a utility-based agent. The model tracks the current state.
-      The action generator proposes actions and outcomes. The utility function scores each
-      outcome. The decision element compares expected utility and selects one action.</figcaption>
+    <figcaption>The utility-based agent architecture. Sensors receive percepts from the
+      environment. The state and world model show what the world is like now. The agent
+      predicts what the world will be like if it does action A. Utility rates how happy the
+      agent will be in that state. The agent chooses what action to do now. Actuators carry
+      out the action.</figcaption>
   </figure>
 
   <ol>
     <li><strong>Percepts:</strong> the sensors report what the agent observes.</li>
-    <li><strong>Internal state and model:</strong> the agent updates its belief about the
-      current state. It predicts how each action changes the state.</li>
-    <li><strong>Candidate actions and outcomes:</strong> the agent lists actions that are
-      available. It predicts the next state for each action. It also records probabilities
-      when the environment is uncertain.</li>
-    <li><strong>Utility function:</strong> the function turns each state or outcome into a
-      number. The number reflects the agent's preferences across several goals.</li>
-    <li><strong>Decision element:</strong> the agent computes expected utility and selects
-      the action with the largest value.</li>
+    <li><strong>Internal state and model:</strong> the agent models and keeps track of its
+      environment. It predicts what the world will be like if it does action A.</li>
+    <li><strong>Candidate actions and outcomes:</strong> the agent considers the available
+      actions and their predicted outcomes.</li>
+    <li><strong>Utility function:</strong> the function assesses performance. It shows how
+      happy the new state would make the agent.</li>
+    <li><strong>Decision element:</strong> the agent chooses what to do now. Under partial
+      observability and nondeterminism, it chooses the action that maximises the expected
+      utility of the action outcomes.</li>
     <li><strong>Actuators:</strong> the agent carries out the selected action.</li>
   </ol>
 
-  <p>A utility-based agent is stronger than a goal-based agent for three reasons. It handles
-    <strong>conflicting goals</strong> on one scale. It compares outcomes that are both
-    likely and unlikely. It chooses the best trade-off when no action satisfies every goal.
-    A taxi agent can score arrival time, safety, fuel use, and passenger comfort in one
-    utility function. A goal-based agent can only mark success or failure.</p>
+  <p>A utility-based agent handles cases that a goal-based agent cannot. When there are
+    <strong>conflicting goals</strong> such as speed and safety, only some can be achieved,
+    so the utility function specifies the appropriate trade-off. When several goals can be
+    aimed for but none can be achieved with certainty, utility weighs the likelihood of
+    success against the importance of the goals. A taxi agent can compare arrival time,
+    safety, fuel use, and passenger comfort through one utility function. A goal-based agent
+    only says whether a goal is reached.</p>
 
   <div class="callout callout--exam">
     <span class="callout__label">Five-mark answer shape</span>
-    <p>Give the definition. Name the utility function and expected utility maximisation. Draw
-      the architecture with percepts, model, action generation, utility function, decision
-      element, and actuators. Add one example such as a taxi. State why utility beats a
-      binary goal.</p>
+    <p>Define utility as how happy the new state would make the agent. State that a utility
+      function assesses performance and that a rational agent chooses actions to maximise
+      utility. Add that under partial observability and nondeterminism, the agent chooses
+      the action that maximises the expected utility of the action outcomes. Draw the
+      architecture with sensors, state, world model, predicted outcomes, utility function,
+      action choice, and actuators. Add the conflicting-goal trade-off and a taxi example.</p>
   </div>
 
   <h2 id="episodes">Page 2, Q1 — Episodic versus sequential environments</h2>
@@ -444,12 +464,12 @@
 
   <h2>Practice</h2>
 
-  <div class="quiz" data-answer="2" data-why="Yes. A utility-based agent chooses the action with the highest expected utility, not just the first goal it reaches.">
+  <div class="quiz" data-answer="2" data-why="Yes. Under partial observability and nondeterminism, a utility-based agent chooses the action that maximises the expected utility of the action outcomes.">
     <p class="quiz__q">How does a utility-based agent choose an action?</p>
     <div class="quiz__opts">
       <button class="quiz__opt">It follows the first condition-action rule that matches.</button>
       <button class="quiz__opt">It stops at the first state that satisfies the goal.</button>
-      <button class="quiz__opt">It maximises expected utility over possible outcomes.</button>
+      <button class="quiz__opt">It maximises the expected utility of the action outcomes.</button>
       <button class="quiz__opt">It repeats the last action that gave a reward.</button>
     </div>
     <p class="quiz__feedback" aria-live="polite"></p>

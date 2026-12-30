@@ -120,26 +120,32 @@ if current-square-is-dirty then suck-up-the-dirt.</code></pre>
 
   <h3>4 · Utility-based agent</h3>
   <p>A utility-based agent focuses on <strong>utility</strong>: how happy the new state would
-    make the agent. A utility function assesses performance. A rational agent chooses the
-    action that maximises expected utility.</p>
+    make the agent. A utility function assesses performance. A rational agent chooses
+    actions to maximise its utility. Under partial observability and nondeterminism, it
+    chooses the action that maximises the expected utility of the action outcomes.</p>
   <p>Utility handles conflicting goals. For example, speed and safety pull in opposite
-    directions. It also compares goals that may succeed with different probabilities.</p>
+    directions. When several goals can be aimed for but none can be achieved with certainty,
+    utility weighs the likelihood of success against the importance of the goals.</p>
   <p><strong>Example:</strong> a taxi agent that trades off fast arrival, safety, fuel, and
     comfort.</p>
 
   <div class="callout callout--exam">
     <span class="callout__label">First internal exam, page 1 Q9</span>
-    <p><strong>Definition.</strong> A utility-based agent scores each possible state or
-      outcome with a utility function. It chooses the action with the highest expected
-      utility.</p>
-    <p><strong>Architecture.</strong> Percepts enter the agent. An internal model tracks the
-      current state and predicts the outcome of each candidate action. The utility function
-      maps each outcome to a number. The decision element computes expected utility:
-      <code>EU(a) = Σ P(outcome | a) · U(outcome)</code>. The actuators execute the best
+    <p><strong>Definition.</strong> A utility-based agent focuses on utility: how happy the
+      new state would make the agent. A utility function assesses performance. A rational
+      agent chooses actions to maximise its utility. Under partial observability and
+      nondeterminism, it chooses the action that maximises the expected utility of the
+      action outcomes.</p>
+    <p><strong>Architecture.</strong> Sensors receive percepts from the environment. The
+      agent keeps a model of its environment and predicts what the world will be like if it
+      does action A. The utility function shows how happy the agent will be in that state.
+      The decision element chooses what action to do now. The actuators carry out the
       action.</p>
-    <p><strong>Why utility?</strong> It compares conflicting goals and unlikely outcomes on
-      one scale. A goal-based agent only says whether a goal is reached. The full answer
-      with a diagram is in <a href="0017-first-internal-exam.html#utility-agent">Lesson 17</a>.</p>
+    <p><strong>Why utility?</strong> When conflicting goals such as speed and safety cannot
+      all be achieved, the utility function specifies the trade-off. Utility also weighs
+      the likelihood of success against the importance of goals when none is certain. A
+      goal-based agent only says whether a goal is reached. The full answer with a diagram
+      is in <a href="0017-first-internal-exam.html#utility-agent">Lesson 17</a>.</p>
   </div>
 
   <h3>5 · Learning agent</h3>
