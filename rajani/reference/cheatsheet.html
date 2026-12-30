@@ -356,6 +356,27 @@ Order matters:    ∀x ∃y Loves(x,y)  ≠  ∃y ∀x Loves(x,y)</code></pre>
     <code>∀x (King(x) ⇒ Person(x))</code> and <code>King(John)</code> entail
     <code>Person(John)</code> by universal instantiation and modus ponens.</p>
 
+  <h2>15 · First internal exam quick answers <span class="chip">Lesson 17</span></h2>
+
+  <p><strong>Utility agent:</strong> maximises <code>EU(a) = Σ P(outcome | a) · U(outcome)</code>.
+    Architecture: percepts → internal model → candidate actions and outcomes → utility
+    function → decision element → actuators. Handles conflicting goals and uncertainty.</p>
+
+  <p><strong>Episodic:</strong> each episode is independent, so the current percept is enough.
+    <strong>Sequential:</strong> each action changes later states, so use memory or planning.</p>
+
+  <p><strong>Card task:</strong> for <code>F ⇒ P</code>, turn <code>F</code> and
+    <code>¬P</code>. For “first class ⇒ premium ticket,” turn first class and standard
+    ticket. Economy cannot violate the rule. Premium is allowed in either class.</p>
+
+  <pre><code>A unless B       ≡  ¬B ⇒ A  ≡  A ∨ B
+O ∧ S ⇒ (B ∨ M)  ≡  (O ∧ S ∧ ¬M) ⇒ B       obstacle and speed → brake or override
+(C ∨ R) ⇒ (W ∨ L) ≡ ((C ∨ R) ∧ ¬L) ⇒ W     CPU or memory → migrate or lock</code></pre>
+
+  <p><strong>BFS:</strong> FIFO queue, level by level, left to right. <strong>DFS:</strong>
+    LIFO stack or recursion, deepest branch first, then backtrack. The exam Markdown lost the
+    lower tree labels. Use the method after the diagram is readable.</p>
+
   <div class="callout callout--exam">
     <span class="callout__label">Final recall list</span>
     <p>Agent definition. Five agent programs. Six search components. BFS/DFS table and tree.
@@ -363,7 +384,9 @@ Order matters:    ∀x ∃y Loves(x,y)  ≠  ∃y ∀x Loves(x,y)</code></pre>
       model-checking loop. Wumpus PEAS and trace. Entailment, soundness, completeness.
       Truth table and Wumpus KB. Validity, satisfiability, deduction theorem, refutation.
       CNF, resolution, Horn clauses, forward and backward chaining. First-order terms,
-      quantifiers, and negation laws.</p>
+      quantifiers, and negation laws. Utility agent architecture, episodic versus
+      sequential, Wason card task, translation with <code>unless</code>, and BFS/DFS node
+      order.</p>
   </div>
 
 </main>

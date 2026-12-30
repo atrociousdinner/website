@@ -128,6 +128,21 @@ if current-square-is-dirty then suck-up-the-dirt.</code></pre>
   <p><strong>Example:</strong> a taxi agent that trades off fast arrival, safety, fuel, and
     comfort.</p>
 
+  <div class="callout callout--exam">
+    <span class="callout__label">First internal exam, page 1 Q9</span>
+    <p><strong>Definition.</strong> A utility-based agent scores each possible state or
+      outcome with a utility function. It chooses the action with the highest expected
+      utility.</p>
+    <p><strong>Architecture.</strong> Percepts enter the agent. An internal model tracks the
+      current state and predicts the outcome of each candidate action. The utility function
+      maps each outcome to a number. The decision element computes expected utility:
+      <code>EU(a) = Σ P(outcome | a) · U(outcome)</code>. The actuators execute the best
+      action.</p>
+    <p><strong>Why utility?</strong> It compares conflicting goals and unlikely outcomes on
+      one scale. A goal-based agent only says whether a goal is reached. The full answer
+      with a diagram is in <a href="0017-first-internal-exam.html#utility-agent">Lesson 17</a>.</p>
+  </div>
+
   <h3>5 · Learning agent</h3>
   <p>A learning agent improves through experience. It can operate in an initially unknown
     environment. It has four conceptual components:</p>

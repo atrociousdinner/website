@@ -4,9 +4,9 @@
 
 **Paper:** 20 marks, 60 minutes, four compulsory questions
 
-**Sources:** `Chapter 1_ Introduction.pdf` (92 pages), `Chapter 2_ Problem Solving.pdf` (142 pages), `Chapter 3_ Knowledge and Reasoning.pdf` (100 slides, current scope slides 1–57), and `qpaper.png`
+**Sources:** `Chapter 1_ Introduction.pdf` (92 pages), `Chapter 2_ Problem Solving.pdf` (142 pages), `Chapter 3_ Knowledge and Reasoning.pdf` (100 slides, current scope slides 1–57), `qpaper.png`, and `first_internal_exam_page_1.md` plus `first_internal_exam_page_2.md`
 
-**Companion files:** `index.html` is the printable landing page. `lessons/` holds the sixteen topic lessons. `reference/cheatsheet.html` is the one-line-per-procedure revision sheet. `one_day_study_plan.md` holds full model answers for the photographed paper.
+**Companion files:** `index.html` is the printable landing page. `lessons/` holds the seventeen topic lessons. `reference/cheatsheet.html` is the one-line-per-procedure revision sheet. `one_day_study_plan.md` holds full model answers for the photographed paper. Lesson 17 holds the first internal exam answers.
 
 ## 1. What the paper tells us
 
@@ -70,6 +70,21 @@ point to class notes. Lessons 14, 15, and 16 fill those notes.
 | 56 | Class notes: chapter 3 exercises | High | 15 |
 | 57 | Class notes: first-order logic introduction | Medium | 16 |
 | 58–100 | First-order logic details, unification, resolution | Later | Not in current scope |
+
+### First internal exam
+
+| Source | Questions | Topic | Lesson |
+|---|---|---|---|
+| Page 1 | Q9 | Utility-based agent and architecture | 03, 17 |
+| Page 1 Q10 and page 2 Q2 | Card task | Wason selection task with first class and premium ticket | 12, 17 |
+| Page 1 | Q11 | Obstacle sensor and braking rule in propositional logic | 12, 17 |
+| Page 2 | Q1 | Episodic versus sequential environments | 02, 17 |
+| Page 2 | Q3 | CPU, memory, and migration rule in propositional logic | 12, 17 |
+| Page 1 Q12 and page 2 Q4 | Traversal | BFS to M and DFS to N | 05, 17 |
+
+The two Markdown files preserve the questions but not readable labels below the tree root `A`.
+Lesson 17 gives the traversal method and an illustrative tree. Add the original diagram to
+replace the illustrative sequence with the exact exam sequence.
 
 ## 3. One-day schedule
 
@@ -160,5 +175,5 @@ The three PDFs are the primary source for Chapters 1, 2, and 3. Lessons 01–05,
 10–16 follow the PDFs. Lesson 06 uses the standard A* material from Russell and Norvig
 because the supplied Chapter 2 does not contain it. Lesson 09 uses standard propositional
 logic from Russell and Norvig because neither original supplied chapter contains logic. The
-Chapter 3 class-notes slides are filled in lessons 14, 15, and 16. `RESOURCES.md` lists the
-external references.
+Chapter 3 class-notes slides are filled in lessons 14, 15, and 16. Lesson 17 answers the two
+first internal exam question pages. `RESOURCES.md` lists the external references.

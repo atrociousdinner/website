@@ -10,6 +10,8 @@
   “First-Order Logic”. Fill the slides that say “See class notes” with our own notes.
 - Wants page numbers cited as sources only, not as content attribution such as
   “Ch3 Pg x says that”.
+- Added two first internal exam question pages as Markdown. Answer the questions in the
+  lessons. The traversal diagrams lost their lower labels during transcription.
 - Wants the workspace hosted on the same website under `/rajani`.
 
 ## Preferences
@@ -49,6 +51,12 @@
   says”. Source ranges sit in the lesson eyebrow.
 - Slide 37 has a typo: it says “¬P1,2 means there is a pit in [1,2]”. Lesson 12 gives the
   correct meaning: no pit in [1,2].
+- The first internal exam has two question pages. Page 1 has Q9–Q12 and page 2 has Q1–Q4.
+  The Wason card task appears on both pages. Lesson 17 gives full answers, and lessons 02,
+  03, 05, and 12 repeat the matching exam answers.
+- The Markdown exam files preserve an entry arrow and the root `A`, but not the lower tree
+  labels. Do not invent the original BFS to M or DFS to N sequence. Lesson 17 gives the
+  method and an illustrative tree until a clear diagram or edge list arrives.
 
 ## What exists
 
@@ -73,10 +81,13 @@
 | `lessons/0014-resolution-horn-clauses-and-chaining.html` | CNF, resolution, Horn clauses, forward and backward chaining, AND-OR graph. Filled class notes. |
 | `lessons/0015-chapter-3-exercises.html` | Exam-style exercise set for Chapter 3 with worked answers. Filled class notes. |
 | `lessons/0016-first-order-logic.html` | Terms, predicates, quantifiers, and translation patterns. Filled class notes. |
+| `lessons/0017-first-internal-exam.html` | Worked answers for both first internal exam question pages. |
 | `reference/cheatsheet.html` | Printable one-page-per-topic revision sheet. |
 | `assets/course.css` | Shared light, dark, and print styling. |
 | `assets/quiz.js` | Instant-feedback multiple-choice quiz widget. |
 | `learning-records/0001-paper-template-and-chapter-gaps.md` | Why the plan adds two gap lessons. |
+| `learning-records/0002-chapter-3-logic-scope.md` | Chapter 3 scope, class-notes rule, and citation style. |
+| `learning-records/0003-first-internal-exam-answers.md` | Exam question coverage and the missing tree diagram limit. |
 
 Each lesson has a plain explanation, worked examples, exam traps, slide-style questions,
 practice quizzes, and a final recall box.

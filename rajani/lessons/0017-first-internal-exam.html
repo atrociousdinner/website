@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 17 — First internal exam worked answers</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 17 · First internal exam · high priority · 35 minutes</p>
+    <h1>First internal exam worked answers</h1>
+    <p class="standfirst">The two question pages share two questions and vary the rest.
+      This lesson gives full answers for both pages. It covers utility-based agents,
+      episodic and sequential environments, the Wason card task, propositional translation,
+      and breadth-first and depth-first node sequences.</p>
+  </header>
+
+  <div class="callout callout--why">
+    <span class="callout__label">How to use this lesson</span>
+    <p>Each question carries five marks. Write the definition first. Then give the parts,
+      formula, or trace that earns the remaining marks. Close the page and attempt the
+      original wording before you read each answer.</p>
+  </div>
+
+  <h2>Question map</h2>
+
+  <table>
+    <thead><tr><th>Page 1</th><th>Page 2</th><th>Topic</th><th>Answer</th></tr></thead>
+    <tbody>
+      <tr><td>Q9</td><td>—</td><td>Utility-based agent and its architecture</td><td><a href="#utility-agent">Utility agent</a></td></tr>
+      <tr><td>Q10</td><td>Q2</td><td>Railway card rule</td><td><a href="#wason">Wason card task</a></td></tr>
+      <tr><td>Q11</td><td>—</td><td>Vehicle braking rule in propositional logic</td><td><a href="#obstacle">Obstacle sentence</a></td></tr>
+      <tr><td>Q12</td><td>—</td><td>Breadth-first search to M</td><td><a href="#traversal">BFS and DFS</a></td></tr>
+      <tr><td>—</td><td>Q1</td><td>Episodic versus sequential environments</td><td><a href="#episodes">Episodic vs sequential</a></td></tr>
+      <tr><td>—</td><td>Q3</td><td>CPU and memory migration rule in propositional logic</td><td><a href="#cpu">CPU sentence</a></td></tr>
+      <tr><td>—</td><td>Q4</td><td>Depth-first search to N</td><td><a href="#traversal">BFS and DFS</a></td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="utility-agent">Page 1, Q9 — Utility-based agent and architecture</h2>
+
+  <p>A <strong>utility-based agent</strong> is an agent that scores each possible outcome with
+    a <strong>utility function</strong>. The score measures how desirable the outcome is for
+    the agent. The agent chooses the action with the highest expected utility.</p>
+
+  <p>The word <em>expected</em> matters when outcomes are uncertain. Let
+    <code>U(s)</code> be the utility of state <code>s</code>. Let
+    <code>P(Result(a) = s | state)</code> be the probability that action
+    <code>a</code> leads to <code>s</code>. The agent compares actions with:</p>
+
+  <pre><code>EU(a) = Σ P(Result(a) = s | state) · U(s)   over all possible outcomes s</code></pre>
+
+  <figure>
+    <svg class="fig" viewBox="0 0 960 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architecture of a utility-based agent. Percepts go to an internal model, then to candidate actions and predicted outcomes. The utility function scores outcomes and the decision element picks the action with maximum expected utility, which the actuators execute.">
+      <defs>
+        <marker id="a17" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M0,1.5 L9,5 L0,8.5 z" fill="currentColor"/>
+        </marker>
+      </defs>
+      <g stroke="currentColor" stroke-width="1.2" fill="none" marker-end="url(#a17)">
+        <path d="M145,102 L176,102"/>
+        <path d="M330,102 L366,102"/>
+        <path d="M545,102 L586,102"/>
+        <path d="M665,134 L650,214"/>
+        <path d="M458,134 L520,232"/>
+        <path d="M730,252 L754,252"/>
+      </g>
+      <g fill="var(--paper)" stroke="currentColor" stroke-width="1.2">
+        <rect x="20" y="70" width="125" height="64" rx="6"/>
+        <rect x="180" y="70" width="150" height="64" rx="6"/>
+        <rect x="370" y="70" width="175" height="64" rx="6"/>
+        <rect x="590" y="70" width="150" height="64" rx="6"/>
+        <rect x="500" y="220" width="230" height="64" rx="6"/>
+        <rect x="760" y="220" width="170" height="64" rx="6"/>
+      </g>
+      <g font-family="Georgia,serif" font-size="12.5" fill="currentColor" text-anchor="middle">
+        <text x="82" y="98">Percepts</text>
+        <text x="82" y="116" font-size="10" fill="var(--ink-2)">sensor input</text>
+        <text x="255" y="98">Internal state</text>
+        <text x="255" y="116" font-size="10" fill="var(--ink-2)">model of the world</text>
+        <text x="457" y="98">Candidate actions</text>
+        <text x="457" y="116" font-size="10" fill="var(--ink-2)">and predicted outcomes</text>
+        <text x="665" y="98">Utility function</text>
+        <text x="665" y="116" font-size="10" fill="var(--ink-2)">scores each outcome</text>
+        <text x="615" y="248">Decision element</text>
+        <text x="615" y="267" font-size="10" fill="var(--ink-2)">choose maximum expected utility</text>
+        <text x="845" y="248">Actuators</text>
+        <text x="845" y="267" font-size="10" fill="var(--ink-2)">execute action</text>
+      </g>
+    </svg>
+    <figcaption>Core architecture of a utility-based agent. The model tracks the current state.
+      The action generator proposes actions and outcomes. The utility function scores each
+      outcome. The decision element compares expected utility and selects one action.</figcaption>
+  </figure>
+
+  <ol>
+    <li><strong>Percepts:</strong> the sensors report what the agent observes.</li>
+    <li><strong>Internal state and model:</strong> the agent updates its belief about the
+      current state. It predicts how each action changes the state.</li>
+    <li><strong>Candidate actions and outcomes:</strong> the agent lists actions that are
+      available. It predicts the next state for each action. It also records probabilities
+      when the environment is uncertain.</li>
+    <li><strong>Utility function:</strong> the function turns each state or outcome into a
+      number. The number reflects the agent's preferences across several goals.</li>
+    <li><strong>Decision element:</strong> the agent computes expected utility and selects
+      the action with the largest value.</li>
+    <li><strong>Actuators:</strong> the agent carries out the selected action.</li>
+  </ol>
+
+  <p>A utility-based agent is stronger than a goal-based agent for three reasons. It handles
+    <strong>conflicting goals</strong> on one scale. It compares outcomes that are both
+    likely and unlikely. It chooses the best trade-off when no action satisfies every goal.
+    A taxi agent can score arrival time, safety, fuel use, and passenger comfort in one
+    utility function. A goal-based agent can only mark success or failure.</p>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">Five-mark answer shape</span>
+    <p>Give the definition. Name the utility function and expected utility maximisation. Draw
+      the architecture with percepts, model, action generation, utility function, decision
+      element, and actuators. Add one example such as a taxi. State why utility beats a
+      binary goal.</p>
+  </div>
+
+  <h2 id="episodes">Page 2, Q1 — Episodic versus sequential environments</h2>
+
+  <p>Task environments have an <strong>episodic</strong> or a <strong>sequential</strong>
+    character. The difference lies in whether one decision affects later decisions.</p>
+
+  <table>
+    <thead><tr><th>Property</th><th>Episodic environment</th><th>Sequential environment</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Definition</td>
+        <td>The agent's experience divides into independent episodes. Each episode ends before the next begins.</td>
+        <td>The current decision changes the state in which the next decision begins.</td>
+      </tr>
+      <tr>
+        <td>Effect of an action</td>
+        <td>The action affects only the current episode. It has no effect on later episodes.</td>
+        <td>The action affects future percepts and future available choices.</td>
+      </tr>
+      <tr>
+        <td>Need for memory</td>
+        <td>The agent can choose from the current percept alone. It does not need past episodes.</td>
+        <td>The agent may need an internal state or history to plan ahead.</td>
+      </tr>
+      <tr>
+        <td>Quality measure</td>
+        <td>The agent can judge each episode on its own.</td>
+        <td>The agent must judge the whole sequence of decisions.</td>
+      </tr>
+      <tr>
+        <td>Examples</td>
+        <td>Classifying one image at a time. Inspecting one defective part on a production line. Sorting one email.</td>
+        <td>Chess. Taxi driving. The Wumpus world. A robot that must keep its path open for later moves.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p><strong>Difference in one sentence:</strong> in an episodic environment, each episode
+    starts fresh, while in a sequential environment, each action shapes the next state.</p>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">Five-mark answer shape</span>
+    <p>Define both terms. Contrast two points: independent episodes versus linked decisions,
+      and current percept versus history or planning. Give one clear example for each.
+      A two-column table is acceptable in an exam.</p>
+  </div>
+
+  <h2 id="wason">Page 1 Q10 and Page 2 Q2 — Railway card task</h2>
+
+  <p>The rule is: <strong>If a passenger sits in first class, then the passenger has a
+    premium ticket.</strong></p>
+
+  <p>Let <code>F</code> mean “sits in first class.” Let <code>P</code> mean “has a premium
+    ticket.” The rule is:</p>
+
+  <pre><code>F ⇒ P</code></pre>
+
+  <p>An implication is false in only one case: the antecedent <code>F</code> is true and the
+    consequent <code>P</code> is false. The inspector therefore needs to check
+    <code>F</code> and <code>¬P</code>. These are the two sides of the rule that a violation
+    can hide behind.</p>
+
+  <table>
+    <thead><tr><th>Visible side</th><th>Turn it over?</th><th>Reason</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>Sitting in first class</td>
+        <td><strong>Yes</strong></td>
+        <td><code>F</code> is true. Check for <code>P</code>. A standard ticket is a violation.</td>
+      </tr>
+      <tr>
+        <td>Sitting in economy</td>
+        <td>No</td>
+        <td><code>F</code> is false. The rule makes no claim about an economy passenger.</td>
+      </tr>
+      <tr>
+        <td>Premium ticket</td>
+        <td>No</td>
+        <td><code>P</code> is true. The rule does not say that every premium passenger sits in first class.</td>
+      </tr>
+      <tr>
+        <td>Standard ticket</td>
+        <td><strong>Yes</strong></td>
+        <td><code>P</code> is false. Check that <code>F</code> is also false. A first-class passenger with this ticket is a violation.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p><strong>Answer:</strong> turn over the card that shows <strong>“Sitting in first
+    class”</strong> and the card that shows <strong>“Standard ticket.”</strong> Do not turn
+    the economy card or the premium ticket card.</p>
+
+  <p>The standard-ticket card checks the contrapositive. The rule
+    <code>F ⇒ P</code> is equivalent to <code>¬P ⇒ ¬F</code>. A standard ticket means
+    <code>¬P</code>. The passenger must therefore not sit in first class.</p>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Common trap</span>
+    <p>Many people turn the premium ticket card. That card cannot show
+      <code>F ∧ ¬P</code>. A premium ticket is allowed in economy and in first class. The
+      implication only restricts first-class passengers.</p>
+  </div>
+
+  <h2 id="obstacle">Page 1, Q11 — Obstacle sensor and braking</h2>
+
+  <p>The statement is: “If the obstacle sensor detects an object and the vehicle speed
+    exceeds the safety threshold, then emergency braking activates unless the system is in
+    manual override mode.”</p>
+
+  <p>Assign one proposition symbol to each simple fact:</p>
+
+  <table>
+    <thead><tr><th>Symbol</th><th>Proposition</th></tr></thead>
+    <tbody>
+      <tr><td><code>O</code></td><td>The obstacle sensor detects an object.</td></tr>
+      <tr><td><code>S</code></td><td>The vehicle speed exceeds the safety threshold.</td></tr>
+      <tr><td><code>B</code></td><td>Emergency braking activates.</td></tr>
+      <tr><td><code>M</code></td><td>The system is in manual override mode.</td></tr>
+    </tbody>
+  </table>
+
+  <p>“<code>B</code> unless <code>M</code>” means “if not <code>M</code>, then
+    <code>B</code>.” That is <code>¬M ⇒ B</code>, which is equivalent to
+    <code>B ∨ M</code>. The full sentence is:</p>
+
+  <pre><code>(O ∧ S) ⇒ (B ∨ M)</code></pre>
+
+  <p>An equivalent form makes the exception explicit:</p>
+
+  <pre><code>(O ∧ S ∧ ¬M) ⇒ B</code></pre>
+
+  <p>Both formulas say the same thing. If an object is detected and the speed is too high,
+    then the system must brake or be in manual override mode. The implication is false only
+    when <code>O</code> and <code>S</code> are true, <code>B</code> is false, and
+    <code>M</code> is false.</p>
+
+  <h2 id="cpu">Page 2, Q3 — CPU, memory, and workload migration</h2>
+
+  <p>The statement is: “If CPU utilization exceeds 95% or memory usage exceeds the critical
+    limit, then workload migration begins unless the scheduler lock is enabled.”</p>
+
+  <table>
+    <thead><tr><th>Symbol</th><th>Proposition</th></tr></thead>
+    <tbody>
+      <tr><td><code>C</code></td><td>CPU utilization exceeds 95%.</td></tr>
+      <tr><td><code>R</code></td><td>Memory usage exceeds the critical limit.</td></tr>
+      <tr><td><code>W</code></td><td>Workload migration begins.</td></tr>
+      <tr><td><code>L</code></td><td>The scheduler lock is enabled.</td></tr>
+    </tbody>
+  </table>
+
+  <p>Use inclusive OR for “or” unless the question states “exclusive.” “<code>W</code>
+    unless <code>L</code>” becomes <code>W ∨ L</code>. The full sentence is:</p>
+
+  <pre><code>(C ∨ R) ⇒ (W ∨ L)</code></pre>
+
+  <p>The equivalent form with the exception explicit is:</p>
+
+  <pre><code>((C ∨ R) ∧ ¬L) ⇒ W</code></pre>
+
+  <p>A CPU value above 95% or a memory value above the limit requires one of two allowed
+    outcomes. Workload migration begins, or the scheduler lock is enabled. The sentence is
+    false only when <code>C ∨ R</code> is true, <code>W</code> is false, and <code>L</code>
+    is false.</p>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">Translation method</span>
+    <ol>
+      <li>Name every simple positive fact with one symbol.</li>
+      <li>Write the connective pattern. “And” becomes <code>∧</code>. Inclusive “or” becomes <code>∨</code>.</li>
+      <li>Write <code>A unless B</code> as <code>A ∨ B</code> or as <code>¬B ⇒ A</code>.</li>
+      <li>Add parentheses around compound antecedents and consequents.</li>
+      <li>Check the one row that makes the sentence false.</li>
+    </ol>
+  </div>
+
+  <h2 id="traversal">Page 1 Q12 and Page 2 Q4 — BFS and DFS node sequences</h2>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Source limit</span>
+    <p>The two Markdown question files describe a faint tree rooted at <code>A</code>. The
+      lower node labels are missing or too faded to read. The original diagram is therefore
+      not recoverable from the text files alone. The exact node sequence for the exam tree
+      needs a clear photo or a list of edges. The method below shows how to produce the
+      sequence once those labels are known.</p>
+  </div>
+
+  <h3>Breadth-first search to M</h3>
+
+  <p>BFS uses a <strong>FIFO queue</strong>. It expands the shallowest node first. The
+    standard order at each level follows the child order in the diagram, usually left to
+    right.</p>
+
+  <ol>
+    <li>Put the start node <code>A</code> in the queue.</li>
+    <li>Remove the node at the front of the queue. This is the next node in the sequence.</li>
+    <li>If the node is <code>M</code>, stop.</li>
+    <li>Otherwise add each unvisited child to the back of the queue in left-to-right order.</li>
+    <li>Repeat until the queue is empty or the goal appears.</li>
+  </ol>
+
+  <p>The sequence visits every node at depth 0, then every node at depth 1, then every node
+    at depth 2, and so on. It reaches <code>M</code> at the smallest possible depth in a tree
+    with unit step cost.</p>
+
+  <h3>Depth-first search to N</h3>
+
+  <p>DFS uses a <strong>LIFO stack</strong>, or recursion. It expands the deepest node
+    first. It follows one branch to a leaf, then backtracks to the nearest node with an
+    unvisited child.</p>
+
+  <ol>
+    <li>Start at <code>A</code> and mark it visited.</li>
+    <li>Go to the first unvisited child, in left-to-right order.</li>
+    <li>Keep going deeper until the node has no unvisited child, or the node is <code>N</code>.</li>
+    <li>Backtrack to the nearest ancestor with an unvisited child. Continue there.</li>
+    <li>Stop when <code>N</code> appears.</li>
+  </ol>
+
+  <p>When you use an explicit stack, push children in reverse order. That makes the
+    leftmost child leave the stack first. State your child-order convention in the answer.</p>
+
+  <h3>Illustrative tree for the method</h3>
+
+  <p>The tree below is a <strong>worked example</strong>, not the missing exam diagram. It
+    shows how to write both sequences without guessing.</p>
+
+  <figure>
+    <svg class="fig" viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="An illustrative tree for BFS and DFS. A has children B and C. B has children D and E. C has children F and G. D has children H and I. E has M. F has N.">
+      <g stroke="currentColor" stroke-width="1.1" fill="none">
+        <path d="M360,50 L250,104"/>
+        <path d="M360,50 L470,104"/>
+        <path d="M250,104 L185,160"/>
+        <path d="M250,104 L315,160"/>
+        <path d="M470,104 L420,160"/>
+        <path d="M470,104 L525,160"/>
+        <path d="M185,160 L140,226"/>
+        <path d="M185,160 L230,226"/>
+        <path d="M420,160 L390,226"/>
+        <path d="M315,160 L310,226"/>
+      </g>
+      <g fill="var(--paper)" stroke="currentColor" stroke-width="1.2">
+        <circle cx="360" cy="40" r="17"/>
+        <circle cx="250" cy="108" r="17"/>
+        <circle cx="470" cy="108" r="17"/>
+        <circle cx="185" cy="175" r="17"/>
+        <circle cx="315" cy="175" r="17"/>
+        <circle cx="420" cy="175" r="17"/>
+        <circle cx="525" cy="175" r="17"/>
+        <circle cx="140" cy="245" r="17"/>
+        <circle cx="230" cy="245" r="17"/>
+        <circle cx="390" cy="245" r="17"/>
+        <circle cx="310" cy="245" r="17"/>
+      </g>
+      <g font-family="Georgia,serif" font-size="13" fill="currentColor" text-anchor="middle">
+        <text x="360" y="45">A</text>
+        <text x="250" y="113">B</text>
+        <text x="470" y="113">C</text>
+        <text x="185" y="180">D</text>
+        <text x="315" y="180">E</text>
+        <text x="420" y="180">F</text>
+        <text x="525" y="180">G</text>
+        <text x="140" y="250">H</text>
+        <text x="230" y="250">I</text>
+        <text x="310" y="250">M</text>
+        <text x="390" y="250">N</text>
+      </g>
+    </svg>
+    <figcaption>Illustrative tree with left-to-right child order. Edges have unit cost.</figcaption>
+  </figure>
+
+  <p><strong>BFS visit order to M:</strong> <code>A, B, C, D, E, F, G, H, I, M</code>.
+    The agent discovers and processes nodes level by level. It reaches <code>M</code> at
+    depth 3.</p>
+
+  <p><strong>DFS visit order to N:</strong> <code>A, B, D, H, I, E, M, C, F, N</code>.
+    DFS follows the left branch from <code>A</code> to <code>H</code>, backtracks to
+    <code>I</code>, then visits <code>E</code> and <code>M</code>. It backtracks to
+    <code>C</code>, then goes through <code>F</code> to <code>N</code>.</p>
+
+  <div class="callout callout--why">
+    <span class="callout__label">If the exam tree is visible</span>
+    <p>For BFS, write nodes in queue order by level. For DFS, write nodes in recursive
+      left-to-right depth order. List each node once in a tree. Do not add a node before its
+      parent is processed. State whether your sequence lists nodes when they enter the
+      frontier or when they are expanded.</p>
+  </div>
+
+  <h2>Recall</h2>
+
+  <details>
+    <summary>Recall from memory: the eight exam answers in brief</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <ol>
+        <li><strong>Utility-based agent:</strong> uses a utility function to score outcomes
+          and chooses the action with maximum expected utility. Architecture: percepts,
+          internal model, candidate actions and outcomes, utility function, decision element,
+          actuators.</li>
+        <li><strong>Episodic vs sequential:</strong> episodic episodes are independent and
+          need no history. Sequential decisions change later states and may need planning or
+          memory.</li>
+        <li><strong>Wason card task:</strong> turn “first class” and “standard ticket.” Check
+          <code>F</code> and <code>¬P</code> for the rule <code>F ⇒ P</code>.</li>
+        <li><strong>Braking rule:</strong>
+          <code>(O ∧ S) ⇒ (B ∨ M)</code>, also
+          <code>(O ∧ S ∧ ¬M) ⇒ B</code>.</li>
+        <li><strong>CPU rule:</strong>
+          <code>(C ∨ R) ⇒ (W ∨ L)</code>, also
+          <code>((C ∨ R) ∧ ¬L) ⇒ W</code>.</li>
+        <li><strong>BFS:</strong> FIFO queue, level by level, shallowest goal first.</li>
+        <li><strong>DFS:</strong> LIFO stack or recursion, deepest branch first, then
+          backtrack.</li>
+        <li><strong>Traversal totals:</strong> the supplied Markdown has no readable tree
+          below <code>A</code>. Supply a clear diagram to get the exact original sequences.</li>
+      </ol>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <div class="quiz" data-answer="2" data-why="Yes. A utility-based agent chooses the action with the highest expected utility, not just the first goal it reaches.">
+    <p class="quiz__q">How does a utility-based agent choose an action?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">It follows the first condition-action rule that matches.</button>
+      <button class="quiz__opt">It stops at the first state that satisfies the goal.</button>
+      <button class="quiz__opt">It maximises expected utility over possible outcomes.</button>
+      <button class="quiz__opt">It repeats the last action that gave a reward.</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="1" data-why="Yes. In a sequential environment, the current action changes the next state, so later decisions depend on earlier ones.">
+    <p class="quiz__q">Which feature defines a sequential environment?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Each episode ends before the next one starts.</button>
+      <button class="quiz__opt">Each action affects the state for later decisions.</button>
+      <button class="quiz__opt">The agent sees the complete state on every step.</button>
+      <button class="quiz__opt">The environment changes while the agent thinks.</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. For F ⇒ P, a violation is F ∧ ¬P. Turn the first-class card to check P, and turn the standard-ticket card to check ¬F.">
+    <p class="quiz__q">For the rule “first class ⇒ premium ticket,” which two cards must the inspector turn?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Economy and premium ticket</button>
+      <button class="quiz__opt">First class and economy</button>
+      <button class="quiz__opt">Premium ticket and standard ticket</button>
+      <button class="quiz__opt">First class and standard ticket</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. (C ∨ R) ⇒ (W ∨ L) says that a threshold breach implies migration or scheduler lock.">
+    <p class="quiz__q">Which formula represents “if CPU is high or memory is high, then migration starts unless the lock is enabled”?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>(C ∨ R) ⇒ (W ∨ L)</code></button>
+      <button class="quiz__opt"><code>(C ∧ R) ⇒ (W ∧ L)</code></button>
+      <button class="quiz__opt"><code>(C ∨ R) ⇒ (W ∧ ¬L)</code></button>
+      <button class="quiz__opt"><code>(C ⇒ W) ∨ (R ⇒ L)</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="nav">
+    <a href="0016-first-order-logic.html">← Lesson 16</a>
+    <a href="../index.html">All lessons</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Send a clear photo or edge list for the two exam trees. I will then
+    replace the method section with the exact BFS and DFS sequences.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

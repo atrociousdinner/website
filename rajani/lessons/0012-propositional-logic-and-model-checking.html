@@ -166,6 +166,34 @@ R5: B2,1</code></pre>
     recursive depth-first truth-table search. The method is sound and complete because it
     examines every possible model.</p>
 
+  <h2>Exam answers: translation and the card task</h2>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">First internal exam, page 1 Q11</span>
+    <p>Let <code>O</code> = obstacle detected, <code>S</code> = speed above threshold,
+      <code>B</code> = emergency braking, and <code>M</code> = manual override. “Braking
+      unless manual override” is <code>B ∨ M</code>. The sentence is
+      <code>(O ∧ S) ⇒ (B ∨ M)</code>, equivalent to
+      <code>(O ∧ S ∧ ¬M) ⇒ B</code>.</p>
+  </div>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">First internal exam, page 2 Q3</span>
+    <p>Let <code>C</code> = CPU above 95%, <code>R</code> = memory above the critical limit,
+      <code>W</code> = migration begins, and <code>L</code> = scheduler lock enabled. The
+      sentence is <code>(C ∨ R) ⇒ (W ∨ L)</code>, equivalent to
+      <code>((C ∨ R) ∧ ¬L) ⇒ W</code>.</p>
+  </div>
+
+  <div class="callout callout--why">
+    <span class="callout__label">First internal exam, Q10 and Q2</span>
+    <p>For “first class ⇒ premium ticket,” turn over the <strong>first-class card</strong>
+      and the <strong>standard-ticket card</strong>. The first checks that the ticket is
+      premium. The second checks the contrapositive: a standard ticket must not belong to a
+      first-class passenger. The economy card cannot violate the rule, and a premium ticket
+      is allowed in either class.</p>
+  </div>
+
   <h2>Recall</h2>
 
   <details>

@@ -40,11 +40,12 @@
 
 ## Practice
 
-- The slide questions inside `lessons/0001` to `0016`. Each lesson includes worked answers.
+- The slide questions inside `lessons/0001` to `0017`. Each lesson includes worked answers.
 - The self-marking quizzes in each lesson. Try the question before reading the feedback.
 - `one_day_study_plan.md` for full model answers to the photographed paper.
 - `reference/cheatsheet.html` for closed-book recall practice.
 - Chapter 3 exercise set in `lessons/0015-chapter-3-exercises.html`.
+- First internal exam answers in `lessons/0017-first-internal-exam.html`.
 - AIMA exercises for Chapter 3 search, Chapter 7 propositional logic, and Chapter 8 first-order logic.
 
 ## Wisdom (Communities)
@@ -67,6 +68,9 @@
   notes.
 - Chapter 3 scope stops at slide 57. Slides 58–100 cover first-order terms,
   interpretations, unification, and first-order resolution.
+- The two first internal exam Markdown files lost the lower labels of the BFS/DFS trees.
+  Lesson 17 gives the traversal method and an illustrative tree. A clear photo or edge list
+  is needed for the exact original sequences.
 - Chapter 2 ends at alpha-beta pruning. There is no separate conclusion slide.
 - The supplied chapters do not cover probabilistic reasoning or machine learning. These
   topics are outside the current scope.
