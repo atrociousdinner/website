@@ -5,7 +5,15 @@ sequential environments, the Wason card task, propositional translation, and BFS
 traversal. Lesson 17 holds the full answers, and the matching topic lessons now carry the
 same exam answers.
 
-The Markdown question files do not preserve readable labels below the tree root `A`. Future
-sessions should not invent the BFS to M or DFS to N node sequence. Ask for a clear photo or
-an edge list, then replace the illustrative sequence in Lesson 17 and the method note in
-Lesson 05.
+The Markdown question files did not preserve readable labels below the tree root `A`.
+Lesson 17 first used an illustrative tree and kept the missing labels as a blocker.
+
+## Tree labels confirmed
+
+The user later supplied the missing children. `E` has `J` and `K`. `F` has `L` and `M`.
+`G` has `N` and `O`. Lesson 17 now shows the full exam tree with exact sequences:
+
+- BFS to `M`: `A, B, C, D, E, F, G, H, I, J, K, L, M`
+- DFS to `N`: `A, B, D, H, I, E, J, K, C, F, L, M, G, N`
+
+Lesson 05, the index, the cheat sheet, and the notes use the same tree and sequences.

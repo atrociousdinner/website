@@ -70,9 +70,8 @@
   first-order logic. Lessons 14, 15, and 16 fill those notes.
 - Chapter 3 scope stops at slide 57. Slides 58–100 cover first-order terms,
   interpretations, unification, and first-order resolution.
-- The two first internal exam Markdown files lost the lower labels of the BFS/DFS trees.
-  Lesson 17 gives the traversal method and an illustrative tree. A clear photo or edge list
-  is needed for the exact original sequences.
+- The two first internal exam Markdown files initially had faded tree labels. The user
+  confirmed the lower edges, and Lesson 17 now gives the exact BFS and DFS sequences.
 - Chapter 2 ends at alpha-beta pruning. There is no separate conclusion slide.
 - The supplied chapters do not cover probabilistic reasoning or machine learning. These
   topics are outside the current scope.

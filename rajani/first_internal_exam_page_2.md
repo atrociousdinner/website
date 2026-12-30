@@ -13,4 +13,4 @@
 3. Write a formal propositional logic for the statement, "If CPU utilization exceeds 95% or memory usage exceeds the critical limit, then workload migration begins unless the scheduler lock is enabled."
 4. Using Depth First Search, write the node sequence to reach node N starting from A.
 
-   *(Followed by a faint tree diagram rooted at **A** with an entry arrow; lower node labels are too faded to confirm reliably. Handwritten checkmarks appear next to questions 1–4.)*
+   *(Tree rooted at **A**. Child order is left to right: A→B,C; B→D,E; C→F,G; D→H,I; E→J,K; F→L,M; G→N,O. Handwritten checkmarks appear next to questions 1–4.)*

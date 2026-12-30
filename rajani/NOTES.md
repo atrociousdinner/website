@@ -11,7 +11,8 @@
 - Wants page numbers cited as sources only, not as content attribution such as
   “Ch3 Pg x says that”.
 - Added two first internal exam question pages as Markdown. Answer the questions in the
-  lessons. The traversal diagrams lost their lower labels during transcription.
+  lessons. The user supplied the missing traversal labels: `E` has `J,K`, `F` has `L,M`,
+  and `G` has `N,O`.
 - Wants the workspace hosted on the same website under `/rajani`.
 
 ## Preferences
@@ -54,9 +55,9 @@
 - The first internal exam has two question pages. Page 1 has Q9–Q12 and page 2 has Q1–Q4.
   The Wason card task appears on both pages. Lesson 17 gives full answers, and lessons 02,
   03, 05, and 12 repeat the matching exam answers.
-- The Markdown exam files preserve an entry arrow and the root `A`, but not the lower tree
-  labels. Do not invent the original BFS to M or DFS to N sequence. Lesson 17 gives the
-  method and an illustrative tree until a clear diagram or edge list arrives.
+- The first internal exam tree labels are confirmed. `A` has `B,C`. `B` has `D,E`.
+  `C` has `F,G`. `D` has `H,I`. `E` has `J,K`. `F` has `L,M`. `G` has `N,O`. Lesson 17
+  gives the exact BFS to M and DFS to N sequences.
 - The supplied `propositional_logic_practice(1).md` becomes Lesson 18. Keep the eight
   puzzles with worked truth-table and resolution answers. Clarify H's self-reference in the
   inner sanctum puzzle and compact the two large truth tables into case analyses and models.
@@ -91,7 +92,7 @@
 | `assets/quiz.js` | Instant-feedback multiple-choice quiz widget. |
 | `learning-records/0001-paper-template-and-chapter-gaps.md` | Why the plan adds two gap lessons. |
 | `learning-records/0002-chapter-3-logic-scope.md` | Chapter 3 scope, class-notes rule, and citation style. |
-| `learning-records/0003-first-internal-exam-answers.md` | Exam question coverage and the missing tree diagram limit. |
+| `learning-records/0003-first-internal-exam-answers.md` | Exam question coverage and the confirmed traversal tree. |
 | `learning-records/0004-propositional-practice-set.md` | How the supplied propositional practice set became Lesson 18. |
 
 Each lesson has a plain explanation, worked examples, exam traps, slide-style questions,

@@ -82,9 +82,11 @@ point to class notes. Lessons 14, 15, and 16 fill those notes.
 | Page 2 | Q3 | CPU, memory, and migration rule in propositional logic | 12, 17 |
 | Page 1 Q12 and page 2 Q4 | Traversal | BFS to M and DFS to N | 05, 17 |
 
-The two Markdown files preserve the questions but not readable labels below the tree root `A`.
-Lesson 17 gives the traversal method and an illustrative tree. Add the original diagram to
-replace the illustrative sequence with the exact exam sequence.
+The exam tree has root `A`. `A` has `B` and `C`. `B` has `D` and `E`. `C` has `F` and
+`G`. `D` has `H` and `I`. `E` has `J` and `K`. `F` has `L` and `M`. `G` has `N` and `O`.
+Lesson 17 gives the exact sequences. BFS to `M` is
+`A, B, C, D, E, F, G, H, I, J, K, L, M`. DFS to `N` is
+`A, B, D, H, I, E, J, K, C, F, L, M, G, N`.
 
 ## 3. One-day schedule
 

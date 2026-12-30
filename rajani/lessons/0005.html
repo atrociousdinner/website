@@ -201,16 +201,20 @@
 
   <div class="callout callout--exam">
     <span class="callout__label">First internal exam, page 1 Q12 and page 2 Q4</span>
-    <p>The Markdown question files do not contain readable labels below the root
-      <code>A</code> of the tree. The exact exam sequence needs a clear diagram. The method
-      below works for any visible tree.</p>
+    <p>The exam tree has <code>A</code> as root. <code>A</code> has <code>B</code> and
+      <code>C</code>. <code>B</code> has <code>D</code> and <code>E</code>.
+      <code>C</code> has <code>F</code> and <code>G</code>. <code>D</code> has
+      <code>H</code> and <code>I</code>. <code>E</code> has <code>J</code> and
+      <code>K</code>. <code>F</code> has <code>L</code> and <code>M</code>.
+      <code>G</code> has <code>N</code> and <code>O</code>.</p>
     <p><strong>BFS to M:</strong> use a FIFO queue. Start with <code>A</code>. Remove the
-      front node. Add its unvisited children to the back from left to right. This visits
-      one depth at a time and finds the shallowest <code>M</code>.</p>
+      front node. Add its unvisited children to the back from left to right. The exam
+      sequence is <code>A, B, C, D, E, F, G, H, I, J, K, L, M</code>.</p>
     <p><strong>DFS to N:</strong> use a LIFO stack or recursion. Follow the first unvisited
       child from left to right. Go as deep as possible. Backtrack only when a branch has no
-      unvisited child.</p>
-    <p>Lesson 17 gives a full illustrative tree with both sequences:
+      unvisited child. The exam sequence is
+      <code>A, B, D, H, I, E, J, K, C, F, L, M, G, N</code>.</p>
+    <p>Lesson 17 gives the full tree with both sequences:
       <a href="0017.html#traversal">First internal exam, traversal answer</a>.</p>
   </div>
 

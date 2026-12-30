@@ -35,8 +35,8 @@ courses.
 - **One day.** The plan uses four 90-minute passes, a timed paper, and one short recall block.
 - The primary sources are the instructor PDFs in this folder, the photographed paper, and
   the two first internal exam Markdown question pages. Chapter 3 is in scope up to slide 57,
-  “First-Order Logic”. The supplied exam Markdown lost the lower tree labels, so exact
-  traversal sequences wait for a clear diagram or edge list.
+  “First-Order Logic”. The exam tree labels are confirmed, so Lesson 17 gives the exact
+  BFS to M and DFS to N sequences.
 - The user wants plain language first and technical terms second.
 - All material must print well on paper. The reference sheet and lessons use a printer-friendly
   layout.

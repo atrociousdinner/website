@@ -378,8 +378,12 @@ O ∧ S ⇒ (B ∨ M)  ≡  (O ∧ S ∧ ¬M) ⇒ B       obstacle and speed →
 (C ∨ R) ⇒ (W ∨ L) ≡ ((C ∨ R) ∧ ¬L) ⇒ W     CPU or memory → migrate or lock</code></pre>
 
   <p><strong>BFS:</strong> FIFO queue, level by level, left to right. <strong>DFS:</strong>
-    LIFO stack or recursion, deepest branch first, then backtrack. The exam Markdown lost the
-    lower tree labels. Use the method after the diagram is readable.</p>
+    LIFO stack or recursion, deepest branch first, then backtrack.</p>
+  <p><strong>Exam tree:</strong> <code>A → B,C</code>; <code>B → D,E</code>;
+    <code>C → F,G</code>; <code>D → H,I</code>; <code>E → J,K</code>;
+    <code>F → L,M</code>; <code>G → N,O</code>.</p>
+  <p><strong>BFS to M:</strong> <code>A, B, C, D, E, F, G, H, I, J, K, L, M</code>.<br>
+    <strong>DFS to N:</strong> <code>A, B, D, H, I, E, J, K, C, F, L, M, G, N</code>.</p>
 
   <div class="callout callout--exam">
     <span class="callout__label">Final recall list</span>

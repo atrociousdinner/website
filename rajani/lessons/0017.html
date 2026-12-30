@@ -321,13 +321,16 @@
 
   <h2 id="traversal">Page 1 Q12 and Page 2 Q4 — BFS and DFS node sequences</h2>
 
-  <div class="callout callout--trap">
-    <span class="callout__label">Source limit</span>
-    <p>The two Markdown question files describe a faint tree rooted at <code>A</code>. The
-      lower node labels are missing or too faded to read. The original diagram is therefore
-      not recoverable from the text files alone. The exact node sequence for the exam tree
-      needs a clear photo or a list of edges. The method below shows how to produce the
-      sequence once those labels are known.</p>
+  <div class="callout callout--why">
+    <span class="callout__label">Exam tree edges</span>
+    <p>The root is <code>A</code>. Read each child pair from left to right:
+      <code>A</code> has <code>B</code> and <code>C</code>.
+      <code>B</code> has <code>D</code> and <code>E</code>.
+      <code>C</code> has <code>F</code> and <code>G</code>.
+      <code>D</code> has <code>H</code> and <code>I</code>.
+      <code>E</code> has <code>J</code> and <code>K</code>.
+      <code>F</code> has <code>L</code> and <code>M</code>.
+      <code>G</code> has <code>N</code> and <code>O</code>.</p>
   </div>
 
   <h3>Breadth-first search to M</h3>
@@ -365,66 +368,83 @@
   <p>When you use an explicit stack, push children in reverse order. That makes the
     leftmost child leave the stack first. State your child-order convention in the answer.</p>
 
-  <h3>Illustrative tree for the method</h3>
+  <h3>The exam tree</h3>
 
-  <p>The tree below is a <strong>worked example</strong>, not the missing exam diagram. It
-    shows how to write both sequences without guessing.</p>
+  <p>The tree below has the confirmed labels and left-to-right child order.</p>
 
   <figure>
-    <svg class="fig" viewBox="0 0 720 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="An illustrative tree for BFS and DFS. A has children B and C. B has children D and E. C has children F and G. D has children H and I. E has M. F has N.">
+    <svg class="fig" viewBox="0 0 800 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The first internal exam tree. A has children B and C. B has children D and E. C has children F and G. D has children H and I. E has children J and K. F has children L and M. G has children N and O.">
       <g stroke="currentColor" stroke-width="1.1" fill="none">
-        <path d="M360,50 L250,104"/>
-        <path d="M360,50 L470,104"/>
-        <path d="M250,104 L185,160"/>
-        <path d="M250,104 L315,160"/>
-        <path d="M470,104 L420,160"/>
-        <path d="M470,104 L525,160"/>
-        <path d="M185,160 L140,226"/>
-        <path d="M185,160 L230,226"/>
-        <path d="M420,160 L390,226"/>
-        <path d="M315,160 L310,226"/>
+        <path d="M400,40 L225,110"/>
+        <path d="M400,40 L575,110"/>
+        <path d="M225,110 L115,182"/>
+        <path d="M225,110 L285,182"/>
+        <path d="M575,110 L505,182"/>
+        <path d="M575,110 L675,182"/>
+        <path d="M115,182 L60,262"/>
+        <path d="M115,182 L155,262"/>
+        <path d="M285,182 L245,262"/>
+        <path d="M285,182 L315,262"/>
+        <path d="M505,182 L455,262"/>
+        <path d="M505,182 L545,262"/>
+        <path d="M675,182 L625,262"/>
+        <path d="M675,182 L710,262"/>
       </g>
       <g fill="var(--paper)" stroke="currentColor" stroke-width="1.2">
-        <circle cx="360" cy="40" r="17"/>
-        <circle cx="250" cy="108" r="17"/>
-        <circle cx="470" cy="108" r="17"/>
-        <circle cx="185" cy="175" r="17"/>
-        <circle cx="315" cy="175" r="17"/>
-        <circle cx="420" cy="175" r="17"/>
-        <circle cx="525" cy="175" r="17"/>
-        <circle cx="140" cy="245" r="17"/>
-        <circle cx="230" cy="245" r="17"/>
-        <circle cx="390" cy="245" r="17"/>
-        <circle cx="310" cy="245" r="17"/>
+        <circle cx="400" cy="40" r="16"/>
+        <circle cx="225" cy="110" r="16"/>
+        <circle cx="575" cy="110" r="16"/>
+        <circle cx="115" cy="182" r="16"/>
+        <circle cx="285" cy="182" r="16"/>
+        <circle cx="505" cy="182" r="16"/>
+        <circle cx="675" cy="182" r="16"/>
+        <circle cx="60" cy="262" r="16"/>
+        <circle cx="155" cy="262" r="16"/>
+        <circle cx="245" cy="262" r="16"/>
+        <circle cx="315" cy="262" r="16"/>
+        <circle cx="455" cy="262" r="16"/>
+        <circle cx="545" cy="262" r="16"/>
+        <circle cx="625" cy="262" r="16"/>
+        <circle cx="710" cy="262" r="16"/>
       </g>
       <g font-family="Georgia,serif" font-size="13" fill="currentColor" text-anchor="middle">
-        <text x="360" y="45">A</text>
-        <text x="250" y="113">B</text>
-        <text x="470" y="113">C</text>
-        <text x="185" y="180">D</text>
-        <text x="315" y="180">E</text>
-        <text x="420" y="180">F</text>
-        <text x="525" y="180">G</text>
-        <text x="140" y="250">H</text>
-        <text x="230" y="250">I</text>
-        <text x="310" y="250">M</text>
-        <text x="390" y="250">N</text>
+        <text x="400" y="45">A</text>
+        <text x="225" y="115">B</text>
+        <text x="575" y="115">C</text>
+        <text x="115" y="187">D</text>
+        <text x="285" y="187">E</text>
+        <text x="505" y="187">F</text>
+        <text x="675" y="187">G</text>
+        <text x="60" y="267">H</text>
+        <text x="155" y="267">I</text>
+        <text x="245" y="267">J</text>
+        <text x="315" y="267">K</text>
+        <text x="455" y="267">L</text>
+        <text x="545" y="267">M</text>
+        <text x="625" y="267">N</text>
+        <text x="710" y="267">O</text>
       </g>
     </svg>
-    <figcaption>Illustrative tree with left-to-right child order. Edges have unit cost.</figcaption>
+    <figcaption>The first internal exam tree with left-to-right child order. Edges have unit
+      cost.</figcaption>
   </figure>
 
-  <p><strong>BFS visit order to M:</strong> <code>A, B, C, D, E, F, G, H, I, M</code>.
-    The agent discovers and processes nodes level by level. It reaches <code>M</code> at
-    depth 3.</p>
+  <p><strong>BFS visit order to M:</strong>
+    <code>A, B, C, D, E, F, G, H, I, J, K, L, M</code>. BFS finishes depths 0, 1, and 2
+    before it starts depth 3. At depth 3 it visits <code>H</code>, <code>I</code>,
+    <code>J</code>, <code>K</code>, <code>L</code>, then <code>M</code>. It stops at
+    <code>M</code>, so <code>N</code> and <code>O</code> do not appear.</p>
 
-  <p><strong>DFS visit order to N:</strong> <code>A, B, D, H, I, E, M, C, F, N</code>.
-    DFS follows the left branch from <code>A</code> to <code>H</code>, backtracks to
-    <code>I</code>, then visits <code>E</code> and <code>M</code>. It backtracks to
-    <code>C</code>, then goes through <code>F</code> to <code>N</code>.</p>
+  <p><strong>DFS visit order to N:</strong>
+    <code>A, B, D, H, I, E, J, K, C, F, L, M, G, N</code>. DFS goes through the
+    <code>B</code> branch first. <code>D</code> gives <code>H</code> and <code>I</code>.
+    <code>E</code> gives <code>J</code> and <code>K</code>. DFS then backtracks to
+    <code>A</code> and enters the <code>C</code> branch. <code>F</code> gives
+    <code>L</code> and <code>M</code>. <code>G</code> gives <code>N</code>, where the
+    search stops before <code>O</code>.</p>
 
   <div class="callout callout--why">
-    <span class="callout__label">If the exam tree is visible</span>
+    <span class="callout__label">How to write the sequence</span>
     <p>For BFS, write nodes in queue order by level. For DFS, write nodes in recursive
       left-to-right depth order. List each node once in a tree. Do not add a node before its
       parent is processed. State whether your sequence lists nodes when they enter the
@@ -456,8 +476,9 @@
         <li><strong>BFS:</strong> FIFO queue, level by level, shallowest goal first.</li>
         <li><strong>DFS:</strong> LIFO stack or recursion, deepest branch first, then
           backtrack.</li>
-        <li><strong>Traversal totals:</strong> the supplied Markdown has no readable tree
-          below <code>A</code>. Supply a clear diagram to get the exact original sequences.</li>
+        <li><strong>Traversal totals:</strong> BFS to <code>M</code> is
+          <code>A, B, C, D, E, F, G, H, I, J, K, L, M</code>. DFS to <code>N</code> is
+          <code>A, B, D, H, I, E, J, K, C, F, L, M, G, N</code>.</li>
       </ol>
     </div>
   </details>
@@ -515,8 +536,7 @@
     <a href="../reference/cheatsheet.html">Cheat sheet</a>
   </div>
 
-  <p class="footer-note">Send a clear photo or edge list for the two exam trees. I will then
-    replace the method section with the exact BFS and DFS sequences.</p>
+  <p class="footer-note">Ask me to check your queue and stack states for either traversal.</p>
 
 </main>
 <script src="../assets/quiz.js"></script>

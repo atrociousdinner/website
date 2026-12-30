@@ -13,4 +13,4 @@
 11. Write a formal propositional logic for the statement, "If the obstacle sensor detects an object and the vehicle speed exceeds the safety threshold, then emergency braking activates unless the system is in manual override mode."
 12. Using Breadth First Search, write the node sequence to reach node M starting from A.
 
-    *(Followed by a faint tree diagram rooted at **A** with an entry arrow; lower node labels are too faded to confirm reliably.)*
+    *(Tree rooted at **A**. Child order is left to right: A→B,C; B→D,E; C→F,G; D→H,I; E→J,K; F→L,M; G→N,O.)*
