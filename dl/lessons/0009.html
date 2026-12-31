@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 09 — Feed-forward networks and activation functions</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 09 · Chapter 2, slides 21–25 · about 22 minutes</p>
+    <h1>Feed-forward networks and activation functions</h1>
+    <p class="standfirst">A feed-forward network stacks layers with no loops. Each layer
+      applies weights, a bias, and an activation. Activation choice sets what the layer can
+      output.</p>
+  </header>
+
+  <h2>Network structure</h2>
+
+  <p>A <strong>feed-forward neural network</strong> moves data in one direction:</p>
+
+  <pre><code>input layer → hidden layer(s) → output layer</code></pre>
+
+  <ul>
+    <li>There are no loops or backward connections during the forward pass.</li>
+    <li>A <strong>fully connected</strong> layer sends every unit to every unit in the next
+      layer.</li>
+    <li>Hidden layers learn new features. The training algorithm decides how to use them.</li>
+  </ul>
+
+  <figure>
+    <svg class="fig" viewBox="0 0 620 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A 3-4-4-1 feed-forward network. Three input nodes connect to four hidden nodes in the first hidden layer, which connect to four hidden nodes in the second, which connect to one output node.">
+      <g stroke="var(--rule)" stroke-width="0.9">
+        <path d="M92,70 L250,44 M92,110 L250,44 M92,150 L250,44 M92,70 L250,88 M92,110 L250,88 M92,150 L250,88 M92,70 L250,132 M92,110 L250,132 M92,150 L250,132 M92,70 L250,176 M92,110 L250,176 M92,150 L250,176"/>
+        <path d="M282,44 L406,44 M282,88 L406,44 M282,132 L406,44 M282,176 L406,44 M282,44 L406,88 M282,88 L406,88 M282,132 L406,88 M282,176 L406,88 M282,44 L406,132 M282,88 L406,132 M282,132 L406,132 M282,176 L406,132 M282,44 L406,176 M282,88 L406,176 M282,132 L406,176 M282,176 L406,176"/>
+        <path d="M438,44 L548,110 M438,88 L548,110 M438,132 L548,110 M438,176 L548,110"/>
+      </g>
+      <g fill="var(--accent-2)" stroke="var(--accent)">
+        <circle cx="76" cy="70" r="16"/><circle cx="76" cy="110" r="16"/><circle cx="76" cy="150" r="16"/>
+        <circle cx="266" cy="44" r="16"/><circle cx="266" cy="88" r="16"/><circle cx="266" cy="132" r="16"/><circle cx="266" cy="176" r="16"/>
+        <circle cx="422" cy="44" r="16"/><circle cx="422" cy="88" r="16"/><circle cx="422" cy="132" r="16"/><circle cx="422" cy="176" r="16"/>
+        <circle cx="564" cy="110" r="16"/>
+      </g>
+      <g font-family="ui-monospace,Menlo,monospace" font-size="10" fill="var(--ink-2)" text-anchor="middle">
+        <text x="76" y="202">3 inputs</text>
+        <text x="266" y="202">4 hidden</text>
+        <text x="422" y="202">4 hidden</text>
+        <text x="564" y="202">1 output</text>
+      </g>
+      <text x="310" y="20" text-anchor="middle" font-family="Georgia,serif" font-size="11" fill="var(--accent)">3-4-4-1 fully connected network</text>
+    </svg>
+    <figcaption>Every unit in one layer feeds every unit in the next layer. Hidden layers have
+      no direct contact with the outside data.</figcaption>
+  </figure>
+
+  <h2>Counting parameters</h2>
+
+  <p>For a fully connected network, each weight connects one unit to one unit in the next
+    layer. Each non-input unit also has one bias.</p>
+
+  <p>For the network <code>3-4-4-1</code>:</p>
+
+  <table>
+    <thead><tr><th>Connection</th><th class="num">Weights</th><th class="num">Biases</th></tr></thead>
+    <tbody>
+      <tr><td>Input 3 → hidden 4</td><td class="num"><code>3 × 4 = 12</code></td><td class="num">4</td></tr>
+      <tr><td>Hidden 4 → hidden 4</td><td class="num"><code>4 × 4 = 16</code></td><td class="num">4</td></tr>
+      <tr><td>Hidden 4 → output 1</td><td class="num"><code>4 × 1 = 4</code></td><td class="num">1</td></tr>
+      <tr><td><strong>Total</strong></td><td class="num"><code>12 + 16 + 4 = 32</code></td><td class="num"><code>4 + 4 + 1 = 9</code></td></tr>
+    </tbody>
+  </table>
+
+  <p>Total parameters: <code>32 + 9 = 41</code>.</p>
+
+  <h2>Hidden units and activation functions</h2>
+
+  <p>The activation function <code>g(z)</code> turns a pre-activation <code>z</code> into the
+    unit's output. Different tasks need different output ranges.</p>
+
+  <table>
+    <thead><tr><th>Function</th><th>Formula or range</th><th>Typical use</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Threshold</strong></td><td><code>1 if z ≥ 0 else 0</code></td><td>Perceptron</td></tr>
+      <tr><td><strong>Linear</strong></td><td><code>z</code></td><td>Regression output</td></tr>
+      <tr><td><strong>Sigmoid</strong></td><td><code>1 / (1 + e<sup>−z</sup>)</code>, range <code>(0,1)</code></td><td>Binary and multilabel output</td></tr>
+      <tr><td><strong>Softmax</strong></td><td><code>e<sup>z_i</sup> / Σ_j e<sup>z_j</sup></code></td><td>Multiclass output</td></tr>
+      <tr><td><strong>Tanh</strong></td><td><code>(e<sup>z</sup> − e<sup>−z</sup>) / (e<sup>z</sup> + e<sup>−z</sup>)</code>, range <code>(−1,1)</code></td><td>Hidden units</td></tr>
+      <tr><td><strong>ReLU</strong></td><td><code>max(0, z)</code></td><td>Default hidden unit</td></tr>
+      <tr><td><strong>Leaky ReLU</strong></td><td><code>max(0.01z, z)</code></td><td>Avoids dead units</td></tr>
+    </tbody>
+  </table>
+
+  <p>Weights set a sigmoid's steepness. The bias shifts the curve left or right.</p>
+
+  <p>For loss functions, the slides add two rules. Use cross-entropy loss with sigmoid or
+    softmax outputs. Use squared error for regression.</p>
+
+  <h2>Architecture design</h2>
+
+  <ul>
+    <li><strong>Depth</strong> is the number of layers.</li>
+    <li><strong>Width</strong> is the number of units in a layer.</li>
+    <li><strong>Universal approximation:</strong> one hidden layer with enough units can
+      approximate any continuous function on a bounded region.</li>
+    <li>Universal approximation does not guarantee that training will find the function or
+      that the network will generalize.</li>
+    <li>Deeper networks can express some functions with far fewer units, but they can be
+      harder to train.</li>
+    <li>Choose depth and width with validation error.</li>
+  </ul>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Choosing an output activation</span>
+    <p>Regression predicts one real value, so use a linear output. One yes/no label uses one
+      sigmoid output. Several independent labels can each use a sigmoid (multilabel). One label
+      from many classes uses softmax (multiclass).</p>
+  </div>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Common mistakes</span>
+    <p><strong>Forget the output biases.</strong> In 3-4-4-1, the output node has its own bias.</p>
+    <p><strong>Use softmax for binary output.</strong> Softmax is for choosing among multiple
+      classes. One binary target uses sigmoid.</p>
+    <p><strong>Assume universal approximation solves training.</strong> It only says a suitable
+      function exists in the network class. Learning and generalisation are separate issues.</p>
+  </div>
+
+  <h2>Recall</h2>
+
+  <details>
+    <summary>Recall from memory: network count and activation table</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <ul>
+        <li>Feed-forward: input → hidden layers → output, with no loops. Fully connected
+          means every unit feeds every unit in the next layer.</li>
+        <li>3-4-4-1: 32 weights and 9 biases, 41 parameters total.</li>
+        <li>Threshold for perceptron. Linear for regression. Sigmoid for binary or multilabel.
+          Softmax for multiclass. Tanh for hidden units. ReLU is the default hidden activation.
+          Leaky ReLU avoids dead units.</li>
+        <li>Depth is layer count. Width is units per layer. Choose both with validation error.</li>
+        <li>Universal approximation: one wide hidden layer can approximate any continuous
+          function on a bounded region. It does not guarantee training or generalisation.</li>
+      </ul>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <details class="plain">
+    <summary><strong>Count the parameters in a <code>4-5-3</code> fully connected network.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Weights: <code>4 × 5 = 20</code> plus <code>5 × 3 = 15</code>, total 35. Biases:
+        <code>5 + 3 = 8</code>. Total parameters: <code>35 + 8 = 43</code>.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Which activation is best for a multiclass output layer?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Softmax. Its outputs are non-negative and sum to 1, so they form a probability
+        distribution over the classes.</p>
+    </div>
+  </details>
+
+  <div class="quiz" data-answer="1" data-why="Yes. The 3-4-4-1 network has 32 weights and 9 biases for 41 parameters.">
+    <p class="quiz__q">How many parameters does a fully connected <code>3-4-4-1</code> network have?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">32</button>
+      <button class="quiz__opt">41</button>
+      <button class="quiz__opt">36</button>
+      <button class="quiz__opt">45</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. Softmax converts scores into a probability distribution over multiple classes.">
+    <p class="quiz__q">Which activation suits a multiclass output layer?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Threshold</button>
+      <button class="quiz__opt">ReLU</button>
+      <button class="quiz__opt">Linear</button>
+      <button class="quiz__opt">Softmax</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. ReLU is the default hidden unit, and Leaky ReLU helps avoid dead units.">
+    <p class="quiz__q">Which activation is the default for hidden units in the deck?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">ReLU</button>
+      <button class="quiz__opt">Sigmoid</button>
+      <button class="quiz__opt">Threshold</button>
+      <button class="quiz__opt">Softmax</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="nav">
+    <a href="0008.html">← Lesson 08</a>
+    <a href="../index.html">All lessons</a>
+    <a href="0010.html">Lesson 10 →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Ask me to check a parameter count or to match an activation function
+    to a task.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 14 — Mixed practice and final recall</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 14 · All topics · final practice · about 30 minutes</p>
+    <h1>Mixed practice and final recall</h1>
+    <p class="standfirst">Attempt these questions without notes. Then check the answers.
+      Finish by writing the four paper answers from memory.</p>
+  </header>
+
+  <h2>How to use this set</h2>
+
+  <p>Work on blank paper. Give each question a time limit. Do not open a lesson until you
+    finish an answer. Then compare your answer with the model. Mark the first missing step.</p>
+
+  <table>
+    <thead><tr><th>Part</th><th>Question</th><th class="num">Marks</th><th class="num">Suggested time</th></tr></thead>
+    <tbody>
+      <tr><td>A</td><td>Overfitting, underfitting, and capacity</td><td class="num">5</td><td class="num">10 min</td></tr>
+      <tr><td>B</td><td>SVD and PCA</td><td class="num">5</td><td class="num">10 min</td></tr>
+      <tr><td>C</td><td>Numerical sigmoid MLP</td><td class="num">5</td><td class="num">10 min</td></tr>
+      <tr><td>D</td><td>Chain rule, gradient descent, learning rate, momentum</td><td class="num">10</td><td class="num">18 min</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Part A — Generalisation (5 marks)</h2>
+
+  <p><strong>Question.</strong> Explain overfitting and underfitting. How does model capacity
+    influence both states? Give two fixes for each state.</p>
+
+  <details class="plain">
+    <summary><strong>Show the model answer to Part A</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <p>Generalisation is performance on unseen data. Capacity is the ability to fit a wide
+        variety of functions. Underfitting means training error is too high. The model is too
+        simple and has high bias. Fixes are more capacity or features, longer training, and
+        less regularisation. Overfitting means low training error but a large train–test gap.
+        The model fits noise and has high variance. Fixes are more data, regularisation,
+        dropout, and early stopping.</p>
+      <p>Low capacity causes underfitting. Increasing capacity lowers bias and training
+        error. Too much capacity raises variance and can cause overfitting. More complexity
+        usually lowers bias and raises variance. Choose capacity with validation error.</p>
+    </div>
+  </details>
+
+  <h2>Part B — SVD and PCA (5 marks)</h2>
+
+  <p><strong>Question.</strong> Define SVD and PCA. State how they relate. Give one primary
+    application for each in deep learning or data processing.</p>
+
+  <details class="plain">
+    <summary><strong>Show the model answer to Part B</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <p>SVD writes any real <code>m × n</code> matrix as <code>A = UΣVᵀ</code>. <code>U</code>
+        and <code>V</code> are orthogonal. <code>Σ</code> holds non-negative singular values
+        in descending order. Keeping the top <code>k</code> values gives the best
+        rank-<code>k</code> approximation <code>A_k = U_kΣ_kV_kᵀ</code>.</p>
+      <p>PCA centers data and finds orthogonal directions of maximum variance. The first
+        component captures the most variance. Later components capture the most remaining
+        variance. Keep the top <code>k</code> for a lower-dimensional projection.</p>
+      <p>For centered data <code>X = UΣVᵀ</code>, the columns of <code>V</code> are the
+        principal directions. Squared singular values are proportional to captured variance.
+        PCA is a statistical use of the SVD of centered data.</p>
+      <p>SVD application: low-rank compression of a weight matrix or embedding table. PCA
+        application: dimensionality reduction and visualization of data.</p>
+    </div>
+  </details>
+
+  <h2>Part C — Numerical MLP (5 marks)</h2>
+
+  <p><strong>Question.</strong> A network has two inputs, two sigmoid hidden units, and one
+    sigmoid output. Biases are zero. Use <code>x₁ = 0.5</code>, <code>x₂ = 0.1</code>,
+    <code>w₁₁ = 0.2</code>, <code>w₁₂ = −0.3</code>, <code>w₂₁ = 0.4</code>,
+    <code>w₂₂ = 0.1</code>, <code>v₁ = 0.5</code>, and <code>v₂ = −0.2</code>. The paper
+    defines <code>w<sub>ij</sub></code> from input <code>i</code> to hidden neuron
+    <code>j</code>. Find each hidden pre-activation, each hidden activation, the output
+    pre-activation, and the final output.</p>
+
+  <details class="plain">
+    <summary><strong>Show the model answer to Part C</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <pre><code>z_h1 = w₁₁x₁ + w₂₁x₂ = 0.2(0.5) + 0.4(0.1) = 0.14
+a_h1 = σ(0.14) = 0.5349
+
+z_h2 = w₁₂x₁ + w₂₂x₂ = −0.3(0.5) + 0.1(0.1) = −0.14
+a_h2 = σ(−0.14) = 0.4651
+
+z_out = v₁a_h1 + v₂a_h2
+      = 0.5(0.5349) − 0.2(0.4651)
+      = 0.1744
+
+y = σ(0.1744) = 0.5435</code></pre>
+      <p>Check the indices first. Hidden neuron 1 uses <code>w₁₁</code> and
+        <code>w₂₁</code>.</p>
+    </div>
+  </details>
+
+  <h2>Part D — Chain rule, gradient descent, and momentum (10 marks)</h2>
+
+  <p><strong>Question (a), 5 marks.</strong> Explain the chain rule in backpropagation. Why
+    is it essential for training deep networks?</p>
+
+  <p><strong>Question (b), 5 marks.</strong> Explain gradient descent. Discuss the learning
+    rate and momentum for efficient convergence and avoiding local minima.</p>
+
+  <details class="plain">
+    <summary><strong>Show the model answer to Part D</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <p><strong>(a)</strong> Backpropagation applies the chain rule from the loss backward.
+        For a composition <code>y = g(z)</code> and <code>z = f(x)</code>,
+        <code>dy/dx = (dy/dz)(dz/dx)</code>. For a sigmoid neuron,
+        <code>dL/dw = (dL/dŷ)(dŷ/dz)(dz/dw)</code>. When several paths reach one weight, their
+        contributions add.</p>
+      <p>A deep network is a long composition of functions. The chain rule breaks the
+        gradient into local derivatives at each layer. Each layer passes an error signal
+        backward and reuses forward activations. One backward sweep computes all parameter
+        gradients at cost comparable to one forward pass. Without this reuse, computing
+        gradients for millions of parameters would be too slow. Deep networks could not be
+        trained efficiently.</p>
+      <p><strong>(b)</strong> Gradient descent starts with random parameters. It predicts,
+        computes the loss and gradient, and updates
+        <code>θ := θ − α∇J(θ)</code>. It repeats until the gradient is small, a fixed iteration
+        count is reached, or validation loss stops falling. Batch descent uses all examples.
+        SGD uses one example. Mini-batch uses a small batch. Batch is stable but slow. SGD is
+        fast and noisy. Mini-batch balances both.</p>
+      <p>The learning rate <code>α</code> sets the step size. Too small gives slow progress.
+        Too large overshoots, oscillates, or diverges. A suitable rate decreases the loss
+        steadily and reaches the global minimum of a convex cost. Non-convex losses can have
+        local minima and saddle points.</p>
+      <p>Momentum adds a running velocity:
+        <code>v_t = βv_(t−1) + α∇J(θ_(t−1))</code> and
+        <code>θ_t = θ_(t−1) − v_t</code>. It smooths noisy updates, dampens oscillation in
+        steep valleys, and speeds consistent directions. It helps cross flat regions and
+        shallow local minima or saddle points. It improves convergence but does not guarantee
+        the global minimum.</p>
+    </div>
+  </details>
+
+  <h2>Quick calculations</h2>
+
+  <details class="plain">
+    <summary><strong>Compute softmax for scores <code>[2, 0]</code>.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p><code>e² = 7.389</code>, <code>e⁰ = 1</code>, sum <code>= 8.389</code>.
+        Probabilities are <code>0.8808</code> and <code>0.1192</code>.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Compute <code>P(are | apple)</code> from the grammar table.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>The apple row total is <code>0.60 + 0.05 = 0.65</code>. The joint for apple and are
+        is <code>0.05</code>. Thus <code>P(are | apple) = 0.05 / 0.65 = 0.0769</code>.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Compute <code>σ(0)</code> and <code>σ′(0)</code>.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p><code>σ(0) = 0.5</code> and <code>σ′(0) = 0.5(1 − 0.5) = 0.25</code>.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Count the parameters in a <code>2-3-1</code> network.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Weights: <code>2 × 3 = 6</code> plus <code>3 × 1 = 3</code>, total 9. Biases:
+        <code>3 + 1 = 4</code>. Total parameters: <code>13</code>.</p>
+    </div>
+  </details>
+
+  <h2>Final recall</h2>
+
+  <details>
+    <summary>Recall from memory: one-line answers for every formula</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <ul>
+        <li>Neuron: <code>z = Σ w_i x_i + b</code>, output <code>g(z)</code>.</li>
+        <li>Perceptron: output 1 if <code>z ≥ 0</code>, else 0. Bias is negative threshold.</li>
+        <li>Perceptron update: <code>w ← w + η(y − ŷ)x</code>, <code>b ← b + η(y − ŷ)</code>.</li>
+        <li>Softmax: <code>e<sup>z_i</sup> / Σ_j e<sup>z_j</sup></code>.</li>
+        <li>Sigmoid: <code>1 / (1 + e<sup>−x</sup>)</code>. Derivative:
+          <code>σ(x)(1 − σ(x))</code>.</li>
+        <li>Softplus: <code>ln(1 + e<sup>x</sup>)</code>. Derivative: <code>σ(x)</code>.</li>
+        <li>Gradient descent: <code>θ := θ − α∇J(θ)</code>.</li>
+        <li>Squared error: <code>L = ½(ŷ − y)²</code>. Sigmoid gradient factor:
+          <code>(ŷ − y)ŷ(1 − ŷ)x</code>.</li>
+        <li>Chain rule: <code>dL/dw = (dL/dŷ)(dŷ/dz)(dz/dw)</code>.</li>
+        <li>Momentum: <code>v_t = βv_(t−1) + α∇J</code>, <code>θ_t = θ_(t−1) − v_t</code>.</li>
+        <li>SVD: <code>A = UΣVᵀ</code>. PCA: maximum-variance orthogonal directions from
+          centered data.</li>
+        <li>Capacity: low capacity underfits with high bias. High capacity can overfit with
+          high variance.</li>
+      </ul>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <div class="quiz" data-answer="2" data-why="Yes. Underfitting means the training error stays high because the model has too little capacity.">
+    <p class="quiz__q">Training error is high and test error is also high. What is the problem?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">High variance</button>
+      <button class="quiz__opt">Too much dropout</button>
+      <button class="quiz__opt">Underfitting</button>
+      <button class="quiz__opt">A test-set leak</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. Hidden neuron 1 uses w11 and w21 because w_ij connects input i to hidden neuron j.">
+    <p class="quiz__q">In paper Q3, which weight pair feeds hidden neuron 1?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>w₁₁</code> and <code>w₂₁</code></button>
+      <button class="quiz__opt"><code>w₁₁</code> and <code>w₁₂</code></button>
+      <button class="quiz__opt"><code>w₁₂</code> and <code>w₂₂</code></button>
+      <button class="quiz__opt"><code>w₂₁</code> and <code>w₂₂</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. Momentum is a running velocity built from past gradients. It smooths updates and helps cross shallow local minima.">
+    <p class="quiz__q">Which statement about momentum is correct?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">It replaces the loss function</button>
+      <button class="quiz__opt">It removes the need for a learning rate</button>
+      <button class="quiz__opt">It guarantees the global minimum</button>
+      <button class="quiz__opt">It uses past gradients to smooth updates</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="1" data-why="Yes. For centered data, the columns of V give the principal directions and squared singular values are proportional to variance.">
+    <p class="quiz__q">How do the singular values relate to PCA?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">They are all equal to one</button>
+      <button class="quiz__opt">Their squares are proportional to captured variance</button>
+      <button class="quiz__opt">They give the labels of the data</button>
+      <button class="quiz__opt">They replace the mean subtraction</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="nav">
+    <a href="0013.html">← Lesson 13</a>
+    <a href="../index.html">All lessons</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+    <a href="../paper_model_answers.md">Paper answers</a>
+  </div>
+
+  <p class="footer-note">Ask me to mark the full paper attempt and list your three weak spots
+    before the exam.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

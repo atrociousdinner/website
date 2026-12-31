@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 10 — Gradient-based learning and worked passes</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 10 · Chapter 2, slides 26–31 · about 25 minutes</p>
+    <h1>Gradient-based learning and worked passes</h1>
+    <p class="standfirst">Training starts with random weights. A forward pass computes the
+      loss. A backward pass computes gradients. One update lowers the loss, and then the loop
+      repeats.</p>
+  </header>
+
+  <h2>The training loop</h2>
+
+  <ul>
+    <li><strong>Initialise</strong> the weights randomly. All-zero weights leave hidden units
+      identical.</li>
+    <li><strong>Predict</strong> with a forward pass.</li>
+    <li><strong>Measure</strong> the loss.</li>
+    <li><strong>Backpropagate</strong> the gradient to every parameter.</li>
+    <li><strong>Update</strong> each parameter against its gradient.</li>
+    <li><strong>Stop</strong> when the gradient is close to zero, after a fixed number of
+      iterations, or when validation loss stops falling.</li>
+  </ul>
+
+  <p>If the step is too large, the update overshoots. If the step is too small, training is
+    slow. Non-convex losses can trap descent in local minima or saddle points.</p>
+
+  <p>For the loss, use cross-entropy with sigmoid or softmax outputs. Use squared error for
+    regression.</p>
+
+  <figure>
+    <svg class="fig" viewBox="0 0 620 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Computation graph for one sigmoid neuron. Input x and weight w form z, z goes through sigmoid to y hat, and y hat with target y forms loss L. Gradients flow backward along the same paths.">
+      <defs>
+        <marker id="a10" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M0,1.5 L9,5 L0,8.5 z" fill="currentColor"/>
+        </marker>
+      </defs>
+      <g stroke="currentColor" fill="none" marker-end="url(#a10)">
+        <path d="M110,55 L192,74"/><path d="M110,105 L192,86"/>
+        <path d="M258,80 L326,80"/><path d="M394,80 L454,80"/><path d="M486,80 L540,80"/>
+      </g>
+      <g font-family="Georgia,serif" font-size="13" fill="currentColor" text-anchor="middle">
+        <circle cx="84" cy="48" r="20" fill="var(--paper-2)" stroke="currentColor"/><text x="84" y="53">x</text>
+        <circle cx="84" cy="112" r="20" fill="var(--paper-2)" stroke="currentColor"/><text x="84" y="117">w</text>
+        <circle cx="224" cy="80" r="32" fill="var(--accent-2)" stroke="var(--accent)"/><text x="224" y="76">z = wx</text><text x="224" y="92" font-size="10">+ b</text>
+        <circle cx="360" cy="80" r="34" fill="var(--paper-2)" stroke="currentColor"/><text x="360" y="76">ŷ = σ(z)</text>
+        <circle cx="470" cy="80" r="28" fill="var(--paper-2)" stroke="currentColor"/><text x="470" y="85">y</text>
+        <circle cx="562" cy="80" r="30" fill="var(--accent-2)" stroke="var(--accent)"/><text x="562" y="76">L</text><text x="562" y="92" font-size="9">loss</text>
+      </g>
+      <text x="470" y="126" font-size="10" font-family="ui-monospace,Menlo,monospace" fill="var(--ink-3)" text-anchor="middle">target</text>
+      <text x="300" y="24" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" fill="var(--accent)">Forward: left to right. Backward: right to left, multiplying local derivatives.</text>
+    </svg>
+    <figcaption>Each edge carries a value forward and a derivative backward. The chain rule
+      joins them.</figcaption>
+  </figure>
+
+  <h2>Worked example — one forward and backward pass (target 0.95)</h2>
+
+  <p>Given <code>x = 1</code>, <code>w = 0.5</code>, <code>b = 1</code>, target
+    <code>y = 0.95</code>, learning rate <code>η = 0.1</code>, and loss
+    <code>L = ½(ŷ − y)²</code>.</p>
+
+  <h3>Forward pass</h3>
+
+  <pre><code>z = wx + b
+  = 0.5(1) + 1
+  = 1.5
+
+ŷ = σ(1.5)
+  = 1 / (1 + e^(−1.5))
+  = 0.817574
+
+L = ½(ŷ − y)²
+  = ½(0.817574 − 0.95)²
+  = 0.008767</code></pre>
+
+  <h3>Backward pass</h3>
+
+  <p>Use the chain rule for the weight:</p>
+
+  <pre><code>dL/dw = (dL/dŷ)(dŷ/dz)(dz/dw)
+
+dL/dŷ = ŷ − y          = −0.132426
+dŷ/dz = ŷ(1 − ŷ)       = 0.149146
+dz/dw = x              = 1
+
+dL/dw = (−0.132426)(0.149146)(1)
+      = −0.019751</code></pre>
+
+  <p>The bias has <code>dz/db = 1</code>. Thus <code>dL/db = −0.019751</code> as well.</p>
+
+  <h3>Update</h3>
+
+  <pre><code>w_new = w − η (dL/dw)
+      = 0.5 − 0.1(−0.019751)
+      = 0.501975
+
+b_new = b − η (dL/db)
+      = 1 − 0.1(−0.019751)
+      = 1.001975</code></pre>
+
+  <p>The gradient is negative. Subtracting a negative moves both parameters up.</p>
+
+  <h3>Check the loss after the update</h3>
+
+  <pre><code>z_new = 0.501975(1) + 1.001975 = 1.503951
+ŷ_new = σ(1.503951) ≈ 0.81816
+L_new = ½(0.81816 − 0.95)² ≈ 0.008690</code></pre>
+
+  <p>The loss fell from <code>0.008767</code> to <code>0.008690</code>. The update moved in
+    the right direction.</p>
+
+  <h2>Second example — two iterations with target 0</h2>
+
+  <p>Given <code>x = 1</code>, <code>y = 0</code>, start <code>w = 0.5</code>,
+    <code>b = 0</code>, <code>η = 0.1</code>.</p>
+
+  <table>
+    <thead>
+      <tr><th>Iteration</th><th class="num">ŷ</th><th class="num">Loss</th><th class="num">Gradient</th><th class="num">New w</th><th class="num">New b</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>1</td><td class="num">0.6225</td><td class="num">0.1937</td><td class="num">0.1463</td><td class="num">0.4854</td><td class="num">−0.0146</td></tr>
+      <tr><td>2</td><td class="num">0.6156</td><td class="num">0.1895</td><td class="num">0.1457</td><td class="num">0.4708</td><td class="num">−0.0292</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Iteration 1 in steps</h3>
+
+  <pre><code>z = 0.5
+ŷ = σ(0.5) = 0.6225
+L = ½(0.6225 − 0)² = 0.1937
+
+dL/dw = (ŷ − y) ŷ(1 − ŷ) x
+      = 0.6225 × 0.6225(1 − 0.6225) × 1
+      = 0.6225 × 0.2366
+      = 0.1463
+
+w = 0.5 − 0.1(0.1463) = 0.4854
+b = 0 − 0.1(0.1463) = −0.0146</code></pre>
+
+  <h3>Iteration 2 in steps</h3>
+
+  <pre><code>z = 0.4854(1) + (−0.0146) = 0.4708
+ŷ = σ(0.4708) = 0.6156
+L = ½(0.6156)² = 0.1895
+
+Gradient = 0.6156 × 0.6156(1 − 0.6156)
+         = 0.6156 × 0.2366
+         = 0.1457
+
+w = 0.4854 − 0.1(0.1457) = 0.4708
+b = −0.0146 − 0.1(0.1457) = −0.0292</code></pre>
+
+  <p>The target is 0. The output is too high, so the gradient is positive. The update lowers
+    both weights. The loss falls from <code>0.1937</code> to <code>0.1895</code>.</p>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Gradient sign traps</span>
+    <p><strong>Negative gradient means move up.</strong> The update subtracts the gradient,
+      so a negative derivative increases the parameter.</p>
+    <p><strong>Squared error has a factor of ½.</strong> It cancels the power 2 in the
+      derivative. Without the ½, the gradient doubles.</p>
+    <p><strong>The bias derivative uses <code>dz/db = 1</code>.</strong> It equals the weight
+      derivative only when <code>x = 1</code>.</p>
+  </div>
+
+  <h2>Recall</h2>
+
+  <details>
+    <summary>Recall from memory: the target-0.95 pass and the target-0 table</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <ul>
+        <li>Forward: <code>z = 1.5</code>, <code>ŷ = 0.817574</code>,
+          <code>L = 0.008767</code>.</li>
+        <li>Derivative factors: <code>dL/dŷ = −0.132426</code>,
+          <code>dŷ/dz = 0.149146</code>, <code>dz/dw = 1</code>.</li>
+        <li>Gradient: <code>−0.019751</code> for both weight and bias.</li>
+        <li>New values: <code>w = 0.501975</code>, <code>b = 1.001975</code>.</li>
+        <li>New check: <code>ŷ ≈ 0.81816</code>, <code>L ≈ 0.008690</code>.</li>
+        <li>Target 0, iteration 1: <code>ŷ = 0.6225</code>, <code>L = 0.1937</code>,
+          gradient <code>0.1463</code>, <code>w = 0.4854</code>, <code>b = −0.0146</code>.</li>
+        <li>Target 0, iteration 2: <code>ŷ = 0.6156</code>, <code>L = 0.1895</code>,
+          gradient <code>0.1457</code>, <code>w = 0.4708</code>, <code>b = −0.0292</code>.</li>
+      </ul>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <details class="plain">
+    <summary><strong>For <code>x = 2</code>, <code>w = 0.5</code>, <code>b = 0</code>, <code>y = 0</code>, compute <code>z</code> and <code>ŷ</code>.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p><code>z = 0.5(2) + 0 = 1</code>. <code>ŷ = σ(1) = 0.7311</code>.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Does a negative gradient move a weight up or down?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Up. The update is <code>w − η∇L</code>. If <code>∇L &lt; 0</code>, subtracting a
+        negative adds a positive step.</p>
+    </div>
+  </details>
+
+  <div class="quiz" data-answer="2" data-why="Yes. The forward pass gives z equal to 1.5, y hat equal to 0.817574, and loss equal to 0.008767.">
+    <p class="quiz__q">For the target-0.95 example, what is the forward loss before the update?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>0.008690</code></button>
+      <button class="quiz__opt"><code>−0.019751</code></button>
+      <button class="quiz__opt"><code>0.008767</code></button>
+      <button class="quiz__opt"><code>0.149146</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. The update is w minus the learning rate times the gradient. The negative gradient raises w to 0.501975.">
+    <p class="quiz__q">In the target-0.95 example, why does the weight increase?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">The gradient is negative</button>
+      <button class="quiz__opt">The gradient is positive</button>
+      <button class="quiz__opt">The target is smaller than the output</button>
+      <button class="quiz__opt">The bias is zero</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. Squared error suits regression, while cross-entropy pairs with sigmoid or softmax outputs.">
+    <p class="quiz__q">Which loss pairs with a sigmoid or softmax output?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Squared error for both</button>
+      <button class="quiz__opt">Absolute error</button>
+      <button class="quiz__opt">Hinge loss only</button>
+      <button class="quiz__opt">Cross-entropy</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="nav">
+    <a href="0009.html">← Lesson 09</a>
+    <a href="../index.html">All lessons</a>
+    <a href="0011.html">Lesson 11 →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Ask me to mark your step-by-step forward and backward pass, or to
+    explain the sign of one gradient.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

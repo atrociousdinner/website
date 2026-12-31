@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 04 — Common functions and gradient descent</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 04 · Chapter 1, slides 18–24 · about 25 minutes</p>
+    <h1>Common functions and gradient descent</h1>
+    <p class="standfirst">Sigmoid and softplus turn scores into useful ranges. Gradient descent
+      lowers a loss by stepping against the gradient. The learning rate sets the step size.</p>
+  </header>
+
+  <h2>Sigmoid, softplus, and logit</h2>
+
+  <table>
+    <thead><tr><th>Function</th><th>Formula</th><th>Range</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Sigmoid</strong></td><td><code>σ(x) = 1 / (1 + e<sup>−x</sup>)</code></td><td><code>(0, 1)</code></td></tr>
+      <tr><td><strong>Softplus</strong></td><td><code>ζ(x) = ln(1 + e<sup>x</sup>)</code></td><td><code>(0, ∞)</code></td></tr>
+      <tr><td><strong>Logit</strong></td><td><code>σ<sup>−1</sup>(p) = ln(p / (1 − p))</code></td><td>Real line</td></tr>
+    </tbody>
+  </table>
+
+  <p>Useful identities from the slides:</p>
+
+  <ul>
+    <li><code>σ′(x) = σ(x)(1 − σ(x))</code></li>
+    <li><code>1 − σ(x) = σ(−x)</code></li>
+    <li><code>ln σ(x) = −ζ(−x)</code></li>
+    <li><code>ζ′(x) = σ(x)</code></li>
+    <li><code>ζ(x) − ζ(−x) = x</code></li>
+  </ul>
+
+  <h2>Worked example — sigmoid and softplus at x = 2.5</h2>
+
+  <p>A grammar check scores the token “are” in “The apple are bad” as <code>x = 2.5</code>.</p>
+
+  <pre><code>σ(2.5) = 1 / (1 + e^(−2.5))
+       = 1 / (1 + 0.082)
+       = 0.924
+
+ζ(2.5) = ln(1 + e^(2.5))
+       = ln(13.182)
+       = 2.579</code></pre>
+
+  <p>The grammar rule flags “are” when <code>σ(x) &gt; 0.5</code>. Here
+    <code>0.924 &gt; 0.5</code>, so the token is flagged as an error and “is” is suggested.</p>
+
+  <figure>
+    <svg class="fig" viewBox="0 0 620 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Sigmoid curve rising from 0 to 1 with the point at x equals 2.5 and y equals 0.924 marked.">
+      <g stroke="var(--rule)" stroke-width="1">
+        <line x1="80" y1="118" x2="560" y2="118"/>
+        <line x1="80" y1="22" x2="80" y2="118"/>
+        <line x1="80" y1="52" x2="560" y2="52" stroke-dasharray="4 4"/>
+      </g>
+      <path d="M92,116 C180,116 215,112 270,88 C320,66 350,46 405,35 C460,27 500,25 548,25" fill="none" stroke="var(--accent)" stroke-width="2.2"/>
+      <circle cx="430" cy="32" r="4.5" fill="var(--accent)"/>
+      <g font-family="ui-monospace,Menlo,monospace" font-size="9.5" fill="var(--ink-3)">
+        <text x="430" y="20" text-anchor="middle">(2.5, 0.924)</text>
+        <text x="560" y="136" text-anchor="end">x</text>
+        <text x="70" y="30" text-anchor="end">1</text>
+        <text x="70" y="55" text-anchor="end">0.5</text>
+        <text x="70" y="121" text-anchor="end">0</text>
+      </g>
+      <text x="310" y="144" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" fill="var(--accent)">The threshold at 0.5 turns the score into an error flag.</text>
+    </svg>
+    <figcaption>Sigmoid maps any real score into <code>(0, 1)</code>. A threshold of <code>0.5</code>
+      makes a binary decision.</figcaption>
+  </figure>
+
+  <h2>Gradient-based optimisation</h2>
+
+  <p>A model has parameters <code>θ</code> and a loss <code>J(θ)</code>. The gradient
+    <code>∂J/∂θ</code> points toward the steepest increase of the loss. To lower the loss,
+    step in the opposite direction:</p>
+
+  <pre><code>θ_j := θ_j − α ∂J/∂θ_j</code></pre>
+
+  <p>The symbol <code>α</code> is the learning rate. For linear regression with prediction
+    <code>h(x) = θᵀx</code> and squared error over examples:</p>
+
+  <pre><code>J(θ) = ½ Σ_i (h(x^(i)) − y^(i))²</code></pre>
+
+  <p>For one example, the update becomes:</p>
+
+  <pre><code>θ_j := θ_j + α (y − h(x)) x_j</code></pre>
+
+  <h2>Worked derivation — update rule for one example</h2>
+
+  <p>For one example, the loss is <code>J(θ) = ½(h(x) − y)²</code>.</p>
+
+  <ol>
+    <li>Differentiate the square:
+      <code>∂J/∂θ_j = (h(x) − y) · ∂h(x)/∂θ_j</code>.</li>
+    <li>Use <code>h(x) = Σ_i θ_i x_i</code>. Then
+      <code>∂h(x)/∂θ_j = x_j</code>.</li>
+    <li>Thus <code>∂J/∂θ_j = (h(x) − y) x_j</code>.</li>
+    <li>Substitute into gradient descent:
+      <code>θ_j := θ_j − α(h(x) − y)x_j</code>.</li>
+    <li>Rewrite with the sign flipped:
+      <code>θ_j := θ_j + α(y − h(x))x_j</code>.</li>
+  </ol>
+
+  <p>The update adds a correction in the input direction when the prediction is too low. It
+    subtracts a correction when the prediction is too high.</p>
+
+  <div class="callout callout--why">
+    <span class="callout__label">The training loop</span>
+    <p><strong>Initialise → predict → loss → gradient → update → repeat.</strong> Stop when the
+      gradient is close to zero, after a fixed number of steps, or when validation loss stops
+      falling.</p>
+  </div>
+
+  <h2>Batch, stochastic, and mini-batch descent</h2>
+
+  <table>
+    <thead><tr><th>Method</th><th>Data per update</th><th>Behaviour</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Batch</strong></td><td>All examples</td><td>Smooth and stable. Slow and memory-heavy.</td></tr>
+      <tr><td><strong>Stochastic (SGD)</strong></td><td>One random example</td><td>Fast and noisy. May escape local minima.</td></tr>
+      <tr><td><strong>Mini-batch</strong></td><td>A small batch, for example 32 or 64</td><td>Balance of both. GPU-friendly and most common.</td></tr>
+    </tbody>
+  </table>
+
+  <p>With a suitable learning rate, batch descent reaches the global minimum of a convex
+    cost. A learning rate that is too small makes training slow. A rate that is too large
+    overshoots.</p>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Sign and scale traps</span>
+    <p><strong>Gradient descent subtracts the gradient.</strong> The update uses
+      <code>θ − α∇J</code>. A plus sign moves uphill.</p>
+    <p><strong>The one-example update flips the sign.</strong>
+      <code>θ + α(y − h(x))x</code> equals <code>θ − α(h(x) − y)x</code>.</p>
+    <p><strong>Batch does not mean one epoch.</strong> Batch uses all examples in each single
+      update. One epoch is one full pass over the data.</p>
+  </div>
+
+  <h2>Recall</h2>
+
+  <details>
+    <summary>Recall from memory: sigmoid, softplus, and the update rule</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <ul>
+        <li><code>σ(x) = 1 / (1 + e<sup>−x</sup>)</code>, range <code>(0,1)</code>.</li>
+        <li><code>ζ(x) = ln(1 + e<sup>x</sup>)</code>, range <code>(0,∞)</code>.</li>
+        <li><code>σ′(x) = σ(x)(1 − σ(x))</code> and <code>ζ′(x) = σ(x)</code>.</li>
+        <li><code>σ(2.5) = 0.924</code> and <code>ζ(2.5) = 2.579</code>.</li>
+        <li>General step: <code>θ_j := θ_j − α ∂J/∂θ_j</code>.</li>
+        <li>One-example squared-error update:
+          <code>θ_j := θ_j + α(y − h(x))x_j</code>.</li>
+        <li>Batch uses all data. SGD uses one example. Mini-batch uses a small batch.</li>
+      </ul>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <details class="plain">
+    <summary><strong>Compute <code>σ(0)</code> and <code>σ′(0)</code>.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p><code>σ(0) = 1 / (1 + 1) = 0.5</code>.
+        <code>σ′(0) = 0.5(1 − 0.5) = 0.25</code>.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>One example has <code>x = 2</code>, <code>y = 3</code>, prediction <code>h(x) = 2</code>, and <code>α = 0.1</code>. Update the weight.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p><code>y − h(x) = 3 − 2 = 1</code>. The update is
+        <code>θ := θ + 0.1 × 1 × 2 = θ + 0.2</code>. The prediction was too low, so the
+        weight moves up.</p>
+    </div>
+  </details>
+
+  <div class="quiz" data-answer="1" data-why="Yes. Sigma of 2.5 is 1 divided by 1 plus e to the negative 2.5, which is 0.924.">
+    <p class="quiz__q">What is <code>σ(2.5)</code> to three decimal places?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>0.500</code></button>
+      <button class="quiz__opt"><code>0.924</code></button>
+      <button class="quiz__opt"><code>2.579</code></button>
+      <button class="quiz__opt"><code>0.082</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. The update subtracts the learning rate times the gradient, so the parameters move downhill.">
+    <p class="quiz__q">Which update is gradient descent?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>θ := θ + α∇J</code></button>
+      <button class="quiz__opt"><code>θ := αθ − ∇J</code></button>
+      <button class="quiz__opt"><code>θ := θ − ∇J / α</code></button>
+      <button class="quiz__opt"><code>θ := θ − α∇J</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. The derivative of sigmoid is sigma times one minus sigma.">
+    <p class="quiz__q">What is <code>σ′(x)</code>?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>σ(x)(1 − σ(x))</code></button>
+      <button class="quiz__opt"><code>σ(x)²</code></button>
+      <button class="quiz__opt"><code>1 − σ(x)</code></button>
+      <button class="quiz__opt"><code>σ(−x)</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="2" data-why="Yes. Mini-batch descent uses a small batch such as 32 or 64 and balances stability with speed.">
+    <p class="quiz__q">Which method uses 32 or 64 examples per update?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Full batch descent</button>
+      <button class="quiz__opt">Per-example stochastic descent</button>
+      <button class="quiz__opt">Mini-batch descent</button>
+      <button class="quiz__opt">Newton's method</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="nav">
+    <a href="0003.html">← Lesson 03</a>
+    <a href="../index.html">All lessons</a>
+    <a href="0005.html">Lesson 05 →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Ask me to re-derive the update rule or to compare batch and
+    mini-batch updates on a small table.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 12 — Paper Q3: numerical MLP forward pass</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 12 · Paper Q3 · 5 marks · about 20 minutes</p>
+    <h1>Paper Q3 — numerical multilayer perceptron</h1>
+    <p class="standfirst">Compute one forward pass through a two-input, two-hidden-unit,
+      one-output sigmoid network. Show each pre-activation and each activation.</p>
+  </header>
+
+  <h2>The network and the given values</h2>
+
+  <p>The paper defines:</p>
+
+  <ul>
+    <li>Inputs <code>x₁ = 0.5</code> and <code>x₂ = 0.1</code>.</li>
+    <li>Hidden weights <code>w₁₁ = 0.2</code>, <code>w₁₂ = −0.3</code>,
+      <code>w₂₁ = 0.4</code>, and <code>w₂₂ = 0.1</code>.</li>
+    <li>Output weights <code>v₁ = 0.5</code> and <code>v₂ = −0.2</code>.</li>
+    <li>All biases are zero.</li>
+    <li>Every neuron uses <code>σ(z) = 1 / (1 + e<sup>−z</sup>)</code>.</li>
+  </ul>
+
+  <p>The paper defines <code>w<sub>ij</sub></code> as the weight from input unit
+    <code>i</code> to hidden neuron <code>j</code>. This order matters.</p>
+
+  <figure>
+    <svg class="fig" viewBox="0 0 620 225" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Network for paper Q3. Inputs x1 equals 0.5 and x2 equals 0.1 connect to hidden h1 and h2. The weight w11 goes from x1 to h1, w12 from x1 to h2, w21 from x2 to h1, and w22 from x2 to h2. Hidden nodes connect to output y with weights v1 and v2.">
+      <defs>
+        <marker id="a12" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M0,1.5 L9,5 L0,8.5 z" fill="currentColor"/>
+        </marker>
+      </defs>
+      <g stroke="currentColor" stroke-width="1" fill="none" marker-end="url(#a12)">
+        <path d="M100,64 L254,74"/><path d="M100,64 L254,148"/>
+        <path d="M100,158 L254,74"/><path d="M100,158 L254,148"/>
+        <path d="M326,74 L512,110"/><path d="M326,148 L512,110"/>
+      </g>
+      <g font-family="Georgia,serif" font-size="13" fill="currentColor" text-anchor="middle">
+        <circle cx="70" cy="60" r="24" fill="var(--paper-2)" stroke="currentColor"/><text x="70" y="65">x₁</text>
+        <circle cx="70" cy="162" r="24" fill="var(--paper-2)" stroke="currentColor"/><text x="70" y="167">x₂</text>
+        <circle cx="288" cy="70" r="32" fill="var(--accent-2)" stroke="var(--accent)"/><text x="288" y="67">h₁</text><text x="288" y="83" font-size="9">σ(z₁)</text>
+        <circle cx="288" cy="152" r="32" fill="var(--accent-2)" stroke="var(--accent)"/><text x="288" y="149">h₂</text><text x="288" y="165" font-size="9">σ(z₂)</text>
+        <circle cx="548" cy="112" r="28" fill="var(--paper-2)" stroke="currentColor"/><text x="548" y="117">y</text>
+      </g>
+      <g font-family="ui-monospace,Menlo,monospace" font-size="10" fill="var(--ink-3)">
+        <text x="135" y="47">w₁₁ = 0.2</text>
+        <text x="135" y="196">w₂₁ = 0.4</text>
+        <text x="164" y="100">w₁₂ = −0.3</text>
+        <text x="164" y="143">w₂₂ = 0.1</text>
+        <text x="390" y="78">v₁ = 0.5</text>
+        <text x="390" y="158">v₂ = −0.2</text>
+      </g>
+      <g font-family="ui-monospace,Menlo,monospace" font-size="9.5" fill="var(--ink-2)">
+        <text x="70" y="30" text-anchor="middle">x₁ = 0.5</text>
+        <text x="70" y="206" text-anchor="middle">x₂ = 0.1</text>
+      </g>
+    </svg>
+    <figcaption>The first index on <code>w</code> is the input. The second index is the hidden
+      neuron. Hidden unit 1 receives <code>w₁₁</code> and <code>w₂₁</code>.</figcaption>
+  </figure>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Index check before any arithmetic</span>
+    <p><code>w<sub>ij</sub></code> goes from input <code>i</code> to hidden neuron
+      <code>j</code>. Hidden neuron 1 uses <code>w₁₁</code> for input 1 and <code>w₂₁</code>
+      for input 2. Hidden neuron 2 uses <code>w₁₂</code> for input 1 and <code>w₂₂</code> for
+      input 2.</p>
+    <p>Writing the hidden weight matrix with rows as inputs gives:</p>
+    <pre><code>W = [w₁₁  w₁₂] = [ 0.2  −0.3]
+    [w₂₁  w₂₂]   [ 0.4   0.1]</code></pre>
+  </div>
+
+  <h2>Step 1 — Hidden neuron 1</h2>
+
+  <pre><code>z_h1 = w₁₁ x₁ + w₂₁ x₂
+     = 0.2(0.5) + 0.4(0.1)
+     = 0.10 + 0.04
+     = 0.14
+
+a_h1 = σ(0.14)
+     = 1 / (1 + e^(−0.14))
+     = 1 / (1 + 0.8694)
+     = 0.5349</code></pre>
+
+  <h2>Step 2 — Hidden neuron 2</h2>
+
+  <pre><code>z_h2 = w₁₂ x₁ + w₂₂ x₂
+     = −0.3(0.5) + 0.1(0.1)
+     = −0.15 + 0.01
+     = −0.14
+
+a_h2 = σ(−0.14)
+     = 1 / (1 + e^(0.14))
+     = 1 / (1 + 1.1503)
+     = 0.4651</code></pre>
+
+  <h2>Step 3 — Output pre-activation</h2>
+
+  <pre><code>z_out = v₁ a_h1 + v₂ a_h2
+      = 0.5(0.5349) + (−0.2)(0.4651)
+      = 0.26745 − 0.09302
+      = 0.1744</code></pre>
+
+  <h2>Step 4 — Final output</h2>
+
+  <pre><code>y = σ(z_out)
+  = σ(0.1744)
+  = 1 / (1 + e^(−0.1744))
+  = 0.5435</code></pre>
+
+  <h2>Complete answer in one place</h2>
+
+  <table>
+    <thead><tr><th>Quantity</th><th>Formula</th><th class="num">Value</th></tr></thead>
+    <tbody>
+      <tr><td>Hidden pre-activation 1</td><td><code>z_h1 = 0.2(0.5) + 0.4(0.1)</code></td><td class="num">0.1400</td></tr>
+      <tr><td>Hidden activation 1</td><td><code>a_h1 = σ(0.14)</code></td><td class="num">0.5349</td></tr>
+      <tr><td>Hidden pre-activation 2</td><td><code>z_h2 = −0.3(0.5) + 0.1(0.1)</code></td><td class="num">−0.1400</td></tr>
+      <tr><td>Hidden activation 2</td><td><code>a_h2 = σ(−0.14)</code></td><td class="num">0.4651</td></tr>
+      <tr><td>Output pre-activation</td><td><code>z_out = 0.5(0.5349) − 0.2(0.4651)</code></td><td class="num">0.1744</td></tr>
+      <tr><td>Final output</td><td><code>y = σ(0.1744)</code></td><td class="num">0.5435</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">Model 5-mark answer</span>
+    <p>Use the paper's notation <code>w<sub>ij</sub></code> from input <code>i</code> to
+      hidden neuron <code>j</code>. For hidden neuron 1,
+      <code>z₁ = w₁₁x₁ + w₂₁x₂ = 0.2(0.5) + 0.4(0.1) = 0.14</code> and
+      <code>a₁ = σ(0.14) = 0.5349</code>. For hidden neuron 2,
+      <code>z₂ = w₁₂x₁ + w₂₂x₂ = −0.3(0.5) + 0.1(0.1) = −0.14</code> and
+      <code>a₂ = σ(−0.14) = 0.4651</code>. The output pre-activation is
+      <code>z_out = v₁a₁ + v₂a₂ = 0.5(0.5349) − 0.2(0.4651) = 0.1744</code>. The final
+      output is <code>y = σ(0.1744) = 0.5435</code>.</p>
+  </div>
+
+  <div class="callout callout--why">
+    <span class="callout__label">If your answer is 0.5370</span>
+    <p>That value comes from swapping the two hidden weight sets. It computes hidden 1 from
+      <code>w₁₁</code> and <code>w₁₂</code>. The paper defines <code>w<sub>ij</sub></code>
+      from input <code>i</code> to hidden neuron <code>j</code>, so use <code>w₁₁</code> and
+      <code>w₂₁</code> for hidden 1. The correct final answer is <code>0.5435</code>.</p>
+  </div>
+
+  <h2>Recall</h2>
+
+  <details>
+    <summary>Recall from memory: the full Q3 answer</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <ul>
+        <li><code>z_h1 = 0.14</code>, <code>a_h1 = 0.5349</code>.</li>
+        <li><code>z_h2 = −0.14</code>, <code>a_h2 = 0.4651</code>.</li>
+        <li><code>z_out = 0.1744</code>.</li>
+        <li><code>y = σ(0.1744) = 0.5435</code>.</li>
+        <li>Hidden 1 uses <code>w₁₁</code> and <code>w₂₁</code>. Hidden 2 uses <code>w₁₂</code>
+          and <code>w₂₂</code>.</li>
+      </ul>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <details class="plain">
+    <summary><strong>Use the same network. Change <code>x₁</code> to <code>0</code> and keep <code>x₂ = 0.1</code>. Find <code>y</code>.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <pre><code>z_h1 = 0.2(0) + 0.4(0.1) = 0.04  →  a_h1 = σ(0.04) = 0.5100
+z_h2 = −0.3(0) + 0.1(0.1) = 0.01 →  a_h2 = σ(0.01) = 0.5025
+
+z_out = 0.5(0.5100) + (−0.2)(0.5025)
+      = 0.2550 − 0.1005 = 0.1545
+
+y = σ(0.1545) = 0.5386</code></pre>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>What happens to the output if all weights double?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Each hidden pre-activation doubles to <code>0.28</code> and <code>−0.28</code>. The
+        activations move toward 0 and 1. The output weights also double, so the output
+        pre-activation changes in a non-linear way. You must recompute the sigmoids. Do not
+        simply double the final answer.</p>
+    </div>
+  </details>
+
+  <div class="quiz" data-answer="2" data-why="Yes. Hidden neuron 1 uses w11 from input 1 and w21 from input 2, giving z of 0.2 times 0.5 plus 0.4 times 0.1, or 0.14.">
+    <p class="quiz__q">Which weights feed hidden neuron 1 in paper Q3?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>w₁₁</code> and <code>w₁₂</code></button>
+      <button class="quiz__opt"><code>w₁₂</code> and <code>w₂₂</code></button>
+      <button class="quiz__opt"><code>w₁₁</code> and <code>w₂₁</code></button>
+      <button class="quiz__opt"><code>w₂₁</code> and <code>w₂₂</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. With hidden pre-activation 0.14, the sigmoid activation is 0.5349.">
+    <p class="quiz__q">What is <code>a_h1</code> in paper Q3?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>0.5349</code></button>
+      <button class="quiz__opt"><code>0.4651</code></button>
+      <button class="quiz__opt"><code>0.1400</code></button>
+      <button class="quiz__opt"><code>0.1744</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. The output pre-activation is 0.1744 and the final sigmoid output is 0.5435.">
+    <p class="quiz__q">What is the final output <code>y</code> in paper Q3?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>0.1744</code></button>
+      <button class="quiz__opt"><code>0.4651</code></button>
+      <button class="quiz__opt"><code>0.5370</code></button>
+      <button class="quiz__opt"><code>0.5435</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="nav">
+    <a href="0011.html">← Lesson 11</a>
+    <a href="../index.html">All lessons</a>
+    <a href="0013.html">Lesson 13 →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Ask me to check your Q3 arithmetic line by line or to give you a new
+    network with different weights.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

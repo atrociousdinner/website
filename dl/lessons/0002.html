@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 02 — Probability, softmax, and distributions</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 02 · Chapter 1, slides 8–14 · about 22 minutes</p>
+    <h1>Probability, softmax, and distributions</h1>
+    <p class="standfirst">Probability turns raw scores into likely choices. Softmax does this
+      for a word prediction. Binomial and Poisson count how often events happen.</p>
+  </header>
+
+  <h2>Probability and random variables</h2>
+
+  <p>Probability measures uncertainty from <code>0</code> (impossible) to <code>1</code>
+    (certain). It models noise and ambiguity.</p>
+
+  <ul>
+    <li>A <strong>random variable</strong> takes values at random. A discrete variable has
+      named states. A continuous variable has real values.</li>
+    <li>A <strong>probability distribution</strong> gives the probability of each state.</li>
+    <li>A discrete distribution uses a probability mass function (PMF):
+      <code>0 ≤ P(x) ≤ 1</code> and <code>Σ<sub>x</sub> P(x) = 1</code>.</li>
+    <li>A continuous distribution uses a probability density function (PDF):
+      <code>f(x) ≥ 0</code> and <code>∫<sub>−∞</sub><sup>∞</sup> f(x) dx = 1</code>.</li>
+    <li>For a continuous variable, <code>P(a ≤ X ≤ b) = ∫<sub>a</sub><sup>b</sup> f(x) dx</code>
+      and <code>P(X = a) = 0</code>.</li>
+  </ul>
+
+  <p>Example: <code>P(160 ≤ X ≤ 170) = 0.38</code> means a 38% chance.</p>
+
+  <h2>Softmax</h2>
+
+  <p>Softmax turns a vector of scores into probabilities. Each output lies between 0 and 1.
+    The outputs sum to 1.</p>
+
+  <pre><code>softmax(z_i) = e^(z_i) / Σ_j e^(z_j)</code></pre>
+
+  <p>The exponent makes every term positive. Division by the sum normalizes the results.</p>
+
+  <figure>
+    <svg class="fig" viewBox="0 0 620 150" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Softmax pipeline. Scores bad 3, good 2, rotten 1 become exponentials 20.086, 7.389, 2.718. The sum is 30.193. Division gives probabilities 66.5, 24.5, and 9.0 percent.">
+      <g font-family="ui-monospace,Menlo,monospace" font-size="10.5" fill="currentColor" text-anchor="middle">
+        <rect x="18" y="42" width="120" height="66" rx="4" fill="var(--paper-2)" stroke="var(--rule)"/>
+        <text x="78" y="63" fill="var(--ink-3)">SCORES</text>
+        <text x="78" y="80">bad 3 · good 2</text>
+        <text x="78" y="96">rotten 1</text>
+        <text x="180" y="79">→ exp →</text>
+        <rect x="228" y="42" width="140" height="66" rx="4" fill="var(--paper-2)" stroke="var(--rule)"/>
+        <text x="298" y="63" fill="var(--ink-3)">e^score</text>
+        <text x="298" y="80">20.086 · 7.389</text>
+        <text x="298" y="96">2.718</text>
+        <text x="412" y="79">→ ÷ 30.193 →</text>
+        <rect x="480" y="42" width="124" height="66" rx="4" fill="var(--accent-2)" stroke="var(--accent)"/>
+        <text x="542" y="63" fill="var(--ink-3)">PROBABILITY</text>
+        <text x="542" y="80">66.5% · 24.5%</text>
+        <text x="542" y="96">9.0%</text>
+      </g>
+    </svg>
+    <figcaption>Softmax on the sentence “The apple is ___”. “bad” gets the largest score and
+      the largest probability.</figcaption>
+  </figure>
+
+  <h2>Worked example — softmax step by step</h2>
+
+  <p>Scores: <code>bad = 3</code>, <code>good = 2</code>, <code>rotten = 1</code>.</p>
+
+  <ol>
+    <li><strong>Exponentiate each score.</strong>
+      <code>e³ = 20.086</code>, <code>e² = 7.389</code>, <code>e¹ = 2.718</code>.</li>
+    <li><strong>Sum the exponentials.</strong>
+      <code>20.086 + 7.389 + 2.718 = 30.193</code>.</li>
+    <li><strong>Divide each exponential by the sum.</strong>
+      <code>20.086 / 30.193 = 0.665</code>,
+      <code>7.389 / 30.193 = 0.245</code>,
+      <code>2.718 / 30.193 = 0.090</code>.</li>
+    <li><strong>Read the prediction.</strong> “bad” is the most likely word at 66.5%.</li>
+  </ol>
+
+  <table>
+    <thead><tr><th>Word</th><th class="num">Score</th><th class="num">e<sup>score</sup></th><th class="num">Probability</th></tr></thead>
+    <tbody>
+      <tr><td>bad</td><td class="num">3</td><td class="num">20.086</td><td class="num">66.5%</td></tr>
+      <tr><td>good</td><td class="num">2</td><td class="num">7.389</td><td class="num">24.5%</td></tr>
+      <tr><td>rotten</td><td class="num">1</td><td class="num">2.718</td><td class="num">9.0%</td></tr>
+    </tbody>
+  </table>
+
+  <p>A larger-vocabulary example gives: bad 41.5%, good 20.5%, rotten 12.1%, fresh 8.8%,
+    red 6.2%, and a 1.9%. More candidates share the probability mass.</p>
+
+  <h2>Bernoulli, Binomial, and Poisson</h2>
+
+  <table>
+    <thead><tr><th>Distribution</th><th>Formula</th><th>Use</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Bernoulli</strong></td><td><code>P(X = x) = p<sup>x</sup>(1 − p)<sup>1−x</sup></code>, <code>x ∈ {0, 1}</code></td><td>One yes/no event</td></tr>
+      <tr><td><strong>Binomial</strong></td><td><code>P(X = k) = C(n,k) p<sup>k</sup>(1 − p)<sup>n−k</sup></code></td><td>Number of successes in <code>n</code> trials</td></tr>
+      <tr><td><strong>Poisson</strong></td><td><code>P(X = k) = e<sup>−λ</sup> λ<sup>k</sup> / k!</code></td><td>Number of events in a fixed interval</td></tr>
+    </tbody>
+  </table>
+
+  <h2>Worked example — Binomial and Poisson</h2>
+
+  <p><strong>Coin tosses.</strong> <code>n = 5</code>, <code>k = 3</code>,
+    <code>p = 0.5</code>.</p>
+
+  <pre><code>C(5,3) = 5! / (3! 2!) = 10
+P(X = 3) = 10 × 0.5³ × 0.5²
+         = 10 × 0.125 × 0.25
+         = 0.3125</code></pre>
+
+  <p><strong>Grammar model.</strong> <code>p = 0.55</code>, <code>n = 10</code>. The most
+    likely count is <code>k = 6</code>. Its probability is about 24%. The deck uses this
+    as an example of the Binomial mode.</p>
+
+  <p><strong>Shop arrivals.</strong> <code>λ = 3</code>, <code>k = 2</code>.</p>
+
+  <pre><code>P(X = 2) = e^(−3) × 3² / 2!
+         = 0.049787 × 9 / 2
+         = 0.2240</code></pre>
+
+  <p><strong>Grammar errors.</strong> <code>λ = 2</code> per 100 words, <code>k = 0</code>.</p>
+
+  <pre><code>P(X = 0) = e^(−2) × 2⁰ / 0!
+         = 0.135</code></pre>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Three common mistakes</span>
+    <p><strong>Forgetting the exponential.</strong> Softmax uses <code>e^score</code>, not the
+      raw score. Raw scores can be negative and do not sum to 1.</p>
+    <p><strong>Mixing the count and the probability.</strong> In the Binomial example,
+      <code>k = 3</code> is the count. <code>0.3125</code> is its probability.</p>
+    <p><strong>Using Poisson for a fixed number of trials.</strong> Poisson counts events in an
+      interval. Binomial counts successes in a fixed number of trials.</p>
+  </div>
+
+  <h2>Recall</h2>
+
+  <details>
+    <summary>Recall from memory: the three distributions and softmax</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <ul>
+        <li>Softmax: <code>e<sup>z_i</sup> / Σ<sub>j</sub> e<sup>z_j</sup></code>. Outputs lie
+          in <code>(0,1)</code> and sum to 1.</li>
+        <li>Bernoulli: one trial with success probability <code>p</code>.</li>
+        <li>Binomial: <code>C(n,k)p<sup>k</sup>(1−p)<sup>n−k</sup></code> for
+          <code>k</code> successes in <code>n</code> trials.</li>
+        <li>Poisson: <code>e<sup>−λ</sup>λ<sup>k</sup>/k!</code> for <code>k</code> events with
+          mean rate <code>λ</code>.</li>
+        <li>Coin example: <code>10 × 0.125 × 0.25 = 0.3125</code>.</li>
+        <li>Shop example: <code>e<sup>−3</sup> × 9 / 2 = 0.2240</code>.</li>
+      </ul>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <details class="plain">
+    <summary><strong>Compute softmax for scores 2, 1, and 0. Which class wins?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <pre><code>e² = 7.389, e¹ = 2.718, e⁰ = 1
+Sum = 11.107
+Probabilities = 0.665, 0.245, 0.090
+Class with score 2 wins at 66.5%.</code></pre>
+      <p>Shifting all scores by a constant adds the same factor to every exponential. The
+        softmax probabilities stay the same.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Compute the Binomial probability for <code>n = 4</code>, <code>k = 2</code>, <code>p = 0.5</code>.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <pre><code>C(4,2) = 6
+P(X = 2) = 6 × 0.5² × 0.5² = 6 × 0.0625 = 0.375</code></pre>
+    </div>
+  </details>
+
+  <div class="quiz" data-answer="1" data-why="Yes. The result is e to the 1 divided by the sum e to the 1 plus e to the 2, so 2.7183 / 10.1073 = 0.2689.">
+    <p class="quiz__q">What is <code>softmax([1, 2])</code> for the first entry?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>0.3333</code></button>
+      <button class="quiz__opt"><code>0.2689</code></button>
+      <button class="quiz__opt"><code>0.5000</code></button>
+      <button class="quiz__opt"><code>1.0000</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. Poisson uses a rate over a fixed interval and the formula e to the minus lambda times lambda to the k over k factorial.">
+    <p class="quiz__q">Which distribution models the number of shop arrivals in a fixed interval?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Bernoulli</button>
+      <button class="quiz__opt">Binomial</button>
+      <button class="quiz__opt">Uniform</button>
+      <button class="quiz__opt">Poisson</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. The sum of the exponentials is 30.193, so 20.086 divided by 30.193 is 0.665.">
+    <p class="quiz__q">In the softmax example with scores 3, 2, and 1, what is the probability of “bad”?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">66.5%</button>
+      <button class="quiz__opt">24.5%</button>
+      <button class="quiz__opt">9.0%</button>
+      <button class="quiz__opt">30.2%</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="nav">
+    <a href="0001.html">← Lesson 01</a>
+    <a href="../index.html">All lessons</a>
+    <a href="0003.html">Lesson 03 →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Ask me to explain why softmax is shift-invariant or to check your
+    distribution arithmetic.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

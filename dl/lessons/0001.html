@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 01 — Linear algebra for data and networks</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 01 · Chapter 1, slides 1–7 · about 20 minutes</p>
+    <h1>Linear algebra for data and networks</h1>
+    <p class="standfirst">Scalars, vectors, matrices, and tensors hold data. Matrix products
+      transform that data. A network layer is one matrix product plus a bias.</p>
+  </header>
+
+  <h2>Why linear algebra</h2>
+
+  <p>Linear algebra gives a compact way to store and change data.</p>
+
+  <ul>
+    <li><strong>Represent data.</strong> An image is a pixel matrix. A word is a vector.
+      An audio signal is an array of values.</li>
+    <li><strong>Transform data.</strong> Each neural network layer applies a matrix
+      multiplication.</li>
+    <li><strong>Compute quickly.</strong> GPUs handle matrix operations well. Gradient descent
+      also works on vectors and matrices.</li>
+  </ul>
+
+  <h2>Four objects</h2>
+
+  <table>
+    <thead><tr><th>Object</th><th>Meaning</th><th>Notation</th><th>Example</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Scalar</strong> (0-D)</td><td>One number</td><td><code>x ∈ ℝ</code></td><td>Learning rate <code>0.001</code>, loss <code>0.245</code></td></tr>
+      <tr><td><strong>Vector</strong> (1-D)</td><td>Ordered array</td><td><code>x ∈ ℝ<sup>n</sup></code></td><td><code>[0.89, 0.45, −0.32]ᵀ</code></td></tr>
+      <tr><td><strong>Matrix</strong> (2-D)</td><td>Rows × columns</td><td><code>A ∈ ℝ<sup>m×n</sup></code>, entry <code>A<sub>i,j</sub></code></td><td>Weights, embedding table</td></tr>
+      <tr><td><strong>Tensor</strong> (3+ axes)</td><td>Higher-dimensional array</td><td><code>A<sub>i,j,k</sub></code></td><td>Three sentences of four words with three features</td></tr>
+    </tbody>
+  </table>
+
+  <p>The sentence “The apple is bad” has four words. With three features per word it
+    becomes a <code>4 × 3</code> matrix. Three padded sentences stack into a
+    <code>3 × 4 × 3</code> tensor.</p>
+
+  <figure>
+    <svg class="fig" viewBox="0 0 620 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="From scalar to tensor. A scalar is one cell, a vector is a column of cells, a matrix is a grid, and a tensor is a stack of matrices.">
+      <g font-family="Georgia,serif" font-size="11" fill="currentColor" text-anchor="middle">
+        <text x="70" y="18">Scalar</text>
+        <text x="190" y="18">Vector</text>
+        <text x="335" y="18">Matrix</text>
+        <text x="525" y="18">Tensor</text>
+      </g>
+      <rect x="55" y="72" width="30" height="30" fill="var(--accent-2)" stroke="currentColor"/>
+      <g fill="var(--paper-2)" stroke="currentColor">
+        <rect x="175" y="46" width="30" height="24"/><rect x="175" y="70" width="30" height="24"/><rect x="175" y="94" width="30" height="24"/>
+        <rect x="285" y="46" width="30" height="24"/><rect x="315" y="46" width="30" height="24"/><rect x="345" y="46" width="30" height="24"/>
+        <rect x="285" y="70" width="30" height="24"/><rect x="315" y="70" width="30" height="24"/><rect x="345" y="70" width="30" height="24"/>
+        <rect x="285" y="94" width="30" height="24"/><rect x="315" y="94" width="30" height="24"/><rect x="345" y="94" width="30" height="24"/>
+      </g>
+      <g fill="var(--accent-2)" stroke="currentColor" opacity="0.95">
+        <rect x="470" y="46" width="70" height="62"/>
+        <rect x="488" y="34" width="70" height="62"/>
+        <rect x="506" y="22" width="70" height="62"/>
+      </g>
+      <g font-family="ui-monospace,Menlo,monospace" font-size="9" fill="var(--ink-3)" text-anchor="middle">
+        <text x="70" y="126">0-D</text>
+        <text x="190" y="126">1-D</text>
+        <text x="335" y="126">2-D</text>
+        <text x="525" y="126">3+ axes</text>
+      </g>
+      <text x="310" y="170" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" fill="var(--accent)">Each extra axis adds one half-open bracket in code and one index in math.</text>
+    </svg>
+    <figcaption>The four array shapes. A matrix has rows and columns. A tensor adds more axes.</figcaption>
+  </figure>
+
+  <h2>Matrix operations</h2>
+
+  <p><strong>Transpose.</strong> The transpose flips rows and columns.
+    <code>(Aᵀ)<sub>i,j</sub> = A<sub>j,i</sub></code>. An <code>m × n</code> matrix becomes
+    <code>n × m</code>.</p>
+
+  <p><strong>Matrix product.</strong> The product <code>C = AB</code> has entry
+    <code>C<sub>i,j</sub> = Σ<sub>k</sub> A<sub>i,k</sub> B<sub>k,j</sub></code>.
+    The shapes must match inside:
+    <code>(m × n)(n × p) → m × p</code>.</p>
+
+  <p><strong>Hadamard product.</strong> The Hadamard product multiplies entries that sit in the
+    same position. It is not the matrix product.</p>
+
+  <pre><code>Transpose:      [1 2 3]ᵀ   [1 4]
+                [4 5 6]  = [2 5]
+                           [3 6]
+
+Hadamard:       [1 2] ⊙ [5 6] = [5 12]
+                [3 4]   [7 8]   [21 32]</code></pre>
+
+  <p>A network layer computes <code>y = Wx + b</code>. The matrix <code>W</code> mixes the
+    input vector. The bias vector <code>b</code> shifts each output.</p>
+
+  <h2>Worked example — matrix multiplication</h2>
+
+  <p>Compute this product:</p>
+
+  <pre><code>[1 2 3]   [7  8 ]   [58  64]
+[4 5 6] × [9  10] = [139 154]
+          [11 12]</code></pre>
+
+  <p>Use row × column for each entry:</p>
+
+  <ul>
+    <li><code>C<sub>1,1</sub> = 1·7 + 2·9 + 3·11 = 7 + 18 + 33 = 58</code></li>
+    <li><code>C<sub>1,2</sub> = 1·8 + 2·10 + 3·12 = 8 + 20 + 36 = 64</code></li>
+    <li><code>C<sub>2,1</sub> = 4·7 + 5·9 + 6·11 = 28 + 45 + 66 = 139</code></li>
+    <li><code>C<sub>2,2</sub> = 4·8 + 5·10 + 6·12 = 32 + 50 + 72 = 154</code></li>
+  </ul>
+
+  <p>The shapes are <code>(2 × 3)(3 × 2) → 2 × 2</code>. The inner sizes match. The result has
+    two rows and two columns.</p>
+
+  <p>A second product in the slides uses a different right-hand matrix:</p>
+
+  <pre><code>[1 2 3]   [10 11]   [10+40+90   11+42+93]   [140 146]
+[4 5 6] × [20 21] = [40+100+180 44+105+186] = [320 335]
+          [30 31]</code></pre>
+
+  <p>Read the right-hand matrix from the slide carefully. It is not the matrix from the first
+    example.</p>
+
+  <h2>Worked example — a sentence as a matrix</h2>
+
+  <p>The sentence “The apple is bad” gives a <code>4 × 3</code> matrix. Each row is one word.
+    Each column is one feature.</p>
+
+  <table>
+    <thead><tr><th>Word</th><th>f₁</th><th>f₂</th><th>f₃</th></tr></thead>
+    <tbody>
+      <tr><td>The</td><td>0.25</td><td>−0.11</td><td>0.84</td></tr>
+      <tr><td>apple</td><td>0.89</td><td>0.45</td><td>−0.32</td></tr>
+      <tr><td>is</td><td>0.12</td><td>−0.67</td><td>0.05</td></tr>
+      <tr><td>bad</td><td>−0.74</td><td>0.81</td><td>−0.91</td></tr>
+    </tbody>
+  </table>
+
+  <p>Stack three padded sentences. The result is a <code>3 × 4 × 3</code> tensor. The first
+    axis counts sentences. The second counts word positions. The third counts features.</p>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Shape traps</span>
+    <p><strong>Do not multiply entry by entry.</strong> That is the Hadamard product. The
+      matrix product uses row × column sums.</p>
+    <p><strong>Check the inner sizes.</strong> <code>(m × n)(n × p)</code> is valid.
+      <code>(m × n)(m × p)</code> is not valid unless <code>m = n</code>.</p>
+    <p><strong>Transpose swaps both shape and indices.</strong> A <code>4 × 3</code> sentence
+      matrix becomes <code>3 × 4</code>.</p>
+  </div>
+
+  <h2>Recall</h2>
+
+  <details>
+    <summary>Recall from memory: shapes and operations</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <ul>
+        <li>A scalar is one number, a vector is 1-D, a matrix is 2-D, and a tensor has 3 or
+          more axes.</li>
+        <li>Transpose: <code>(Aᵀ)<sub>i,j</sub> = A<sub>j,i</sub></code>, shape
+          <code>m × n → n × m</code>.</li>
+        <li>Matrix product: <code>C<sub>i,j</sub> = Σ<sub>k</sub> A<sub>i,k</sub>B<sub>k,j</sub></code>,
+          shape <code>(m × n)(n × p) → m × p</code>.</li>
+        <li>Hadamard product: multiply entries in the same position. The shapes must match.</li>
+        <li>A layered network computes <code>y = Wx + b</code>.</li>
+        <li>“The apple is bad” with three features per word is a <code>4 × 3</code> matrix.
+          Three padded sentences form a <code>3 × 4 × 3</code> tensor.</li>
+      </ul>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <details class="plain">
+    <summary><strong>Compute <code>[[1, 2], [3, 4]] × [[5, 6], [7, 8]]</code>.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>The shapes are <code>(2 × 2)(2 × 2) → 2 × 2</code>.</p>
+      <pre><code>[1·5+2·7  1·6+2·8]   [19 22]
+[3·5+4·7  3·6+4·8] = [43 50]</code></pre>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>A <code>3 × 5</code> matrix is transposed. What is the new shape?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>The new shape is <code>5 × 3</code>. Rows become columns and columns become rows.</p>
+    </div>
+  </details>
+
+  <div class="quiz" data-answer="2" data-why="Yes. Row times column with matching inner size n gives an m by p result.">
+    <p class="quiz__q">What is the shape of the product of an <code>m × n</code> matrix and an <code>n × p</code> matrix?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>n × n</code></button>
+      <button class="quiz__opt"><code>m × n</code></button>
+      <button class="quiz__opt"><code>m × p</code></button>
+      <button class="quiz__opt"><code>p × m</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="1" data-why="Yes. A sentence with four words and three features is a 4 by 3 matrix.">
+    <p class="quiz__q">What shape holds a sentence with four words and three features per word?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>3 × 4</code></button>
+      <button class="quiz__opt"><code>4 × 3</code></button>
+      <button class="quiz__opt"><code>4 × 3 × 3</code></button>
+      <button class="quiz__opt"><code>3 × 4 × 3</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. A layer mixes inputs by a matrix product and then adds a bias vector.">
+    <p class="quiz__q">Which expression describes one network layer?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>y = W ⊙ x</code></button>
+      <button class="quiz__opt"><code>y = Wᵀ + x</code></button>
+      <button class="quiz__opt"><code>y = x + b</code></button>
+      <button class="quiz__opt"><code>y = Wx + b</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="nav">
+    <a href="../index.html">← All lessons</a>
+    <a href="0002.html">Lesson 02 →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Ask me to check a matrix shape or walk through one product by hand.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

@@ -1,2 +1,5 @@
 /rajani/*
   Cache-Control: no-cache, no-store, must-revalidate
+
+/dl/*
+  Cache-Control: no-cache, no-store, must-revalidate

@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 06 — SVD and PCA</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 06 · Paper Q2 supplement · about 25 minutes</p>
+    <h1>SVD and PCA</h1>
+    <p class="standfirst">SVD factors any matrix into three parts. PCA uses that factorization
+      on centered data to find the directions of largest variance.</p>
+  </header>
+
+  <h2>Singular Value Decomposition</h2>
+
+  <p>Every real <code>m × n</code> matrix <code>A</code> has a singular value decomposition:</p>
+
+  <pre><code>A = U Σ Vᵀ</code></pre>
+
+  <table>
+    <thead><tr><th>Factor</th><th>Shape</th><th>Property</th></tr></thead>
+    <tbody>
+      <tr><td><code>U</code></td><td><code>m × m</code></td><td>Orthogonal columns. Left singular vectors.</td></tr>
+      <tr><td><code>Σ</code></td><td><code>m × n</code></td><td>Diagonal singular values <code>σ₁ ≥ σ₂ ≥ … ≥ 0</code>. Other entries are zero.</td></tr>
+      <tr><td><code>Vᵀ</code></td><td><code>n × n</code></td><td>Orthogonal rows. Columns of <code>V</code> are right singular vectors.</td></tr>
+    </tbody>
+  </table>
+
+  <p>An orthogonal matrix has orthonormal columns. Its transpose is its inverse.</p>
+
+  <figure>
+    <svg class="fig" viewBox="0 0 620 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="SVD shapes. A is m by n, U is m by m, Sigma is m by n diagonal, and V transpose is n by n.">
+      <g font-family="ui-monospace,Menlo,monospace" font-size="10" fill="currentColor" text-anchor="middle">
+        <rect x="20" y="52" width="96" height="74" rx="3" fill="var(--paper-2)" stroke="currentColor"/>
+        <text x="68" y="84">A</text><text x="68" y="101" fill="var(--ink-3)">m × n</text>
+        <text x="140" y="92" font-size="16">=</text>
+        <rect x="172" y="52" width="96" height="74" rx="3" fill="var(--accent-2)" stroke="var(--accent)"/>
+        <text x="220" y="84">U</text><text x="220" y="101" fill="var(--ink-3)">m × m</text>
+        <rect x="292" y="52" width="100" height="74" rx="3" fill="var(--paper-2)" stroke="currentColor"/>
+        <text x="342" y="80">Σ</text><text x="342" y="101" fill="var(--ink-3)">m × n</text>
+        <line x1="303" y1="61" x2="381" y2="117" stroke="var(--ink-3)"/>
+        <text x="465" y="92" font-size="16">×</text>
+        <rect x="492" y="52" width="96" height="74" rx="3" fill="var(--accent-2)" stroke="var(--accent)"/>
+        <text x="540" y="84">Vᵀ</text><text x="540" y="101" fill="var(--ink-3)">n × n</text>
+      </g>
+      <text x="310" y="158" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" fill="var(--accent)">Outside shapes match: (m × m)(m × n)(n × n) = m × n.</text>
+    </svg>
+    <figcaption>U and V rotate, and Σ scales along the singular directions. The largest singular
+      value controls the strongest direction in the matrix.</figcaption>
+  </figure>
+
+  <p>The rank-<code>k</code> approximation keeps the first <code>k</code> singular values and
+    vectors:</p>
+
+  <pre><code>A_k = U_k Σ_k V_kᵀ</code></pre>
+
+  <p><code>A_k</code> is the best rank-<code>k</code> approximation in squared reconstruction
+    error. It keeps the dominant structure and discards small directions. If the matrix has
+    rank <code>r</code>, only <code>r</code> singular values are non-zero.</p>
+
+  <h2>Principal Component Analysis</h2>
+
+  <p>PCA is an unsupervised linear method for dimensionality reduction. It changes the
+    features into new orthogonal directions called <strong>principal components</strong>.</p>
+
+  <ol>
+    <li><strong>Center the data.</strong> Subtract the mean of each feature. Call the result
+      <code>X</code>.</li>
+    <li><strong>Find the first component.</strong> Choose the unit direction with the largest
+      variance of projected data.</li>
+    <li><strong>Find later components.</strong> Each is orthogonal to the earlier components
+      and captures the largest remaining variance.</li>
+    <li><strong>Keep <code>k</code> components.</strong> Project the data onto the top <code>k</code>
+      directions.</li>
+  </ol>
+
+  <p>The first component is the line that best explains the spread of the data. The second
+    is the best orthogonal line for what remains. Keeping only the first few components reduces
+    the number of features while retaining most of the variance.</p>
+
+  <h2>How PCA relates to SVD</h2>
+
+  <p>Take the centered data matrix <code>X</code> with <code>n</code> rows and <code>d</code>
+    columns. Compute its SVD:</p>
+
+  <pre><code>X = U Σ Vᵀ</code></pre>
+
+  <ul>
+    <li>The columns of <code>V</code> are the principal directions.</li>
+    <li>The squared singular values are proportional to the captured variance.</li>
+    <li>With the sample covariance, the variance along component <code>i</code> is
+      <code>σ_i² / (n − 1)</code>.</li>
+    <li>The projected scores on the top <code>k</code> components are <code>U_k Σ_k</code>,
+      which equals <code>X V_k</code>.</li>
+  </ul>
+
+  <p>The covariance matrix is <code>C = (1/(n−1)) XᵀX</code>. Its eigenvectors are the
+    principal directions. PCA can use the eigen-decomposition of <code>C</code> or the SVD of
+    <code>X</code>. Both give the same directions.</p>
+
+  <div class="callout callout--why">
+    <span class="callout__label">One-line relation</span>
+    <p>SVD is a general matrix factorization. PCA is the use of that factorization on
+      centered data, read as variance-maximizing directions.</p>
+  </div>
+
+  <h2>Worked example — a one-dimensional cloud</h2>
+
+  <p>Take three centered two-dimensional points: <code>(−1, −1)</code>, <code>(0, 0)</code>,
+    and <code>(1, 1)</code>. The data matrix is</p>
+
+  <pre><code>X = [−1 −1]
+    [ 0  0]
+    [ 1  1]</code></pre>
+
+  <p>The points lie on the line <code>x₁ = x₂</code>. The unit direction is
+    <code>(1, 1) / √2</code>. Projecting each point gives <code>−√2</code>, <code>0</code>,
+    and <code>√2</code>.</p>
+
+  <p>The matrix has one non-zero singular value, <code>σ₁ = 2</code>. The other singular value
+    is <code>0</code>. One component keeps all the variance. A second component adds only
+    noise because the data has no spread in the orthogonal direction.</p>
+
+  <h2>Primary applications</h2>
+
+  <table>
+    <thead><tr><th>Method</th><th>Primary application</th><th>Deep-learning or data example</th></tr></thead>
+    <tbody>
+      <tr><td><strong>SVD</strong></td><td>Low-rank approximation and compression</td><td>Factorize a large weight matrix or embedding table into smaller matrices to save parameters and compute</td></tr>
+      <tr><td><strong>PCA</strong></td><td>Dimensionality reduction and visualization</td><td>Reduce many input features to two or three components for plotting, denoising, or preprocessing</td></tr>
+    </tbody>
+  </table>
+
+  <p>Other valid applications: SVD for recommender systems, matrix conditioning, or latent
+    semantic analysis. PCA for feature decorrelation and removing correlated noise.</p>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">Paper Q2 — model answer</span>
+    <p><strong>SVD.</strong> Every real <code>m × n</code> matrix factors as
+      <code>A = UΣVᵀ</code>. <code>U</code> is orthogonal <code>m × m</code>. <code>V</code>
+      is orthogonal <code>n × n</code>. <code>Σ</code> holds non-negative singular values in
+      descending order. Keeping the top <code>k</code> values gives the best rank-<code>k</code>
+      approximation <code>A_k = U_kΣ_kV_kᵀ</code>.</p>
+    <p><strong>PCA.</strong> PCA centers the data and finds orthogonal directions with maximum
+      variance. The first component captures the most variance. Later components capture the
+      most remaining variance. Projection onto the first <code>k</code> components gives a
+      lower-dimensional representation.</p>
+    <p><strong>Relation.</strong> For centered data <code>X = UΣVᵀ</code>, the columns of
+      <code>V</code> are the principal directions and the squared singular values are
+      proportional to captured variance. PCA is a statistical use of the SVD of centered
+      data.</p>
+    <p><strong>Applications.</strong> SVD gives low-rank compression of weight matrices or
+      embeddings in deep learning. PCA gives dimensionality reduction, visualization, or
+      denoising in data processing.</p>
+  </div>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Four traps</span>
+    <p><strong>PCA needs centered data.</strong> Without subtracting the mean, the first
+      component may point at the offset instead of the spread.</p>
+    <p><strong>SVD applies to any matrix.</strong> PCA is a specific analysis of data. Do not
+      call every SVD a PCA.</p>
+    <p><strong>Singular values are non-negative.</strong> The signs of singular vectors can
+      flip. The singular values do not.</p>
+    <p><strong>PCA components are orthogonal.</strong> They are uncorrelated directions. They
+      are not original features.</p>
+  </div>
+
+  <h2>Recall</h2>
+
+  <details>
+    <summary>Recall from memory: Q2 answer skeleton</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <ul>
+        <li><code>A = UΣVᵀ</code>, with orthogonal <code>U</code> and <code>V</code> and
+          non-negative singular values on the diagonal of <code>Σ</code>.</li>
+        <li>Best rank-<code>k</code> approximation: keep the top <code>k</code> singular
+          values. <code>A_k = U_kΣ_kV_kᵀ</code>.</li>
+        <li>PCA: center the data, maximize projected variance, get orthogonal components.
+          Keep the top <code>k</code>.</li>
+        <li>Relation: for centered <code>X = UΣVᵀ</code>, columns of <code>V</code> are
+          principal directions. Squared singular values are proportional to variance.</li>
+        <li>SVD application: low-rank compression of weights or embeddings.</li>
+        <li>PCA application: dimensionality reduction and visualization.</li>
+      </ul>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <details class="plain">
+    <summary><strong>A matrix has singular values 10, 3, 1, and 0.5. Give the rank-2 approximation and its relative scale.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Keep <code>σ₁ = 10</code> and <code>σ₂ = 3</code>. Form
+        <code>A₂ = U₂Σ₂V₂ᵀ</code>. The kept weight is proportional to
+        <code>10² + 3² = 109</code>. The total is
+        <code>10² + 3² + 1² + 0.5² = 110.25</code>. The rank-2 approximation keeps about
+        98.9% of the squared energy.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Why does PCA subtract the feature means first?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>PCA studies variance around the mean. Centering moves the origin to the mean of the
+        data. Then each component measures spread, not the offset of the whole cloud from
+        zero.</p>
+    </div>
+  </details>
+
+  <div class="quiz" data-answer="2" data-why="Yes. The columns of V in the SVD of centered data give the principal component directions.">
+    <p class="quiz__q">In <code>X = UΣVᵀ</code> for centered data, which factor gives the PCA directions?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">The rows of <code>U</code></button>
+      <button class="quiz__opt">The diagonal of <code>Σ</code></button>
+      <button class="quiz__opt">The columns of <code>V</code></button>
+      <button class="quiz__opt">The mean vector</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. SVD is a general matrix factorization. PCA is an analysis of centered data that can use SVD.">
+    <p class="quiz__q">Which statement is correct?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">SVD is general and PCA uses SVD on centered data</button>
+      <button class="quiz__opt">PCA is general and SVD needs centered data</button>
+      <button class="quiz__opt">Both methods require labels</button>
+      <button class="quiz__opt">Both methods keep only two dimensions</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. A low-rank SVD approximation can compress a large weight matrix or embedding table.">
+    <p class="quiz__q">Which is a primary deep-learning use of SVD?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Labeling training images</button>
+      <button class="quiz__opt">Choosing the learning rate</button>
+      <button class="quiz__opt">Sampling mini-batches</button>
+      <button class="quiz__opt">Compressing a weight matrix</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="1" data-why="Yes. PCA is used for dimensionality reduction and visualization of unlabelled data.">
+    <p class="quiz__q">Which is a primary data-processing use of PCA?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Computing cross-entropy loss</button>
+      <button class="quiz__opt">Reducing features for visualization</button>
+      <button class="quiz__opt">Training a perceptron gate</button>
+      <button class="quiz__opt">Updating weights with momentum</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="nav">
+    <a href="0005.html">← Lesson 05</a>
+    <a href="../index.html">All lessons</a>
+    <a href="0007.html">Lesson 07 →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Ask me to mark your five-mark Q2 answer or to walk through SVD on a
+    small matrix.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

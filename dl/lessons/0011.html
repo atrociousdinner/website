@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 11 — Backpropagation and differentiation</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 11 · Chapter 2, slides 32–34 · paper Q4(a) · about 20 minutes</p>
+    <h1>Backpropagation and differentiation</h1>
+    <p class="standfirst">Backpropagation applies the chain rule from the loss backward. It
+      reuses forward values and local derivatives. One backward sweep gives every gradient.</p>
+  </header>
+
+  <h2>The chain rule on a computation graph</h2>
+
+  <p>If <code>y = g(z)</code> and <code>z = f(x)</code>, then:</p>
+
+  <pre><code>dy/dx = (dy/dz)(dz/dx)</code></pre>
+
+  <p>A sigmoid neuron composes three steps: multiply, add bias, then apply the activation.
+    For a weight:</p>
+
+  <pre><code>dL/dw = (dL/dŷ)(dŷ/dz)(dz/dw)</code></pre>
+
+  <p>Each factor is a local derivative. The activation derivative for sigmoid is
+    <code>ŷ(1 − ŷ)</code>. The derivative <code>dz/dw</code> is the input <code>x</code>.</p>
+
+  <h2>Multiple paths add</h2>
+
+  <p>A hidden layer has several units. The input affects the loss through every path. The
+    multivariable chain rule sums the path contributions.</p>
+
+  <p>Take two hidden units <code>g₁</code> and <code>g₂</code> that feed an output
+    <code>o</code>. Let <code>a₁</code>, <code>a₂</code>, and <code>a₃</code> be
+    pre-activations. Then:</p>
+
+  <pre><code>a₃ = w₁ g₁(a₁) + w₂ g₂(a₂)
+o  = g₃(a₃)
+
+∂L/∂x = (∂L/∂o)(∂o/∂a₃) [
+          w₁ g₁′(a₁) ∂a₁/∂x
+        + w₂ g₂′(a₂) ∂a₂/∂x
+        ]</code></pre>
+
+  <p>The bracket contains two paths. The first path goes through hidden unit 1. The second
+    goes through hidden unit 2. Each path multiplies the local derivatives along that path.
+    The outer factors convert the output error into the loss gradient.</p>
+
+  <figure>
+    <svg class="fig" viewBox="0 0 620 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Backpropagation through two hidden units. Input x feeds two hidden units g1 and g2, which both feed output o and loss L. Backward arrows show gradients flowing from loss to output to both hidden units and then to input.">
+      <defs>
+        <marker id="a11" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M0,1.5 L9,5 L0,8.5 z" fill="currentColor"/>
+        </marker>
+      </defs>
+      <g stroke="currentColor" stroke-width="1" fill="none" marker-end="url(#a11)">
+        <path d="M90,95 L214,60"/><path d="M90,95 L214,130"/>
+        <path d="M268,60 L420,95"/><path d="M268,130 L420,95"/>
+        <path d="M462,95 L526,95"/>
+      </g>
+      <g font-family="Georgia,serif" font-size="13" fill="currentColor" text-anchor="middle">
+        <circle cx="64" cy="95" r="22" fill="var(--paper-2)" stroke="currentColor"/><text x="64" y="100">x</text>
+        <circle cx="240" cy="56" r="30" fill="var(--accent-2)" stroke="var(--accent)"/><text x="240" y="52">g₁</text><text x="240" y="67" font-size="10">a₁</text>
+        <circle cx="240" cy="136" r="30" fill="var(--accent-2)" stroke="var(--accent)"/><text x="240" y="132">g₂</text><text x="240" y="147" font-size="10">a₂</text>
+        <circle cx="445" cy="95" r="32" fill="var(--paper-2)" stroke="currentColor"/><text x="445" y="90">o</text><text x="445" y="105" font-size="10">g₃(a₃)</text>
+        <circle cx="558" cy="95" r="28" fill="var(--paper-2)" stroke="currentColor"/><text x="558" y="100">L</text>
+      </g>
+      <g font-family="ui-monospace,Menlo,monospace" font-size="9.5" fill="var(--ink-3)">
+        <text x="142" y="55">w₁</text>
+        <text x="142" y="150">w₂</text>
+        <text x="350" y="55">w₁</text>
+        <text x="350" y="150">w₂</text>
+      </g>
+      <text x="310" y="180" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" fill="var(--accent)">Forward values are stored. Backward messages multiply local derivatives and sum at joins.</text>
+    </svg>
+    <figcaption>Backpropagation walks the graph backward. At a branch, path contributions add.
+      At a node, local derivatives multiply.</figcaption>
+  </figure>
+
+  <h2>Why backpropagation is efficient</h2>
+
+  <ul>
+    <li>It applies the chain rule from the loss backward.</li>
+    <li>It reuses intermediate results from the forward pass.</li>
+    <li>Each layer sends one error signal to the layer before it.</li>
+    <li>The cost is about the same order as one forward pass.</li>
+    <li>It gives gradients for all weights in one backward sweep.</li>
+  </ul>
+
+  <p>Deep networks need this efficiency. A network can have millions of parameters. Computing
+    each derivative by hand or by a separate numerical pass would be too slow.</p>
+
+  <h2>Other differentiation algorithms</h2>
+
+  <table>
+    <thead><tr><th>Method</th><th>Idea</th><th>Trade-off</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Numerical</strong></td><td><code>(f(x+h) − f(x−h)) / (2h)</code></td><td>Approximate. Good for checking.</td></tr>
+      <tr><td><strong>Symbolic</strong></td><td>Derive a formula</td><td>Exact. Expressions can grow very large.</td></tr>
+      <tr><td><strong>Automatic, forward mode</strong></td><td>Carry derivatives with values</td><td>Good for few inputs.</td></tr>
+      <tr><td><strong>Automatic, reverse mode</strong></td><td>One backward sweep</td><td>Good for many inputs and one loss. Backprop is this.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">Paper Q4(a) — model answer</span>
+    <p>Backpropagation applies the chain rule from the loss backward through the network. For
+      a composition <code>y = g(z)</code> and <code>z = f(x)</code>,
+      <code>dy/dx = (dy/dz)(dz/dx)</code>. For a sigmoid neuron,
+      <code>dL/dw = (dL/dŷ)(dŷ/dz)(dz/dw)</code>. When several paths reach a weight, their
+      contributions add.</p>
+    <p>The chain rule is essential for deep networks because a deep network is a long
+      composition of functions. It breaks the gradient into local derivatives at each layer.
+      Each layer passes an error signal backward and reuses the forward activations.
+      Backpropagation computes all parameter gradients in one backward sweep, at cost
+      comparable to one forward pass. Without this, training millions of parameters would be
+      too slow. Deep networks could not be trained efficiently.</p>
+  </div>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Three traps</span>
+    <p><strong>Do not drop the activation derivative.</strong> The factor
+      <code>ŷ(1 − ŷ)</code> for sigmoid is part of the gradient.</p>
+    <p><strong>Do not forget to sum paths.</strong> A shared weight receives gradient from every
+      path that uses it.</p>
+    <p><strong>Backpropagation is not an optimizer.</strong> It computes gradients. Gradient
+      descent or another optimizer updates the weights.</p>
+  </div>
+
+  <h2>Recall</h2>
+
+  <details>
+    <summary>Recall from memory: chain rule and Q4(a) answer</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <ul>
+        <li>Chain rule: <code>dy/dx = (dy/dz)(dz/dx)</code>.</li>
+        <li>For a sigmoid neuron: <code>dL/dw = (dL/dŷ)(dŷ/dz)(dz/dw)</code>.</li>
+        <li>With multiple hidden units, sum the contributions over all paths.</li>
+        <li>Backprop reuses forward values and local derivatives. One backward sweep gives
+          every gradient.</li>
+        <li>It is essential because deep networks are long compositions and have many
+          parameters.</li>
+        <li>Reverse-mode automatic differentiation is backpropagation.</li>
+        <li>Numerical differentiation is approximate and good for checks. Symbolic
+          differentiation is exact but expressions can grow large.</li>
+      </ul>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <details class="plain">
+    <summary><strong>A function is <code>L = (u + 1)²</code> with <code>u = 2w</code>. Find <code>dL/dw</code> at <code>w = 1</code>.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p><code>dL/du = 2(u + 1)</code> and <code>du/dw = 2</code>.
+        At <code>w = 1</code>, <code>u = 2</code>. Thus
+        <code>dL/dw = 2(2 + 1)(2) = 12</code>.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Why does reverse-mode differentiation suit neural networks?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>A neural network has many inputs (the parameters) and one scalar loss. Reverse mode
+        computes the gradient with respect to all inputs in one backward sweep. Forward mode
+        would need one pass per input.</p>
+    </div>
+  </details>
+
+  <div class="quiz" data-answer="2" data-why="Yes. Reverse-mode automatic differentiation uses one backward sweep and is the method behind backpropagation.">
+    <p class="quiz__q">Which differentiation method is backpropagation?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Numerical central difference</button>
+      <button class="quiz__opt">Symbolic differentiation</button>
+      <button class="quiz__opt">Reverse-mode automatic differentiation</button>
+      <button class="quiz__opt">Forward-mode automatic differentiation</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="1" data-why="Yes. At a shared weight, the chain rule sums the gradient contributions from all paths.">
+    <p class="quiz__q">A weight feeds two hidden paths. How do their gradient contributions combine?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Multiply them</button>
+      <button class="quiz__opt">Add them</button>
+      <button class="quiz__opt">Keep only the larger one</button>
+      <button class="quiz__opt">Keep only the smaller one</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. Forward mode is efficient with few inputs, while reverse mode is efficient with many inputs and one loss.">
+    <p class="quiz__q">When is forward-mode automatic differentiation most useful?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">With few inputs</button>
+      <button class="quiz__opt">With many inputs and one loss</button>
+      <button class="quiz__opt">Only for linear functions</button>
+      <button class="quiz__opt">Never in machine learning</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="nav">
+    <a href="0010.html">← Lesson 10</a>
+    <a href="../index.html">All lessons</a>
+    <a href="0012.html">Lesson 12 →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Ask me to mark your Q4(a) answer or to trace one chain rule through
+    a two-layer network.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

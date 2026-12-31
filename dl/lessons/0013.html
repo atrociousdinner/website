@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 13 — Paper written answers: Q1, Q2, and Q4</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 13 · Paper Q1, Q2, Q4 · 20 marks · about 30 minutes</p>
+    <h1>Paper written answers: Q1, Q2, and Q4</h1>
+    <p class="standfirst">One clear definition, one explanation, and one example per part.
+      These answers cover overfitting, SVD and PCA, backpropagation, gradient descent, and
+      momentum.</p>
+  </header>
+
+  <h2>Q1 — Overfitting, underfitting, and capacity (5 marks)</h2>
+
+  <p><strong>Generalisation</strong> is performance on unseen data. <strong>Capacity</strong>
+    is the ability to fit a wide variety of functions.</p>
+
+  <table>
+    <thead><tr><th>State</th><th>Symptom</th><th>Cause</th><th>Fixes</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Underfitting</strong></td><td>Training error too high</td><td>Model too simple. High bias.</td><td>More capacity or features, longer training, less regularisation</td></tr>
+      <tr><td><strong>Overfitting</strong></td><td>Low training error and large train–test gap</td><td>Model fits noise. High variance.</td><td>More data, regularisation, dropout, early stopping</td></tr>
+    </tbody>
+  </table>
+
+  <p>Capacity moves the model between these states. Low capacity cannot fit the pattern, so
+    the model underfits. Increasing capacity lowers bias and training error. Too much
+    capacity raises variance and lets the model overfit. More complexity usually lowers bias
+    and raises variance. Choose capacity with validation error, not test error.</p>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">Q1 model answer</span>
+    <p>Generalisation is the ability to perform well on unseen data. Capacity is the ability
+      to fit a wide variety of functions. Underfitting means high training error. The model
+      is too simple, so it misses the main pattern and has high bias. Fixes include more
+      capacity or features, longer training, and less regularisation. Overfitting means low
+      training error but a large train–test gap. The model fits noise and has high variance.
+      Fixes include more data, regularisation, dropout, and early stopping. Low capacity
+      causes underfitting. Increasing capacity lowers bias and training error. Too much
+      capacity raises variance and can overfit. The best capacity is chosen with validation
+      error.</p>
+  </div>
+
+  <h2>Q2 — SVD and PCA (5 marks)</h2>
+
+  <p><strong>SVD.</strong> Any real <code>m × n</code> matrix <code>A</code> factors as
+    <code>A = UΣVᵀ</code>. <code>U</code> is orthogonal <code>m × m</code>. <code>V</code>
+    is orthogonal <code>n × n</code>. <code>Σ</code> is <code>m × n</code> and holds
+    non-negative singular values in descending order. Keeping the top <code>k</code> values
+    gives the best rank-<code>k</code> approximation
+    <code>A<sub>k</sub> = U<sub>k</sub>Σ<sub>k</sub>V<sub>k</sub>ᵀ</code>.</p>
+
+  <p><strong>PCA.</strong> PCA centers the data and finds orthogonal directions of maximum
+    variance. The first principal component captures the most variance. Each later component
+    captures the most remaining variance and is orthogonal to earlier components. Projection
+    onto the first <code>k</code> components gives a lower-dimensional representation.</p>
+
+  <p><strong>Relation.</strong> For centered data <code>X = UΣVᵀ</code>, the columns of
+    <code>V</code> are the principal directions. The squared singular values are proportional
+    to the captured variance. Thus PCA is a statistical use of the SVD of centered data. SVD
+    is the general matrix factorization.</p>
+
+  <p><strong>Applications.</strong> SVD compresses a large weight matrix or embedding table
+    into smaller factors in deep learning. PCA reduces dimensions for visualization or
+    denoising in data processing.</p>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">Q2 model answer</span>
+    <p>SVD factors any <code>m × n</code> matrix as <code>A = UΣVᵀ</code>. <code>U</code>
+      and <code>V</code> are orthogonal and <code>Σ</code> contains non-negative singular
+      values. Keeping the largest <code>k</code> values gives the best rank-<code>k</code>
+      approximation. PCA centers the data and finds orthogonal directions of maximum
+      variance. For centered data <code>X = UΣVᵀ</code>, the columns of <code>V</code> are
+      the principal directions and the squared singular values are proportional to variance.
+      PCA is therefore an application of SVD to centered data. SVD gives low-rank weight
+      compression. PCA gives dimensionality reduction and visualization.</p>
+  </div>
+
+  <h2>Q4(a) — Chain rule in backpropagation (5 marks)</h2>
+
+  <p>Backpropagation applies the chain rule from the loss backward. For
+    <code>y = g(z)</code> and <code>z = f(x)</code>:</p>
+
+  <pre><code>dy/dx = (dy/dz)(dz/dx)</code></pre>
+
+  <p>For a sigmoid neuron:</p>
+
+  <pre><code>dL/dw = (dL/dŷ)(dŷ/dz)(dz/dw)</code></pre>
+
+  <p>Each factor is a local derivative. At a branch, contributions from multiple paths add.
+    Backpropagation stores forward values and reuses them in the backward sweep. Each layer
+    passes an error signal to the layer before it. One backward sweep computes every
+    parameter gradient at cost comparable to one forward pass.</p>
+
+  <p>This is essential for deep networks. A deep network is a long composition of functions.
+    The chain rule breaks the gradient into local pieces, so early layers receive useful
+    error signals. Without this efficient reuse, training millions of parameters would be
+    far too slow.</p>
+
+  <h2>Q4(b) — Gradient descent, learning rate, momentum (5 marks)</h2>
+
+  <h3>Gradient descent</h3>
+
+  <p>Start with random parameters <code>θ</code>. Repeat:</p>
+
+  <ol>
+    <li>Predict with a forward pass.</li>
+    <li>Compute the loss <code>J(θ)</code>.</li>
+    <li>Compute the gradient <code>∇J(θ)</code>.</li>
+    <li>Update <code>θ := θ − α∇J(θ)</code>.</li>
+    <li>Stop when the gradient is near zero, after a fixed number of iterations, or when
+      validation loss stops falling.</li>
+  </ol>
+
+  <p>The gradient points uphill. The negative gradient points downhill. Batch descent uses
+    all examples per update. SGD uses one random example. Mini-batch uses a small batch such
+    as 32 or 64. Batch is stable but slow. SGD is fast and noisy. Mini-batch balances both.</p>
+
+  <h3>Learning rate <code>α</code></h3>
+
+  <table>
+    <thead><tr><th>Learning rate</th><th>Effect</th></tr></thead>
+    <tbody>
+      <tr><td>Too small</td><td>Very slow progress. The run may stall before a good minimum.</td></tr>
+      <tr><td>Too large</td><td>Steps overshoot. Loss oscillates or diverges.</td></tr>
+      <tr><td>Suitable</td><td>Steady decrease. For convex batch descent, reaches the global minimum.</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Momentum</h3>
+
+  <p>Momentum adds a running velocity built from past gradients:</p>
+
+  <pre><code>v_t = β v_(t−1) + α ∇J(θ_(t−1))
+θ_t = θ_(t−1) − v_t</code></pre>
+
+  <p><code>β</code> is the momentum coefficient, often around 0.9. Momentum smooths noisy
+    updates. It dampens back-and-forth oscillation in steep valleys. It speeds progress along
+    consistent directions. It also helps the optimizer cross flat regions and shallow local
+    minima or saddle points. It does not guarantee the global minimum, but it improves
+    convergence speed and stability in deep networks.</p>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">Q4 model answer</span>
+    <p><strong>(a)</strong> Backpropagation applies the chain rule from the loss backward.
+      For a sigmoid neuron, <code>dL/dw = (dL/dŷ)(dŷ/dz)(dz/dw)</code>. Multiple paths add
+      their contributions. Each layer computes local derivatives and passes an error signal
+      backward. Forward activations are reused. One backward sweep gives all gradients at
+      cost comparable to one forward pass. This is essential for deep networks because they
+      are long compositions with many parameters. Without the chain rule and reuse, gradient
+      computation would be too slow.</p>
+    <p><strong>(b)</strong> Gradient descent initializes parameters, predicts, computes the
+      loss and gradient, and updates <code>θ := θ − α∇J(θ)</code> until convergence or
+      validation stops improving. Batch uses all data, SGD uses one example, and mini-batch
+      uses a small batch. The learning rate sets the step size. Too small is slow. Too large
+      overshoots or diverges. Momentum keeps a running velocity from past gradients. It
+      smooths updates, dampens oscillation, speeds consistent directions, and helps cross
+      shallow local minima and saddle points. It improves convergence but does not guarantee
+      the global minimum.</p>
+  </div>
+
+  <div class="callout callout--why">
+    <span class="callout__label">How to split the marks</span>
+    <p>For each 5-mark part, use about one third for the definition or formula. Use one third
+      for the explanation of why it matters. Use the last third for the application or
+      example. A labelled diagram or formula earns credit when it matches the words.</p>
+  </div>
+
+  <h2>Recall</h2>
+
+  <details>
+    <summary>Recall from memory: the three written answers</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <ul>
+        <li><strong>Q1:</strong> underfitting = high training error and high bias. Overfitting
+          = low training error, large train–test gap, high variance. Low capacity underfits.
+          High capacity can overfit. Select capacity with validation error.</li>
+        <li><strong>Q2:</strong> <code>A = UΣVᵀ</code>. Rank-<code>k</code> keeps top
+          singular values. PCA centers data and maximizes variance. For centered
+          <code>X = UΣVᵀ</code>, columns of <code>V</code> are principal directions. SVD
+          compresses weights. PCA reduces dimensions.</li>
+        <li><strong>Q4(a):</strong> chain rule multiplies local derivatives and sums paths.
+          Backprop reuses forward values. One backward sweep gives all gradients. This makes
+          deep training feasible.</li>
+        <li><strong>Q4(b):</strong> <code>θ := θ − α∇J(θ)</code>. Small step is slow. Large
+          step overshoots. Momentum uses <code>v_t = βv_(t−1) + α∇J</code> and
+          <code>θ_t = θ_(t−1) − v_t</code>. It smooths and accelerates convergence.</li>
+      </ul>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <details class="plain">
+    <summary><strong>Give a one-sentence difference between SVD and PCA.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>SVD is a general matrix factorization <code>A = UΣVᵀ</code>. PCA is an analysis of
+        centered data that uses that factorization to find maximum-variance directions.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>Why can momentum help when gradient descent oscillates across a narrow valley?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Opposite gradients across the valley cancel in the running velocity. Gradients along
+        the valley point the same way and accumulate. The step then moves faster along the
+        valley and oscillates less across it.</p>
+    </div>
+  </details>
+
+  <div class="quiz" data-answer="1" data-why="Yes. Too large a learning rate makes each step overshoot, so the loss can oscillate or diverge.">
+    <p class="quiz__q">What is the main symptom of a learning rate that is too large?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Training is very slow</button>
+      <button class="quiz__opt">The loss overshoots or diverges</button>
+      <button class="quiz__opt">The model underfits</button>
+      <button class="quiz__opt">The gradient becomes zero</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. Momentum keeps a running average of past gradients, which smooths updates and speeds convergence.">
+    <p class="quiz__q">What does momentum add to gradient descent?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">A larger validation set</button>
+      <button class="quiz__opt">A second hidden layer</button>
+      <button class="quiz__opt">A dropout mask</button>
+      <button class="quiz__opt">A running velocity from past gradients</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. SVD factors any matrix as A equals U Sigma V transpose, and keeping the top k singular values gives the best rank-k approximation.">
+    <p class="quiz__q">Which statement describes the best rank-<code>k</code> approximation in SVD?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Keep the top <code>k</code> singular values and vectors</button>
+      <button class="quiz__opt">Keep the last <code>k</code> singular values</button>
+      <button class="quiz__opt">Set every singular value to 1</button>
+      <button class="quiz__opt">Use PCA components only</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="nav">
+    <a href="0012.html">← Lesson 12</a>
+    <a href="../index.html">All lessons</a>
+    <a href="0014.html">Lesson 14 →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Ask me to mark any 5-mark answer and point out the first missing
+    idea.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

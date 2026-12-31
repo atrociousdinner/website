@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 05 — Capacity, overfitting, and validation</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 05 · Chapter 1, slides 25–31 · paper Q1 · about 20 minutes</p>
+    <h1>Capacity, overfitting, and validation</h1>
+    <p class="standfirst">Capacity decides how flexible a model can be. Too little capacity
+      underfits. Too much capacity can overfit. Validation data selects the balance.</p>
+  </header>
+
+  <h2>The three core terms</h2>
+
+  <ul>
+    <li><strong>Generalisation:</strong> performing well on unseen data.</li>
+    <li><strong>Capacity:</strong> the ability to fit a wide variety of functions.</li>
+    <li><strong>Hypothesis class:</strong> the set of functions the model can represent.
+      More capacity enlarges this set.</li>
+  </ul>
+
+  <h2>Underfitting and overfitting</h2>
+
+  <table>
+    <thead><tr><th></th><th>Underfitting</th><th>Overfitting</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Symptom</strong></td><td>Training error is too high</td><td>Training error is low and the train–test gap is large</td></tr>
+      <tr><td><strong>Cause</strong></td><td>Model is too simple for the pattern</td><td>Model fits noise and details of the training set</td></tr>
+      <tr><td><strong>Bias or variance</strong></td><td>High bias</td><td>High variance</td></tr>
+      <tr><td><strong>Fixes</strong></td><td>More capacity or features, train longer, regularise less</td><td>More data, regularisation, dropout, early stopping</td></tr>
+    </tbody>
+  </table>
+
+  <figure>
+    <svg class="fig" viewBox="0 0 620 180" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three small plots: underfitting with a high training error, a good fit, and overfitting with a large train-test gap.">
+      <g font-family="Georgia,serif" font-size="11" fill="currentColor" text-anchor="middle">
+        <text x="105" y="16">Underfitting (degree 1)</text>
+        <text x="310" y="16">Good fit (degree 3)</text>
+        <text x="515" y="16">Overfitting (degree 10)</text>
+      </g>
+      <g stroke="var(--rule)" fill="none">
+        <rect x="35" y="30" width="140" height="108"/><rect x="240" y="30" width="140" height="108"/><rect x="445" y="30" width="140" height="108"/>
+      </g>
+      <g stroke="var(--accent)" stroke-width="2" fill="none">
+        <path d="M40,118 C85,112 130,70 170,42"/>
+        <path d="M245,102 C265,70 285,96 310,68 C330,46 350,52 375,40"/>
+        <path d="M450,92 C465,42 480,124 495,58 C510,112 530,34 555,104 C565,74 572,94 580,42"/>
+      </g>
+      <g fill="var(--ink)">
+        <circle cx="48" cy="108" r="2.6"/><circle cx="68" cy="84" r="2.6"/><circle cx="88" cy="112" r="2.6"/><circle cx="108" cy="64" r="2.6"/><circle cx="128" cy="84" r="2.6"/><circle cx="148" cy="54" r="2.6"/><circle cx="164" cy="70" r="2.6"/>
+        <circle cx="253" cy="104" r="2.6"/><circle cx="273" cy="82" r="2.6"/><circle cx="293" cy="102" r="2.6"/><circle cx="313" cy="68" r="2.6"/><circle cx="333" cy="82" r="2.6"/><circle cx="353" cy="50" r="2.6"/><circle cx="371" cy="68" r="2.6"/>
+        <circle cx="458" cy="100" r="2.6"/><circle cx="478" cy="82" r="2.6"/><circle cx="498" cy="104" r="2.6"/><circle cx="518" cy="64" r="2.6"/><circle cx="538" cy="80" r="2.6"/><circle cx="558" cy="48" r="2.6"/><circle cx="574" cy="70" r="2.6"/>
+      </g>
+      <g font-family="ui-monospace,Menlo,monospace" font-size="8.5" fill="var(--ink-3)">
+        <text x="105" y="156" text-anchor="middle">high train error</text>
+        <text x="310" y="156" text-anchor="middle">low train and test error</text>
+        <text x="515" y="156" text-anchor="middle">low train error, high test error</text>
+      </g>
+    </svg>
+    <figcaption>Capacity controls the shape of the fit. The middle model captures the trend.
+      The last model chases every training point.</figcaption>
+  </figure>
+
+  <h2>How capacity moves the error</h2>
+
+  <p>More capacity usually lowers bias and raises variance. A very simple model cannot bend
+    enough to match the data. Its training error stays high. A very flexible model can bend
+    to every training point. Its training error can reach zero, but its test error rises.</p>
+
+  <p>The useful capacity sits between these extremes. Choose it with validation error. Do not
+    choose it with the test set.</p>
+
+  <h2>Hyperparameters and validation sets</h2>
+
+  <p><strong>Hyperparameters</strong> control learning and are not learned by the algorithm.
+    Examples from the slides: learning rate <code>2e-5</code>, batch size 32, dropout 0.1,
+    10 epochs, and maximum length 128.</p>
+
+  <table>
+    <thead><tr><th>Split</th><th class="num">Typical share</th><th>Purpose</th></tr></thead>
+    <tbody>
+      <tr><td>Training set</td><td class="num">70%</td><td>Learn the parameters <code>θ</code></td></tr>
+      <tr><td>Validation set</td><td class="num">15%</td><td>Tune hyperparameters and capacity</td></tr>
+      <tr><td>Test set</td><td class="num">15%</td><td>Final check only</td></tr>
+    </tbody>
+  </table>
+
+  <p>Never tune on the test set. The test score then stops measuring generalisation.</p>
+
+  <h2>Estimators, bias, and variance</h2>
+
+  <p>A <strong>point estimator</strong> is a single best guess <code>θ̂</code> computed from
+    data. The slide gives the sample mean as an unbiased estimator of the true mean.</p>
+
+  <pre><code>Bias(θ̂) = E[θ̂] − θ
+Var(θ̂)  = E[(θ̂ − E[θ̂])²]</code></pre>
+
+  <ul>
+    <li><strong>High bias</strong> causes underfitting.</li>
+    <li><strong>High variance</strong> causes overfitting.</li>
+    <li><strong>Expected squared error</strong> = Bias² + Variance + irreducible noise.</li>
+    <li><strong>More complexity</strong> usually lowers bias and raises variance.</li>
+  </ul>
+
+  <h2>Supervised and unsupervised algorithms</h2>
+
+  <table>
+    <thead><tr><th>Supervised (labelled data)</th><th>Unsupervised (unlabelled data)</th></tr></thead>
+    <tbody>
+      <tr><td>Linear and logistic regression</td><td>k-means clustering</td></tr>
+      <tr><td>Support vector machines</td><td>Principal component analysis</td></tr>
+      <tr><td>Decision trees, k-nearest neighbours</td><td>Language modelling from raw text</td></tr>
+      <tr><td>Goal: predict a value or class</td><td>Goal: find structure and patterns</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">Paper Q1 — model answer</span>
+    <p><strong>Overfitting and underfitting.</strong> Generalisation is the ability to perform
+      well on unseen data. Underfitting means the training error is too high because the model
+      is too simple. Fixes include more capacity or features, longer training, and less
+      regularisation. Overfitting means a large train–test gap because the model fits noise
+      and training details. Fixes include more data, regularisation, dropout, and early
+      stopping.</p>
+    <p><strong>Capacity.</strong> Capacity is the ability to fit a wide variety of functions.
+      Low capacity gives underfitting and high bias. Increasing capacity lowers bias and
+      training error. Too much capacity raises variance and can overfit. Choose the capacity
+      with validation error. More complexity usually lowers bias and raises variance.</p>
+  </div>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Three traps</span>
+    <p><strong>Do not call overfitting “bad training accuracy”.</strong> Overfitting has low
+      training error and a large train–test gap.</p>
+    <p><strong>Do not fix underfitting with dropout.</strong> Dropout is an overfitting fix. It
+      lowers capacity and can make underfitting worse.</p>
+    <p><strong>Do not tune on the test set.</strong> Use validation data for choices. Use the
+      test set once at the end.</p>
+  </div>
+
+  <h2>Recall</h2>
+
+  <details>
+    <summary>Recall from memory: Q1 answer points</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <ul>
+        <li>Generalisation: performance on unseen data. Capacity: ability to fit many
+          functions.</li>
+        <li>Underfitting: high training error, high bias. Fix: more capacity or features, train
+          longer, regularise less.</li>
+        <li>Overfitting: low training error, large train–test gap, high variance. Fix: more
+          data, regularisation, dropout, early stopping.</li>
+        <li>Low capacity causes underfitting. High capacity can cause overfitting. Validation
+          error selects capacity.</li>
+        <li>Bias–variance: expected squared error = bias² + variance + irreducible noise.</li>
+        <li>Split: 70% train, 15% validation, 15% test. Never tune on test.</li>
+      </ul>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <details class="plain">
+    <summary><strong>Training error is 0.01 and test error is 0.35. Is the model underfitting or overfitting?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Overfitting. The training error is low and the train–test gap is large. Add data,
+        regularisation, dropout, or early stopping.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>A model has high bias. What happens if you increase capacity?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>Bias usually falls and variance rises. Training error falls. If capacity grows too
+        far, the model can overfit. Watch validation error to pick the best point.</p>
+    </div>
+  </details>
+
+  <div class="quiz" data-answer="1" data-why="Yes. A large train-test gap is overfitting. More data or regularisation helps.">
+    <p class="quiz__q">A model gets 99% training accuracy and 68% test accuracy. What is the problem?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Underfitting with high bias</button>
+      <button class="quiz__opt">Overfitting with high variance</button>
+      <button class="quiz__opt">Converged gradient descent</button>
+      <button class="quiz__opt">A good validation split</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="2" data-why="Yes. Validation data tunes hyperparameters and model choices. The test set is only for the final check.">
+    <p class="quiz__q">Where should you tune capacity and hyperparameters?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">On the test set</button>
+      <button class="quiz__opt">On the training set only</button>
+      <button class="quiz__opt">On the validation set</button>
+      <button class="quiz__opt">On the final paper</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. Low capacity cannot fit the data, so both bias and training error stay high.">
+    <p class="quiz__q">What does very low model capacity usually cause?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Underfitting and high bias</button>
+      <button class="quiz__opt">Overfitting and high variance</button>
+      <button class="quiz__opt">Zero generalisation error</button>
+      <button class="quiz__opt">A larger test set</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. Expected squared error equals bias squared plus variance plus irreducible noise.">
+    <p class="quiz__q">Which expression matches the bias-variance decomposition in the deck?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Bias + Variance</button>
+      <button class="quiz__opt">Bias² + Variance²</button>
+      <button class="quiz__opt">Bias − Variance + Noise</button>
+      <button class="quiz__opt">Bias² + Variance + irreducible noise</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="nav">
+    <a href="0004.html">← Lesson 04</a>
+    <a href="../index.html">All lessons</a>
+    <a href="0006.html">Lesson 06 →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Ask me to mark your five-mark Q1 answer or to explain the
+    bias-variance trade-off with a concrete model.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

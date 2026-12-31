@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 08 — Perceptron learning and XOR</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 08 · Chapter 2, slides 12–20 · about 25 minutes</p>
+    <h1>Perceptron learning and XOR</h1>
+    <p class="standfirst">The perceptron learning rule moves weights toward the correct label.
+      It learns AND in three epochs. It cannot learn XOR without a hidden layer.</p>
+  </header>
+
+  <h2>The learning rule</h2>
+
+  <p>For each training example <code>(x, y)</code>, compute the prediction
+    <code>ŷ</code>. If the prediction is wrong, update the weights and bias:</p>
+
+  <pre><code>w ← w + η (y − ŷ) x
+b ← b + η (y − ŷ)</code></pre>
+
+  <p>The symbol <code>η</code> is the learning rate. The difference <code>y − ŷ</code> is the
+    error. If the prediction is correct, the error is zero and nothing changes.</p>
+
+  <h2>Worked example — AND training, epoch 1</h2>
+
+  <p>Start with <code>w = (0.2, 0.2)</code>, <code>b = 0</code>, and <code>η = 0.1</code>.
+    Visit the inputs in order: <code>(0,0)</code>, <code>(0,1)</code>, <code>(1,0)</code>,
+    <code>(1,1)</code>. The target is 1 only for <code>(1,1)</code>.</p>
+
+  <table>
+    <thead>
+      <tr><th>x₁, x₂</th><th class="num">z</th><th class="num">ŷ</th><th class="num">y</th><th>New w₁, w₂</th><th class="num">New b</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>0, 0</td><td class="num">0</td><td class="num">1</td><td class="num">0</td><td>0.2, 0.2</td><td class="num">−0.1</td></tr>
+      <tr><td>0, 1</td><td class="num">0.1</td><td class="num">1</td><td class="num">0</td><td>0.2, 0.1</td><td class="num">−0.2</td></tr>
+      <tr><td>1, 0</td><td class="num">0</td><td class="num">1</td><td class="num">0</td><td>0.1, 0.1</td><td class="num">−0.3</td></tr>
+      <tr><td>1, 1</td><td class="num">−0.1</td><td class="num">0</td><td class="num">1</td><td>0.2, 0.2</td><td class="num">−0.2</td></tr>
+    </tbody>
+  </table>
+
+  <p>The first row shows the update for a zero input. The weights stay the same. The target
+    is 0 but the prediction is 1, so the bias drops by <code>0.1</code> to
+    <code>−0.1</code>.</p>
+
+  <p>End of epoch 1: <code>w = (0.2, 0.2)</code> and <code>b = −0.2</code>. Three of four
+    examples are still wrong at the start of the next epoch.</p>
+
+  <h2>Epochs 2 and 3</h2>
+
+  <table>
+    <thead><tr><th>x₁, x₂</th><th>Epoch 2: z → ŷ</th><th>Result</th><th>Epoch 3: z → ŷ</th></tr></thead>
+    <tbody>
+      <tr><td>0, 0</td><td>−0.2 → 0</td><td>Correct</td><td>−0.3 → 0</td></tr>
+      <tr><td>0, 1</td><td>0 → 1</td><td>Wrong: new w = (0.2, 0.1), b = −0.3</td><td>−0.2 → 0</td></tr>
+      <tr><td>1, 0</td><td>−0.1 → 0</td><td>Correct</td><td>−0.1 → 0</td></tr>
+      <tr><td>1, 1</td><td>0 → 1</td><td>Correct</td><td>0 → 1</td></tr>
+    </tbody>
+  </table>
+
+  <p>Epoch 2 has one wrong example, <code>(0,1)</code>. The update gives
+    <code>w = (0.2, 0.1)</code> and <code>b = −0.3</code>. Epoch 3 gets all four examples
+    correct. The rule stops because the error is zero for every example.</p>
+
+  <h2>XOR and the need for a hidden layer</h2>
+
+  <p>XOR is 1 only when exactly one input is 1. No single straight line separates its two
+    classes. A hidden layer solves the problem by changing the representation.</p>
+
+  <p>One solution uses two ReLU hidden units:</p>
+
+  <pre><code>h₁ = ReLU(x₁ + x₂)
+h₂ = ReLU(x₁ + x₂ − 1)
+y  = h₁ − 2h₂
+ReLU(t) = max(0, t)</code></pre>
+
+  <table>
+    <thead><tr><th>x₁, x₂</th><th class="num">h₁</th><th class="num">h₂</th><th class="num">y</th></tr></thead>
+    <tbody>
+      <tr><td>0, 0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td></tr>
+      <tr><td>0, 1</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr>
+      <tr><td>1, 0</td><td class="num">1</td><td class="num">0</td><td class="num">1</td></tr>
+      <tr><td>1, 1</td><td class="num">2</td><td class="num">1</td><td class="num">0</td></tr>
+    </tbody>
+  </table>
+
+  <p>Check each row. At <code>(1,1)</code>, <code>h₁ = ReLU(2) = 2</code> and
+    <code>h₂ = ReLU(1) = 1</code>. Then <code>y = 2 − 2(1) = 0</code>. The hidden layer turns
+    the four input points into a new table that the output unit can classify with a linear
+    rule.</p>
+
+  <figure>
+    <svg class="fig" viewBox="0 0 620 205" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two hidden units h1 and h2 receive x1 and x2 and feed output y to solve XOR.">
+      <defs>
+        <marker id="a8b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M0,1.5 L9,5 L0,8.5 z" fill="currentColor"/>
+        </marker>
+      </defs>
+      <g stroke="currentColor" stroke-width="1" fill="none" marker-end="url(#a8b)">
+        <path d="M84,54 L245,80"/><path d="M84,54 L245,132"/>
+        <path d="M84,154 L245,80"/><path d="M84,154 L245,132"/>
+        <path d="M308,80 L476,106"/><path d="M308,132 L476,106"/>
+      </g>
+      <g font-family="Georgia,serif" font-size="13" fill="currentColor" text-anchor="middle">
+        <circle cx="58" cy="50" r="20" fill="var(--paper-2)" stroke="currentColor"/><text x="58" y="55">x₁</text>
+        <circle cx="58" cy="158" r="20" fill="var(--paper-2)" stroke="currentColor"/><text x="58" y="163">x₂</text>
+        <circle cx="278" cy="78" r="32" fill="var(--accent-2)" stroke="var(--accent)"/>
+        <text x="278" y="75">h₁</text><text x="278" y="91" font-size="10">ReLU</text>
+        <circle cx="278" cy="134" r="32" fill="var(--accent-2)" stroke="var(--accent)"/>
+        <text x="278" y="131">h₂</text><text x="278" y="147" font-size="10">ReLU</text>
+        <circle cx="512" cy="108" r="24" fill="var(--paper-2)" stroke="currentColor"/><text x="512" y="113">y</text>
+      </g>
+      <g font-family="ui-monospace,Menlo,monospace" font-size="9.5" fill="var(--ink-3)">
+        <text x="130" y="46">x₁+x₂</text>
+        <text x="130" y="168">x₁+x₂−1</text>
+        <text x="360" y="72">+1</text>
+        <text x="360" y="132">−2</text>
+      </g>
+      <text x="310" y="192" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" fill="var(--accent)">The hidden layer gives a new representation. The output then becomes linearly separable.</text>
+    </svg>
+    <figcaption>A hidden layer solves XOR by mapping the inputs into a space where one linear
+      rule works.</figcaption>
+  </figure>
+
+  <div class="callout callout--why">
+    <span class="callout__label">What “linear perceptron” means</span>
+    <p>A perceptron computes a weighted sum and a threshold. The boundary <code>z = 0</code>
+      is a straight line in two dimensions. One line can separate AND and OR. One line cannot
+      separate XOR. Hidden units add a layer of features, so the final boundary can act in the
+      new feature space.</p>
+  </div>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Training traps</span>
+    <p><strong>Update one example at a time.</strong> Each row uses the current weights after
+      the previous update.</p>
+    <p><strong>Use the target minus the prediction.</strong> The sign is
+      <code>y − ŷ</code>, not <code>ŷ − y</code>.</p>
+    <p><strong>An epoch is one full pass.</strong> Epoch 1 visits all four examples once.</p>
+  </div>
+
+  <h2>Recall</h2>
+
+  <details>
+    <summary>Recall from memory: learning rule and XOR solution</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <ul>
+        <li><code>w ← w + η(y − ŷ)x</code> and <code>b ← b + η(y − ŷ)</code>.</li>
+        <li>Start AND at <code>w = (0.2,0.2)</code>, <code>b = 0</code>, <code>η = 0.1</code>.
+          Epoch 1 ends at <code>w = (0.2,0.2)</code>, <code>b = −0.2</code>.</li>
+        <li>Epoch 2 fixes <code>(0,1)</code> and ends at <code>w = (0.2,0.1)</code>,
+          <code>b = −0.3</code>. Epoch 3 is fully correct.</li>
+        <li>XOR cannot be separated by one straight line.</li>
+        <li>XOR solution: <code>h₁ = ReLU(x₁+x₂)</code>, <code>h₂ = ReLU(x₁+x₂−1)</code>,
+          <code>y = h₁ − 2h₂</code>.</li>
+      </ul>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <details class="plain">
+    <summary><strong>Start with <code>w = (0, 0)</code>, <code>b = 0</code>, <code>η = 1</code>. Apply one update for <code>x = (1, 0)</code>, <code>y = 1</code>.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>At the start, <code>z = 0</code>, so <code>ŷ = 1</code> (the threshold is
+        <code>≥ 0</code>). The error is <code>y − ŷ = 1 − 1 = 0</code>. No update occurs.</p>
+      <p>If the initial bias were <code>−1</code>, then <code>z = −1</code> and
+        <code>ŷ = 0</code>. The error is 1. The update gives
+        <code>w = (1, 0)</code> and <code>b = −1 + 1 = 0</code>.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>For XOR, check <code>h₁</code>, <code>h₂</code>, and <code>y</code> at <code>(0, 1)</code>.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p><code>h₁ = ReLU(0 + 1) = 1</code>.
+        <code>h₂ = ReLU(0 + 1 − 1) = ReLU(0) = 0</code>.
+        <code>y = 1 − 2(0) = 1</code>.</p>
+    </div>
+  </details>
+
+  <div class="quiz" data-answer="1" data-why="Yes. Correct predictions have zero error, so no weight or bias changes.">
+    <p class="quiz__q">When does the perceptron rule leave all weights unchanged for an example?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">When the input is all ones</button>
+      <button class="quiz__opt">When the prediction equals the target</button>
+      <button class="quiz__opt">When the bias is negative</button>
+      <button class="quiz__opt">When the learning rate is small</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="2" data-why="Yes. With h1 equal to ReLU of the sum and h2 equal to ReLU of the sum minus one, y is h1 minus two h2.">
+    <p class="quiz__q">Which expression gives the XOR output from the hidden units?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>y = h₁ + h₂</code></button>
+      <button class="quiz__opt"><code>y = 2h₁ − h₂</code></button>
+      <button class="quiz__opt"><code>y = h₁ − 2h₂</code></button>
+      <button class="quiz__opt"><code>y = h₁ − h₂</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. Epoch 2 has one wrong example, (0,1). That update gives w=(0.2,0.1) and b=-0.3.">
+    <p class="quiz__q">At the end of epoch 2 on AND, what are <code>w</code> and <code>b</code>?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>w = (0.2, 0.1)</code>, <code>b = −0.3</code></button>
+      <button class="quiz__opt"><code>w = (0.2, 0.2)</code>, <code>b = −0.2</code></button>
+      <button class="quiz__opt"><code>w = (0.1, 0.1)</code>, <code>b = −0.3</code></button>
+      <button class="quiz__opt"><code>w = (0.2, 0.2)</code>, <code>b = 0</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="nav">
+    <a href="0007.html">← Lesson 07</a>
+    <a href="../index.html">All lessons</a>
+    <a href="0009.html">Lesson 09 →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Ask me to check an epoch table line by line or to explain why the
+    hidden layer makes XOR linearly separable.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

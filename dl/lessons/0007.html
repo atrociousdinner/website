@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 07 — From AI to the perceptron</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 07 · Chapter 2, slides 1–15 · about 22 minutes</p>
+    <h1>From AI to the perceptron</h1>
+    <p class="standfirst">AI, machine learning, and deep learning are nested ideas. The
+      perceptron is the first neural model. It adds weights and a bias, then makes a yes/no
+      decision.</p>
+  </header>
+
+  <h2>AI, machine learning, and deep learning</h2>
+
+  <ul>
+    <li><strong>Artificial intelligence (AI):</strong> intelligence shown by machines.</li>
+    <li><strong>Machine learning (ML):</strong> one approach to AI. The system learns patterns
+      from data.</li>
+    <li><strong>Deep learning (DL):</strong> one technique for ML. It uses neural networks
+      with many layers.</li>
+  </ul>
+
+  <p>Traditional ML often does slightly better with small data and is easier to interpret.
+    Deep learning tends to dominate with large data. Classic ML uses hand-made features and a
+    classifier. Deep learning learns both the features and the classifier. A neural network
+    models biological learning and also acts as a computational graph of stacked simple
+    models.</p>
+
+  <h2>History in one timeline</h2>
+
+  <table>
+    <thead><tr><th>Year</th><th>Event</th></tr></thead>
+    <tbody>
+      <tr><td>1943</td><td>McCulloch and Pitts neuron. AND, OR, and NOT logic, with no learning.</td></tr>
+      <tr><td>1958</td><td>Rosenblatt's perceptron learns its weights.</td></tr>
+      <tr><td>1969</td><td>Minsky and Papert show the limits of the perceptron with XOR. An “AI winter” follows.</td></tr>
+      <tr><td>1974</td><td>Werbos describes backpropagation.</td></tr>
+      <tr><td>1986</td><td>Rumelhart, Hinton, and Williams popularise backpropagation.</td></tr>
+      <tr><td>1990s</td><td>Support vector machines dominate.</td></tr>
+      <tr><td>2024</td><td>Nobel Prize in Physics to Hopfield and Hinton.</td></tr>
+    </tbody>
+  </table>
+
+  <h2>The artificial neuron</h2>
+
+  <p>A brain has about <code>10¹¹</code> neurons. Their connections are synapses, and the
+    strengths change with stimuli. An artificial neuron computes:</p>
+
+  <pre><code>z = Σ_i w_i x_i + b
+output = g(z)</code></pre>
+
+  <p>Inputs <code>x_i</code> meet weights <code>w_i</code>. The bias <code>b</code> shifts
+    the total. An activation function <code>g</code> produces the output.</p>
+
+  <table>
+    <thead><tr><th>Property</th><th>Brain</th><th>Artificial neural network</th></tr></thead>
+    <tbody>
+      <tr><td>Speed</td><td>Milliseconds</td><td>Nanoseconds</td></tr>
+      <tr><td>Memory</td><td>In synapses</td><td>Memory locations</td></tr>
+      <tr><td>Fault tolerance</td><td>Yes</td><td>Limited</td></tr>
+      <tr><td>Control</td><td>Complex, chemical</td><td>Simpler</td></tr>
+    </tbody>
+  </table>
+
+  <h2>The perceptron</h2>
+
+  <p>A perceptron is a neuron that answers with <code>1</code> (yes) or <code>0</code> (no).
+    It has a step activation, not a smooth curve.</p>
+
+  <pre><code>Step 1: add the evidence:  z = w₁x₁ + w₂x₂ + b
+Step 2: decide:            1 if z ≥ 0, otherwise 0</code></pre>
+
+  <p>The <strong>bias</strong> measures how easy it is to say yes before looking at any fact.
+    A plain threshold rule is <code>w₁x₁ + w₂x₂ ≥ threshold</code>. Move the threshold left to
+    get <code>w₁x₁ + w₂x₂ − threshold ≥ 0</code>. Thus <code>b = −threshold</code>. A threshold
+    of <code>1.5</code> is the same as a bias of <code>−1.5</code>.</p>
+
+  <figure>
+    <svg class="fig" viewBox="0 0 620 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A perceptron diagram. Inputs x1 and x2 with weights w1 and w2 feed a sum and bias. The sum goes through a step function to output y.">
+      <g stroke="currentColor" fill="none" marker-end="url(#a7)">
+        <path d="M78,68 L188,96"/>
+        <path d="M78,140 L188,112"/>
+        <path d="M272,104 L344,104"/>
+        <path d="M426,104 L486,104"/>
+      </g>
+      <defs>
+        <marker id="a7" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+          <path d="M0,1.5 L9,5 L0,8.5 z" fill="currentColor"/>
+        </marker>
+      </defs>
+      <g font-family="Georgia,serif" font-size="13" fill="currentColor" text-anchor="middle">
+        <circle cx="52" cy="64" r="20" fill="var(--paper-2)" stroke="currentColor"/>
+        <text x="52" y="69">x₁</text>
+        <circle cx="52" cy="144" r="20" fill="var(--paper-2)" stroke="currentColor"/>
+        <text x="52" y="149">x₂</text>
+        <circle cx="228" cy="104" r="42" fill="var(--accent-2)" stroke="var(--accent)"/>
+        <text x="228" y="100">Σ wᵢxᵢ + b</text>
+        <text x="228" y="116" font-size="10" fill="var(--ink-3)">weighted sum</text>
+        <rect x="344" y="74" width="82" height="60" rx="4" fill="var(--paper-2)" stroke="currentColor"/>
+        <text x="385" y="100" font-size="11">step z ≥ 0</text>
+        <text x="385" y="116" font-size="10" fill="var(--ink-3)">1 else 0</text>
+        <circle cx="528" cy="104" r="22" fill="var(--paper-2)" stroke="currentColor"/>
+        <text x="528" y="109">y</text>
+      </g>
+      <g font-family="ui-monospace,Menlo,monospace" font-size="10" fill="var(--ink-3)">
+        <text x="126" y="58">w₁</text>
+        <text x="126" y="140">w₂</text>
+      </g>
+      <text x="310" y="192" text-anchor="middle" font-family="Georgia,serif" font-size="10.5" fill="var(--accent)">The bias moves the decision boundary. It changes when the neuron says yes.</text>
+    </svg>
+    <figcaption>One perceptron: multiply inputs by weights, add the bias, and apply a step
+      threshold.</figcaption>
+  </figure>
+
+  <h2>Worked example — one calculation, slowly</h2>
+
+  <p>Given <code>x₁ = 1</code>, <code>x₂ = 0</code>, weights <code>w₁ = w₂ = 1</code>, and
+    bias <code>b = −1.5</code>:</p>
+
+  <ol>
+    <li>Multiply each input by its weight: <code>1 × 1 = 1</code> and <code>0 × 1 = 0</code>.</li>
+    <li>Add them: <code>1 + 0 = 1</code>.</li>
+    <li>Add the bias: <code>z = 1 + (−1.5) = −0.5</code>.</li>
+    <li>Decide: <code>−0.5 &lt; 0</code>, so the output is <code>0</code>.</li>
+  </ol>
+
+  <h2>AND and OR gates</h2>
+
+  <p><strong>AND gate:</strong> weights <code>w₁ = w₂ = 1</code>, bias <code>−1.5</code>.
+    The output is 1 only when both inputs are 1.</p>
+
+  <table>
+    <thead><tr><th>x₁, x₂</th><th>Calculation</th><th class="num">z</th><th class="num">Output</th></tr></thead>
+    <tbody>
+      <tr><td>0, 0</td><td><code>0 + 0 − 1.5</code></td><td class="num">−1.5</td><td class="num">0</td></tr>
+      <tr><td>0, 1</td><td><code>0 + 1 − 1.5</code></td><td class="num">−0.5</td><td class="num">0</td></tr>
+      <tr><td>1, 0</td><td><code>1 + 0 − 1.5</code></td><td class="num">−0.5</td><td class="num">0</td></tr>
+      <tr><td>1, 1</td><td><code>1 + 1 − 1.5</code></td><td class="num">0.5</td><td class="num">1</td></tr>
+    </tbody>
+  </table>
+
+  <p><strong>OR gate:</strong> weights <code>w₁ = w₂ = 1</code>, bias <code>−0.5</code>.
+    The output is 1 when at least one input is 1.</p>
+
+  <table>
+    <thead><tr><th>x₁, x₂</th><th>Calculation</th><th class="num">z</th><th class="num">Output</th></tr></thead>
+    <tbody>
+      <tr><td>0, 0</td><td><code>0 + 0 − 0.5</code></td><td class="num">−0.5</td><td class="num">0</td></tr>
+      <tr><td>0, 1</td><td><code>0 + 1 − 0.5</code></td><td class="num">0.5</td><td class="num">1</td></tr>
+      <tr><td>1, 0</td><td><code>1 + 0 − 0.5</code></td><td class="num">0.5</td><td class="num">1</td></tr>
+      <tr><td>1, 1</td><td><code>1 + 1 − 0.5</code></td><td class="num">1.5</td><td class="num">1</td></tr>
+    </tbody>
+  </table>
+
+  <p>The points where <code>z = 0</code> form a straight line. The AND line is
+    <code>x₁ + x₂ = 1.5</code>. The OR line is <code>x₁ + x₂ = 0.5</code>. One side gives 1
+    and the other side gives 0. XOR cannot be split by one line. It needs a hidden layer.</p>
+
+  <h2>Worked example — should I go to the concert?</h2>
+
+  <table>
+    <thead><tr><th>Criterion</th><th class="num">Input x</th><th class="num">Weight w</th><th class="num">x × w</th></tr></thead>
+    <tbody>
+      <tr><td>Artist is good</td><td class="num">1</td><td class="num">0.7</td><td class="num">0.7</td></tr>
+      <tr><td>Weather is good</td><td class="num">0</td><td class="num">0.6</td><td class="num">0</td></tr>
+      <tr><td>Friend will come</td><td class="num">1</td><td class="num">0.5</td><td class="num">0.5</td></tr>
+      <tr><td>Food is served</td><td class="num">0</td><td class="num">0.3</td><td class="num">0</td></tr>
+      <tr><td>Alcohol is served</td><td class="num">1</td><td class="num">0.4</td><td class="num">0.4</td></tr>
+    </tbody>
+  </table>
+
+  <p>The weighted sum is <code>0.7 + 0 + 0.5 + 0 + 0.4 = 1.6</code>. The threshold is
+    <code>1.5</code>. Since <code>1.6 &gt; 1.5</code>, the output is 1: “Yes, I will go.”</p>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Three traps</span>
+    <p><strong>Do not forget the bias.</strong> The weighted sum alone is not <code>z</code>.</p>
+    <p><strong>Watch the threshold sign.</strong> Threshold <code>1.5</code> means bias
+      <code>−1.5</code>.</p>
+    <p><strong>A perceptron is not a sigmoid.</strong> A perceptron gives 0 or 1. A sigmoid
+      gives a value between 0 and 1.</p>
+  </div>
+
+  <h2>Recall</h2>
+
+  <details>
+    <summary>Recall from memory: AI hierarchy, neuron formula, gates</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <ul>
+        <li>AI is the broad goal. ML is one approach. DL is one technique inside ML.</li>
+        <li>Neuron: <code>z = Σ w_i x_i + b</code>, output <code>g(z)</code>.</li>
+        <li>Perceptron: output 1 if <code>z ≥ 0</code>, else 0.</li>
+        <li>Bias is the negative threshold. Threshold 1.5 equals bias −1.5.</li>
+        <li>AND: weights 1, 1, bias −1.5. OR: weights 1, 1, bias −0.5.</li>
+        <li>XOR has no single separating line. It needs a hidden layer.</li>
+        <li>History: 1943 McCulloch–Pitts, 1958 Rosenblatt, 1969 XOR limits, 1986
+          backpropagation, 2024 Nobel Prize.</li>
+      </ul>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <details class="plain">
+    <summary><strong>Compute the perceptron output for <code>x₁ = 0</code>, <code>x₂ = 1</code>, weights <code>w₁ = 0.4</code>, <code>w₂ = 0.9</code>, and bias <code>−0.5</code>.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p><code>z = 0.4(0) + 0.9(1) − 0.5 = 0.4</code>. Since <code>0.4 ≥ 0</code>, the output
+        is <code>1</code>.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>What threshold matches a bias of −2?</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p><code>b = −threshold</code>, so threshold = <code>2</code>.</p>
+    </div>
+  </details>
+
+  <div class="quiz" data-answer="2" data-why="Yes. Bias is the negative of the threshold, so threshold 1.5 equals bias negative 1.5.">
+    <p class="quiz__q">Which bias matches a threshold of 1.5?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>+1.5</code></button>
+      <button class="quiz__opt"><code>0</code></button>
+      <button class="quiz__opt"><code>−1.5</code></button>
+      <button class="quiz__opt"><code>−0.5</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="1" data-why="Yes. With weights 1,1 and bias negative 0.5, any pair with at least one 1 gives z of at least 0.5.">
+    <p class="quiz__q">Which gate uses weights 1, 1 and bias −0.5?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">AND</button>
+      <button class="quiz__opt">OR</button>
+      <button class="quiz__opt">NOT</button>
+      <button class="quiz__opt">XOR</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. XOR needs two lines, so a single perceptron cannot solve it. A hidden layer is required.">
+    <p class="quiz__q">Why does a single perceptron fail on XOR?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">No single straight line separates XOR</button>
+      <button class="quiz__opt">XOR needs a larger bias only</button>
+      <button class="quiz__opt">XOR uses only positive weights</button>
+      <button class="quiz__opt">XOR has four output classes</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="nav">
+    <a href="0006.html">← Lesson 06</a>
+    <a href="../index.html">All lessons</a>
+    <a href="0008.html">Lesson 08 →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Ask me to check a perceptron table or to explain the history in a
+    shorter timeline.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>

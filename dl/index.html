@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deep Learning — math, networks, and training</title>
+<link rel="stylesheet" href="assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Deep Learning · paper revision · 25 marks</p>
+    <h1>Math, networks, and training</h1>
+    <p class="standfirst">The two decks cover applied math and machine learning basics, then
+      neural networks and backpropagation. The paper adds SVD and PCA and asks for momentum.
+      This plan covers both decks and fills those gaps.</p>
+  </header>
+
+  <h2>Part A — the four questions on the paper</h2>
+
+  <p>These come from the photographed paper. Every question is compulsory.</p>
+
+  <table>
+    <thead>
+      <tr><th>Q</th><th>What it asks</th><th class="num">Marks</th><th>Lesson</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="mono">1</td>
+        <td>Explain overfitting and underfitting. Explain how capacity influences both.</td>
+        <td class="num">5</td>
+        <td><a href="lessons/0005.html">05</a> and <a href="lessons/0013.html">13</a></td>
+      </tr>
+      <tr>
+        <td class="mono">2</td>
+        <td>Define SVD and PCA. Explain their relation and one primary application for each.</td>
+        <td class="num">5</td>
+        <td><a href="lessons/0006.html">06</a> and <a href="lessons/0013.html">13</a></td>
+      </tr>
+      <tr>
+        <td class="mono">3</td>
+        <td>Compute a sigmoid MLP output with two inputs, two hidden units, and one output.</td>
+        <td class="num">5</td>
+        <td><a href="lessons/0012.html">12</a></td>
+      </tr>
+      <tr>
+        <td class="mono">4</td>
+        <td>Explain the chain rule in backpropagation. Explain gradient descent, learning
+          rate, and momentum.</td>
+        <td class="num">10</td>
+        <td><a href="lessons/0011.html">11</a>, <a href="lessons/0013.html">13</a></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Why these four matter most</span>
+    <p>They are the whole paper. Q3 is arithmetic practice and easy to secure. Q1, Q2, and Q4
+      are short theory answers. Q2 needs material outside the decks. Do Part A first.</p>
+  </div>
+
+  <h2>Part B — Chapter 1: Applied Math and Machine Learning Basics</h2>
+
+  <p>The chapter runs from vectors and matrices through probability, common functions,
+    gradient descent, capacity, and bias-variance.</p>
+
+  <table>
+    <thead><tr><th>Lesson</th><th>What it covers</th><th class="num">Priority</th><th>Open</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">01</td><td>Why linear algebra, scalars, vectors, matrices, tensors, matrix operations, sentence matrix</td><td class="num">high</td><td><a href="lessons/0001.html">01</a></td></tr>
+      <tr><td class="mono">02</td><td>Probability, random variables, PMF, PDF, softmax, Bernoulli, Binomial, Poisson</td><td class="num">high</td><td><a href="lessons/0002.html">02</a></td></tr>
+      <tr><td class="mono">03</td><td>Joint, marginal, and conditional probability with word and context tables</td><td class="num">high</td><td><a href="lessons/0003.html">03</a></td></tr>
+      <tr><td class="mono">04</td><td>Sigmoid, softplus, logit, update rule derivation, batch, SGD, mini-batch</td><td class="num">high</td><td><a href="lessons/0004.html">04</a></td></tr>
+      <tr><td class="mono">05</td><td>Capacity, overfitting, underfitting, validation, bias-variance, supervised and unsupervised learning</td><td class="num">high</td><td><a href="lessons/0005.html">05</a></td></tr>
+      <tr><td class="mono">06</td><td>SVD and PCA: definitions, relation, rank-k approximation, applications</td><td class="num">high</td><td><a href="lessons/0006.html">06</a></td></tr>
+    </tbody>
+  </table>
+
+  <p>Lessons 01 to 04 build the math and optimisation tools. Lesson 05 answers Q1. Lesson 06
+    fills the Q2 gap.</p>
+
+  <h2>Part C — Chapter 2: The Neural Network</h2>
+
+  <p>The chapter covers the neuron, perceptron, perceptron learning, XOR, feed-forward
+    networks, activation functions, forward and backward passes, and backpropagation.</p>
+
+  <table>
+    <thead><tr><th>Lesson</th><th>What it covers</th><th class="num">Priority</th><th>Open</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">07</td><td>AI, ML, DL, history, neuron, perceptron, bias, AND/OR gates, concert example</td><td class="num">high</td><td><a href="lessons/0007.html">07</a></td></tr>
+      <tr><td class="mono">08</td><td>Perceptron learning rule, AND training epochs, XOR and hidden layer solution</td><td class="num">high</td><td><a href="lessons/0008.html">08</a></td></tr>
+      <tr><td class="mono">09</td><td>Feed-forward networks, parameter count, activation functions, architecture design</td><td class="num">high</td><td><a href="lessons/0009.html">09</a></td></tr>
+      <tr><td class="mono">10</td><td>Gradient-based learning, target-0.95 pass, target-0 two-iteration example</td><td class="num">high</td><td><a href="lessons/0010.html">10</a></td></tr>
+      <tr><td class="mono">11</td><td>Backpropagation chain rule, multiple paths, differentiation methods</td><td class="num">high</td><td><a href="lessons/0011.html">11</a></td></tr>
+    </tbody>
+  </table>
+
+  <p>Lessons 07 and 08 build the perceptron and XOR. Lesson 09 covers network shape and
+    activations. Lessons 10 and 11 cover training, gradients, and backpropagation.</p>
+
+  <h2>Part D — Paper answers and final practice</h2>
+
+  <table>
+    <thead><tr><th>Lesson</th><th>What it covers</th><th class="num">Priority</th><th>Open</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">12</td><td>Paper Q3 numerical MLP: hidden pre-activations, activations, output pre-activation, final output</td><td class="num">high</td><td><a href="lessons/0012.html">12</a></td></tr>
+      <tr><td class="mono">13</td><td>Paper Q1, Q2, and Q4 model answers, including momentum</td><td class="num">high</td><td><a href="lessons/0013.html">13</a></td></tr>
+      <tr><td class="mono">14</td><td>Mixed paper practice, quick calculations, final formula recall</td><td class="num">high</td><td><a href="lessons/0014.html">14</a></td></tr>
+    </tbody>
+  </table>
+
+  <p>Lesson 12 is the worked Q3 answer. Lesson 13 collects the written answers. Lesson 14 is
+    the closed-book rehearsal.</p>
+
+  <h2>Study plan for a full day</h2>
+
+  <p>Four passes, each about 90 minutes. Take a real break between passes. A pass is complete
+    when you can write its checkpoint from memory, not when you reach the last page.</p>
+
+  <ol class="plan">
+    <li>
+      <span class="plan__num">1</span>
+      <span class="plan__body">
+        <a href="lessons/0012.html">Q3 numerical and network basics: lessons 07, 08, 09, 12</a>
+        <p>Perceptron, XOR, feed-forward shape, activation functions, forward pass.</p>
+      </span>
+      <span class="plan__marks">Q3 · 5 marks</span>
+    </li>
+    <li>
+      <span class="plan__num">2</span>
+      <span class="plan__body">
+        <a href="lessons/0001.html">Chapter 1 math and Q2: lessons 01, 02, 03, 06</a>
+        <p>Matrix products, softmax, distributions, conditional probability, SVD and PCA.</p>
+      </span>
+      <span class="plan__marks">Q2 · 5 marks</span>
+    </li>
+    <li>
+      <span class="plan__num">3</span>
+      <span class="plan__body">
+        <a href="lessons/0004.html">Optimisation and Q4: lessons 04, 10, 11, 13</a>
+        <p>Gradient descent, learning rate, momentum, backward pass, chain rule.</p>
+      </span>
+      <span class="plan__marks">Q4 · 10 marks</span>
+    </li>
+    <li>
+      <span class="plan__num">4</span>
+      <span class="plan__body">
+        <a href="lessons/0005.html">Generalisation and final practice: lessons 05, 14</a>
+        <p>Capacity, overfitting, underfitting, bias-variance, then mixed practice.</p>
+      </span>
+      <span class="plan__marks">Q1 · 5 marks</span>
+    </li>
+  </ol>
+
+  <p>After the four passes, close everything and write all four paper answers from memory.
+    That rehearsal is the pass that sticks. The full schedule is in
+    <a href="STUDY_PLAN.md">STUDY_PLAN.md</a>. Full model answers are in
+    <a href="paper_model_answers.md">paper_model_answers.md</a>.</p>
+
+  <div class="callout callout--exam">
+    <span class="callout__label">The night before</span>
+    <p>Print <a href="reference/cheatsheet.html">the revision sheet</a>. Read it once tonight
+      and once in the morning. It holds every formula and answer skeleton in compact form.
+      The explanations live in the lessons.</p>
+  </div>
+
+  <h2>How to use a lesson</h2>
+
+  <p>Each lesson has the same shape. Read the short explanation. Try the worked questions
+    with the answers closed. Then do the practice. The practice marks itself, so you get
+    feedback at once.</p>
+
+  <p>Do not read a model answer before you attempt the question. Attempting an answer,
+    getting it wrong, and then reading the correct version builds memory better than passive
+    reading.</p>
+
+  <div class="nav">
+    <a href="lessons/0001.html">Start Lesson 01 →</a>
+    <a href="reference/cheatsheet.html">Cheat sheet</a>
+    <a href="paper_model_answers.md">Paper answers</a>
+  </div>
+
+  <p class="footer-note">Ask me to check an answer, explain a step, or build a new numerical
+    drill.</p>
+
+</main>
+</body>
+</html>

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 03 — Joint, marginal, and conditional probability</title>
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<main class="page">
+
+  <header class="lesson-head">
+    <p class="eyebrow">Lesson 03 · Chapter 1, slides 15–17 · about 16 minutes</p>
+    <h1>Joint, marginal, and conditional probability</h1>
+    <p class="standfirst">A count table holds joint counts. Row totals give marginals.
+      A ratio inside one row gives a conditional probability.</p>
+  </header>
+
+  <h2>Three probability types</h2>
+
+  <p><strong>Joint probability</strong> <code>P(X, Y)</code> is the chance that two events
+    happen together.</p>
+
+  <p><strong>Marginal probability</strong> <code>P(X = x)</code> sums the joint table over the
+    other variable:</p>
+
+  <pre><code>P(x) = Σ_y P(x, y)</code></pre>
+
+  <p><strong>Conditional probability</strong> <code>P(Y = y | X = x)</code> restricts to the
+    cases where <code>X = x</code>:</p>
+
+  <pre><code>P(y | x) = P(x, y) / P(x),   when P(x) &gt; 0</code></pre>
+
+  <p>A conditional probability answers a narrower question. The denominator is the
+    probability of the condition.</p>
+
+  <h2>Worked example — word and part of speech</h2>
+
+  <p>One hundred occurrences give <code>P(Book, Noun) = 0.30</code> and
+    <code>P(Book, Verb) = 0.10</code>. The word <em>Book</em> is either a noun or a verb here.
+    Add the two joint values:</p>
+
+  <pre><code>P(Book) = P(Book, Noun) + P(Book, Verb)
+        = 0.30 + 0.10
+        = 0.40</code></pre>
+
+  <p>Counts make the same idea concrete:</p>
+
+  <table>
+    <thead><tr><th>Word</th><th class="num">Noun</th><th class="num">Verb</th><th class="num">Total</th></tr></thead>
+    <tbody>
+      <tr><td>Book</td><td class="num">30</td><td class="num">10</td><td class="num">40</td></tr>
+      <tr><td>Play</td><td class="num">15</td><td class="num">25</td><td class="num">40</td></tr>
+      <tr><td>Run</td><td class="num">5</td><td class="num">15</td><td class="num">20</td></tr>
+    </tbody>
+  </table>
+
+  <p>The total is 100. The marginal count for <em>Play</em> is <code>15 + 25 = 40</code>.
+    The conditional probability that a <em>Play</em> is a verb is
+    <code>25 / 40 = 0.625</code>.</p>
+
+  <h2>Worked example — grammar agreement</h2>
+
+  <table>
+    <thead><tr><th>Subject \ Verb</th><th class="num">“is”</th><th class="num">“are”</th></tr></thead>
+    <tbody>
+      <tr><td>apple</td><td class="num">0.60 (correct)</td><td class="num">0.05 (error)</td></tr>
+      <tr><td>apples</td><td class="num">0.10 (error)</td><td class="num">0.25 (correct)</td></tr>
+    </tbody>
+  </table>
+
+  <p>The table lists joint probabilities. Find the marginal for <em>apple</em>:</p>
+
+  <pre><code>P(apple) = P(apple, is) + P(apple, are)
+         = 0.60 + 0.05
+         = 0.65</code></pre>
+
+  <p>Find the marginal for <em>apples</em>:</p>
+
+  <pre><code>P(apples) = 0.10 + 0.25 = 0.35</code></pre>
+
+  <p>Find the conditional probability of the verb “are” given the subject “apples”:</p>
+
+  <pre><code>P(are | apples) = P(apples, are) / P(apples)
+                = 0.25 / 0.35
+                = 0.714</code></pre>
+
+  <p>The denominator is <code>P(apples) = 0.35</code>, not 1. The numerator is the joint
+    probability of <em>apples</em> and <em>are</em>.</p>
+
+  <h2>Worked example — is “Apple” a fruit or a company?</h2>
+
+  <table>
+    <thead><tr><th>Context</th><th class="num">Fruit</th><th class="num">Company</th><th class="num">Total</th></tr></thead>
+    <tbody>
+      <tr><td>Eat an apple</td><td class="num">30</td><td class="num">0</td><td class="num">30</td></tr>
+      <tr><td>Buy an Apple</td><td class="num">5</td><td class="num">25</td><td class="num">30</td></tr>
+      <tr><td>Apple released iPhone</td><td class="num">0</td><td class="num">20</td><td class="num">20</td></tr>
+      <tr><td>Other</td><td class="num">15</td><td class="num">5</td><td class="num">20</td></tr>
+      <tr><td><strong>Total</strong></td><td class="num"><strong>50</strong></td><td class="num"><strong>50</strong></td><td class="num"><strong>100</strong></td></tr>
+    </tbody>
+  </table>
+
+  <p>The context “Eat an apple” has 30 occurrences. All 30 are fruit.</p>
+
+  <pre><code>P(Fruit) = 50 / 100 = 0.50
+P(Fruit | Eat an apple) = 30 / 30 = 1</code></pre>
+
+  <p>The same table gives <code>P(Company | Buy an Apple) = 25 / 30 = 0.833</code>. The
+    context changes the probability. That is the purpose of conditioning.</p>
+
+  <div class="callout callout--why">
+    <span class="callout__label">Why marginals add and conditionals divide</span>
+    <p>A marginal removes one variable. Sum over that variable and keep the other. A
+      conditional fixes the condition. Divide the joint event by the condition's total.</p>
+  </div>
+
+  <div class="callout callout--trap">
+    <span class="callout__label">Three traps</span>
+    <p><strong>Dividing by the grand total.</strong> A conditional divides by the row or column
+      total for the condition, not by 100.</p>
+    <p><strong>Confusing <code>P(A | B)</code> with <code>P(B | A)</code>.</strong> The two use
+      different denominators. They are not equal in general.</p>
+    <p><strong>Forgetting that a marginal is a sum.</strong> In the apple table,
+      <code>P(Fruit) = 50 / 100</code> combines all four contexts.</p>
+  </div>
+
+  <h2>Recall</h2>
+
+  <details>
+    <summary>Recall from memory: formulas and the two tables</summary>
+    <div class="answer">
+      <span class="answer__label">Model answer</span>
+      <ul>
+        <li>Joint: <code>P(X, Y)</code>. Marginal: <code>P(x) = Σ_y P(x, y)</code>.</li>
+        <li>Conditional: <code>P(y | x) = P(x, y) / P(x)</code>.</li>
+        <li><code>P(Book) = P(Book, Noun) + P(Book, Verb) = 0.30 + 0.10 = 0.40</code>.</li>
+        <li><code>P(apple) = 0.60 + 0.05 = 0.65</code> and
+          <code>P(are | apples) = 0.25 / 0.35 = 0.714</code>.</li>
+        <li>Apple table: <code>P(Fruit) = 0.50</code> and
+          <code>P(Fruit | Eat an apple) = 1</code>.</li>
+      </ul>
+    </div>
+  </details>
+
+  <h2>Practice</h2>
+
+  <details class="plain">
+    <summary><strong>From the word table, find <code>P(Verb | Run)</code>.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p><code>P(Run) = 5 + 15 = 20</code>. The joint count for Run and Verb is 15. Thus
+        <code>P(Verb | Run) = 15 / 20 = 0.75</code>.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>From the apple table, find <code>P(Company | Apple released iPhone)</code>.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p>The context total is 20. All 20 are company. Thus
+        <code>P(Company | Apple released iPhone) = 20 / 20 = 1</code>.</p>
+    </div>
+  </details>
+
+  <details class="plain">
+    <summary><strong>From the grammar table, find <code>P(is | apple)</code>.</strong></summary>
+    <div class="answer">
+      <span class="answer__label">Solution</span>
+      <p><code>P(apple) = 0.65</code> and <code>P(apple, is) = 0.60</code>. Thus
+        <code>P(is | apple) = 0.60 / 0.65 = 0.923</code>.</p>
+    </div>
+  </details>
+
+  <div class="quiz" data-answer="2" data-why="Yes. The apples row total is 0.35. The joint value for apples and are is 0.25. The quotient is 0.714.">
+    <p class="quiz__q">What is <code>P(are | apples)</code> in the grammar table?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>0.250</code></button>
+      <button class="quiz__opt"><code>0.714</code> with denominator 0.25</button>
+      <button class="quiz__opt"><code>0.714</code> with denominator 0.35</button>
+      <button class="quiz__opt"><code>1.000</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="3" data-why="Yes. Marginal probability sums the joint probabilities over the other variable.">
+    <p class="quiz__q">How do you compute a marginal probability from a joint table?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt">Divide two joint values</button>
+      <button class="quiz__opt">Multiply both variables</button>
+      <button class="quiz__opt">Take the largest cell</button>
+      <button class="quiz__opt">Sum over the other variable</button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="quiz" data-answer="0" data-why="Yes. All 30 occurrences of Eat an apple are fruit, so the conditional probability is 30 divided by 30.">
+    <p class="quiz__q">In the apple table, what is <code>P(Fruit | Eat an apple)</code>?</p>
+    <div class="quiz__opts">
+      <button class="quiz__opt"><code>1</code></button>
+      <button class="quiz__opt"><code>0.50</code></button>
+      <button class="quiz__opt"><code>0.30</code></button>
+      <button class="quiz__opt"><code>0.833</code></button>
+    </div>
+    <p class="quiz__feedback" aria-live="polite"></p>
+  </div>
+
+  <div class="nav">
+    <a href="0002.html">← Lesson 02</a>
+    <a href="../index.html">All lessons</a>
+    <a href="0004.html">Lesson 04 →</a>
+    <a href="../reference/cheatsheet.html">Cheat sheet</a>
+  </div>
+
+  <p class="footer-note">Ask me to check how you read a probability table or to build a new
+    count example.</p>
+
+</main>
+<script src="../assets/quiz.js"></script>
+</body>
+</html>
