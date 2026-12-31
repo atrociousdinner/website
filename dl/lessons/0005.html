@@ -79,8 +79,8 @@
   <h2>Hyperparameters and validation sets</h2>
 
   <p><strong>Hyperparameters</strong> control learning and are not learned by the algorithm.
-    Examples from the slides: learning rate <code>2e-5</code>, batch size 32, dropout 0.1,
-    10 epochs, and maximum length 128.</p>
+    Examples: learning rate <code>2e-5</code>, batch size 32, dropout 0.1, 10 epochs, and
+    maximum length 128.</p>
 
   <table>
     <thead><tr><th>Split</th><th class="num">Typical share</th><th>Purpose</th></tr></thead>
@@ -96,7 +96,7 @@
   <h2>Estimators, bias, and variance</h2>
 
   <p>A <strong>point estimator</strong> is a single best guess <code>θ̂</code> computed from
-    data. The slide gives the sample mean as an unbiased estimator of the true mean.</p>
+    data. The sample mean is an unbiased estimator of the true mean.</p>
 
   <pre><code>Bias(θ̂) = E[θ̂] − θ
 Var(θ̂)  = E[(θ̂ − E[θ̂])²]</code></pre>
@@ -219,7 +219,7 @@ Var(θ̂)  = E[(θ̂ − E[θ̂])²]</code></pre>
   </div>
 
   <div class="quiz" data-answer="3" data-why="Yes. Expected squared error equals bias squared plus variance plus irreducible noise.">
-    <p class="quiz__q">Which expression matches the bias-variance decomposition in the deck?</p>
+    <p class="quiz__q">Which expression matches the bias-variance decomposition?</p>
     <div class="quiz__opts">
       <button class="quiz__opt">Bias + Variance</button>
       <button class="quiz__opt">Bias² + Variance²</button>
